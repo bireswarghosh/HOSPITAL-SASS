@@ -104,7 +104,7 @@ export async function GET(request: NextRequest) {
       name: group,
       item: apis.map((api) => {
         const auth = getApiAuth(api.path, api.auth)
-        const isPatientAuth = api.path.includes('/api/v1/patient') || auth.kind === 'patient-bearer'
+        const isPatientAuth = api.path.includes('/api/v1/patient') || String(auth.kind) === 'patient-bearer'
 
         const headers: { key: string; value: string; type: string }[] = []
         if (isPatientAuth) {

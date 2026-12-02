@@ -108,7 +108,7 @@ export async function GET(request: NextRequest) {
 
     // Security definition
     if (api.auth) {
-      if (authInfo.kind === 'patient-bearer' || api.path.includes('/api/v1/patient')) {
+      if (String(authInfo.kind) === 'patient-bearer' || api.path.includes('/api/v1/patient')) {
         operation.security = [{ PatientBearerAuth: [] }]
       } else if (authInfo.cookie) {
         operation.security = [{ SessionCookieAuth: [] }]
