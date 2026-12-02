@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Authentication API — Hospital Booking App</title>
+  <link rel="stylesheet" href="https://unpkg.com/swagger-ui-dist@5/swagger-ui.css" />
+  <style>
+    body { margin: 0; background: #f5f5f5; font-family: sans-serif; }
+
+    .top-bar {
+      background: #1a1a2e;
+      color: white;
+      padding: 14px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .top-bar h1 { margin: 0; font-size: 18px; }
+
+    .token-panel {
+      background: #0f3460;
+      color: white;
+      padding: 12px 24px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+      font-size: 13px;
+    }
+    .token-panel strong { color: #e94560; }
+    .token-display {
+      background: #16213e;
+      border: 1px solid #e94560;
+      border-radius: 4px;
+      padding: 4px 10px;
+      font-family: monospace;
+      font-size: 12px;
+      max-width: 300px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .token-display.empty { border-color: #555; color: #888; }
+    .clear-btn {
+      background: #e94560;
+      color: white;
+      border: none;
+      border-radius: 4px;
+      padding: 4px 12px;
+      cursor: pointer;
+      font-size: 12px;
+    }
+    .clear-btn:hover { background: #c73652; }
+
+    #swagger-ui { max-width: 1200px; margin: 0 auto; }
+    .swagger-ui .topbar { display: none; }
+  </style>
+</head>
+<body>
+
+  <div class="top-bar">
+    <h1>🏥 Hospital Booking App — Authentication API</h1>
+    <span style="font-size:13px; color:#aaa;">Swagger UI — Try it out</span>
+  </div>
+
+  <div class="token-panel">
+    <div>
+      <strong>access_token:</strong>
+      <span id="token-display" class="token-display empty">— not set —</span>
+    </div>
+    <div>
+      <strong>refresh_token:</strong>
+      <span id="refresh-display" class="token-display empty">— not set —</span>
+    </div>
+    <button class="clear-btn" onclick="clearTokens()">🗑 Clear Tokens</button>
+    <span id="token-status" style="color:#4caf50; font-size:12px;"></span>
+  </div>
+
+  <div id="swagger-ui"></div>
+
+  <script src="https://unpkg.com/swagger-ui-dist@5/swagger-ui-bundle.js"></script>
+  <script>
+    // ── Token helpers ──────────────────────────────────────
+    function saveTokens(access, refresh) {
+      if (access) localStorage.setItem('auth_access_token', access);
+      if (refresh) localStorage.setItem('auth_refresh_token', refresh);
+      updateTokenDisplay();
+    }
+
+    function clearTokens() {
+      localStorage.removeItem('auth_access_token');
+      localStorage.removeItem('auth_refresh_token');
+      updateTokenDisplay();
+      document.getElementById('token-status').textContent = '🗑 Tokens cleared';
+      setTimeout(() => document.getElementById('token-status').textContent = '', 2000);
+    }
+
+    function updateTokenDisplay() {
+      const access = localStorage.getItem('auth_access_token');
+      const refresh = localStorage.getItem('auth_refresh_token');
+
+      const ad = document.getElementById('token-display');
+      const rd = document.getElementById('refresh-display');
+
+      if (access) {
+        ad.textContent = access.slice(0, 40) + '...';
+        ad.classList.remove('empty');
+      } else {
+        ad.textContent = '— not set —';
+        ad.classList.add('empty');
+      }
+
+      if (refresh) {
+        rd.textContent = refresh.slice(0, 40) + '...';
+        rd.classList.remove('empty');
+      } else {
+        rd.textContent = '— not set —';
+        rd.classList.add('empty');
+      }
+    }
+
+    updateTokenDisplay();
+
+    // ── Swagger UI ─────────────────────────────────────────
+    SwaggerUIBundle({
+      url: "./authentication.yaml",
+      dom_id: '#swagger-ui',
+      presets: [
+        SwaggerUIBundle.presets.apis,
+        SwaggerUIBundle.SwaggerUIStandalonePreset
+      ],
+      layout: "BaseLayout",
+      deepLinking: true,
+      displayRequestDuration: true,
+      tryItOutEnabled: true,
+
+      // Auto-add Bearer token to authenticated requests
+      requestInterceptor: (req) => {
+        const token = localStorage.getItem('auth_access_token');
+        if (token) {
+          req.headers['Authorization'] = `Bearer ${token}`;
+        }
+        return req;
+      },
+
+      // Auto-save tokens from signup/signin/refresh responses
+      responseInterceptor: (res) => {
+        try {
+          const body = typeof res.body === 'string' ? JSON.parse(res.body) : res.body;
+          if (body && body.access_token) {
+            saveTokens(body.access_token, body.refresh_token);
+            document.getElementById('token-status').textContent = '✅ Tokens auto-saved!';
+            setTimeout(() => document.getElementById('token-status').textContent = '', 3000);
+          }
+          // Clear on signout
+          if (body && body.scope && res.url && res.url.includes('signout')) {
+            clearTokens();
+          }
+        } catch (_) {}
+        return res;
+      }
+    });
+  </script>
+</body>
+</html>

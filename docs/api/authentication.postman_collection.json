@@ -1,0 +1,383 @@
+{
+  "info": {
+    "name": "Hospital Booking App — Authentication",
+    "description": "Complete auth flow: Signup → Signin → Refresh → Signout\n\nToken auto-saves after Signup/Signin.\nRefresh auto-rotates both tokens.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://127.0.0.1:3000", "type": "string" },
+    { "key": "access_token", "value": "", "type": "string" },
+    { "key": "refresh_token", "value": "", "type": "string" },
+    { "key": "hospital_code", "value": "LORDS", "type": "string" }
+  ],
+  "item": [
+    {
+      "name": "1 — Signup",
+      "item": [
+        {
+          "name": "POST Signup (হসপিটাল কোড সহ)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const res = pm.response.json();",
+                  "",
+                  "if (res.access_token) {",
+                  "    pm.collectionVariables.set('access_token', res.access_token);",
+                  "    pm.collectionVariables.set('refresh_token', res.refresh_token);",
+                  "    console.log('✅ Tokens saved!');",
+                  "    console.log('   access_token expires_in:', res.expires_in, 'seconds (1 hour)');",
+                  "    console.log('   refresh_token expires_in:', res.refresh_expires_in, 'seconds (30 days)');",
+                  "}",
+                  "",
+                  "pm.test('Status 201', () => pm.response.to.have.status(201));",
+                  "pm.test('Has access_token', () => pm.expect(res.access_token).to.be.a('string'));",
+                  "pm.test('Has refresh_token', () => pm.expect(res.refresh_token).to.be.a('string'));",
+                  "pm.test('token_type is Bearer', () => pm.expect(res.token_type).to.equal('Bearer'));",
+                  "pm.test('Hospital linked', () => pm.expect(res.hospital).to.not.be.null);"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"fullName\": \"Rahul Das\",\n  \"email\": \"rahul.das@example.com\",\n  \"countryCode\": \"+91\",\n  \"mobileNo\": \"9999999999\",\n  \"gender\": \"Male\",\n  \"password\": \"patient123\",\n  \"confirmPassword\": \"patient123\",\n  \"hospital_code\": \"{{hospital_code}}\",\n  \"fcm_token\": \"fcm-device-token\",\n  \"device_id\": \"my-device-uuid\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/patient-auth/signup",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "patient-auth", "signup"]
+            },
+            "description": "নতুন patient registration।\n\nSuccessful হলে access_token + refresh_token automatically collection variable-এ save হবে।\n\nPublic route — কোনো token লাগবে না।"
+          },
+          "response": []
+        },
+        {
+          "name": "POST Signup (হসপিটাল কোড ছাড়া)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const res = pm.response.json();",
+                  "if (res.access_token) {",
+                  "    pm.collectionVariables.set('access_token', res.access_token);",
+                  "    pm.collectionVariables.set('refresh_token', res.refresh_token);",
+                  "    console.log('✅ Tokens saved (unlinked account)');",
+                  "}",
+                  "pm.test('Status 201', () => pm.response.to.have.status(201));",
+                  "pm.test('Hospital is null', () => pm.expect(res.hospital).to.be.null);"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"fullName\": \"Priya Sharma\",\n  \"email\": \"priya.sharma@example.com\",\n  \"countryCode\": \"+91\",\n  \"mobileNo\": \"8888888888\",\n  \"gender\": \"Female\",\n  \"password\": \"mypassword123\",\n  \"confirmPassword\": \"mypassword123\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/patient-auth/signup",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "patient-auth", "signup"]
+            },
+            "description": "হসপিটাল কোড ছাড়া registration — unlinked account।\nপরে হসপিটাল receptionist mobile number দিয়ে link করবে।"
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "2 — Signin",
+      "item": [
+        {
+          "name": "POST Signin (হসপিটাল কোড সহ)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const res = pm.response.json();",
+                  "",
+                  "if (res.access_token) {",
+                  "    pm.collectionVariables.set('access_token', res.access_token);",
+                  "    pm.collectionVariables.set('refresh_token', res.refresh_token);",
+                  "    console.log('✅ Tokens saved!');",
+                  "    console.log('   Patient ID:', res.patient?.id);",
+                  "    console.log('   Hospital:', res.patient?.hospitalCode);",
+                  "}",
+                  "",
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Signin successful', () => pm.expect(res.message).to.equal('Signin successful'));",
+                  "pm.test('Has access_token', () => pm.expect(res.access_token).to.be.a('string'));",
+                  "pm.test('Has refresh_token', () => pm.expect(res.refresh_token).to.be.a('string'));",
+                  "pm.test('expires_in is 3600', () => pm.expect(res.expires_in).to.equal(3600));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"mobileNo\": \"9999999999\",\n  \"password\": \"patient123\",\n  \"hospital_code\": \"{{hospital_code}}\",\n  \"device_id\": \"my-device-uuid\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/patient-auth/signin",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "patient-auth", "signin"]
+            },
+            "description": "হসপিটাল কোড সহ login।\n\nRate limit: 5 attempts / IP+mobile / 15 min"
+          },
+          "response": []
+        },
+        {
+          "name": "POST Signin (হসপিটাল কোড ছাড়া)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const res = pm.response.json();",
+                  "if (res.access_token) {",
+                  "    pm.collectionVariables.set('access_token', res.access_token);",
+                  "    pm.collectionVariables.set('refresh_token', res.refresh_token);",
+                  "    console.log('✅ Tokens saved');",
+                  "}",
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"mobileNo\": \"9999999999\",\n  \"password\": \"patient123\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/patient-auth/signin",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "patient-auth", "signin"]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "3 — Token Refresh",
+      "item": [
+        {
+          "name": "POST Refresh Token",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const res = pm.response.json();",
+                  "",
+                  "if (res.access_token) {",
+                  "    pm.collectionVariables.set('access_token', res.access_token);",
+                  "    pm.collectionVariables.set('refresh_token', res.refresh_token);",
+                  "    console.log('✅ Tokens rotated!');",
+                  "    console.log('   New access_token saved');",
+                  "    console.log('   New refresh_token saved (old one is now invalid)');",
+                  "}",
+                  "",
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Has new access_token', () => pm.expect(res.access_token).to.be.a('string'));",
+                  "pm.test('Has new refresh_token', () => pm.expect(res.refresh_token).to.be.a('string'));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"refresh_token\": \"{{refresh_token}}\",\n  \"device_id\": \"my-device-uuid\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/patient-auth/refresh",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "patient-auth", "refresh"]
+            },
+            "description": "access_token expire হলে এটা call করো।\n\nPuরনো refresh_token revoke হয়ে যাবে।\nনতুন access_token + refresh_token পাবে।\nদুটোই automatically save হবে।\n\nRate limit: 60 req / IP / 15 min"
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "4 — Signout",
+      "item": [
+        {
+          "name": "POST Signout (এই session)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const res = pm.response.json();",
+                  "if (res.success) {",
+                  "    pm.collectionVariables.set('access_token', '');",
+                  "    pm.collectionVariables.set('refresh_token', '');",
+                  "    console.log('✅ Logged out. Tokens cleared.');",
+                  "}",
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('scope is token', () => pm.expect(res.scope).to.equal('token'));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"refresh_token\": \"{{refresh_token}}\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/patient-auth/signout",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "patient-auth", "signout"]
+            },
+            "description": "শুধু এই session logout।\nLogout হলে tokens automatically clear হবে।"
+          },
+          "response": []
+        },
+        {
+          "name": "POST Signout (সব device)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const res = pm.response.json();",
+                  "if (res.success) {",
+                  "    pm.collectionVariables.set('access_token', '');",
+                  "    pm.collectionVariables.set('refresh_token', '');",
+                  "    console.log('✅ Logged out from ALL devices.');",
+                  "}",
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('scope is all_devices', () => pm.expect(res.scope).to.equal('all_devices'));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{access_token}}", "type": "string" }]
+            },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"all_devices\": true\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/patient-auth/signout",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "patient-auth", "signout"]
+            },
+            "description": "সব device থেকে logout।\nBearer token লাগবে।"
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "5 — Password Reset",
+      "item": [
+        {
+          "name": "POST Forgot Password",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Has message', () => pm.expect(pm.response.json().message).to.be.a('string'));",
+                  "console.log('📧 Check email for reset link (valid 30 minutes)');"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"rahul.das@example.com\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/patient-auth/forgot-password",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "patient-auth", "forgot-password"]
+            },
+            "description": "Password reset link email-এ পাঠাবে।\nRate limit: 5 req / IP / 15 min"
+          },
+          "response": []
+        },
+        {
+          "name": "POST Reset Password",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "console.log('✅ Password updated. Now signin with new password.');"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"token\": \"PASTE_TOKEN_FROM_EMAIL_HERE\",\n  \"password\": \"newpassword123\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/patient-auth/reset-password",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "patient-auth", "reset-password"]
+            },
+            "description": "Email-এ পাওয়া token দিয়ে নতুন password set করো।\nToken একবারই use করা যাবে।"
+          },
+          "response": []
+        }
+      ]
+    }
+  ]
+}

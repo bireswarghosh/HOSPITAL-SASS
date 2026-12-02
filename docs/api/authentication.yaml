@@ -1,0 +1,798 @@
+openapi: 3.0.3
+info:
+  title: Hospital Booking App — Authentication API
+  description: |
+    # Patient Authentication — সম্পূর্ণ গাইড
+
+    ## Token System বোঝো (গুরুত্বপূর্ণ)
+
+    Signup বা Signin করলে তুমি **৩টা জিনিস** পাবে:
+
+    ```
+    ┌─────────────────────────────────────────────────────────┐
+    │                    TOKEN SYSTEM                         │
+    ├──────────────────┬──────────────────────────────────────┤
+    │ access_token     │ ১ ঘণ্টা valid                        │
+    │ (= token)        │ প্রতিটা API call-এ header-এ পাঠাও   │
+    │                  │ Authorization: Bearer <access_token> │
+    ├──────────────────┼──────────────────────────────────────┤
+    │ refresh_token    │ ৩০ দিন valid                         │
+    │                  │ access_token expire হলে নতুন নাও    │
+    │                  │ /refresh endpoint-এ পাঠাও           │
+    │                  │ একবার use করলে নতুন refresh_token   │
+    │                  │ পাবে (rotate হয়)                    │
+    ├──────────────────┼──────────────────────────────────────┤
+    │ patient_session  │ Browser cookie (portal-এর জন্য)     │
+    │ (cookie)         │ Flutter app-এ লাগবে না              │
+    │                  │ /patient web panel-এ auto-set হয়    │
+    └──────────────────┴──────────────────────────────────────┘
+    ```
+
+    ## Flutter App-এ কীভাবে ব্যবহার করবে
+
+    ```
+    1. Signup/Signin → access_token + refresh_token secure storage-এ save করো
+
+    2. প্রতিটা API call:
+       headers: { Authorization: "Bearer <access_token>" }
+
+    3. যদি API 401 দেয় (token expire):
+       → POST /refresh { refresh_token: "..." }
+       → নতুন access_token + refresh_token পাবে
+       → দুটোই update করে রাখো
+
+    4. Signout:
+       → POST /signout { refresh_token: "..." }
+       → local storage clear করো
+    ```
+
+    ## Signout-এর ৩টা Mode
+
+    | Body | কী হবে |
+    |---|---|
+    | `{ refresh_token: "..." }` | শুধু এই session logout |
+    | `{ all_devices: true }` | সব device থেকে logout |
+    | `{ device_id: "..." }` | একটা নির্দিষ্ট device logout |
+
+    ## Rate Limits
+
+    | Endpoint | Limit |
+    |---|---|
+    | `/signin` | 5 req / IP+mobile / 15 min |
+    | `/forgot-password` | 5 req / IP / 15 min |
+    | `/refresh` | 60 req / IP / 15 min |
+
+  version: "1.0.0"
+servers:
+  - url: http://127.0.0.1:3000
+    description: Local Development
+  - url: https://your-domain.com
+    description: Production
+
+tags:
+  - name: Authentication
+    description: Signup, Signin, Token Refresh, Signout
+  - name: Password Reset
+    description: Forgot password, Reset password
+
+paths:
+
+  # ══════════════════════════════════════════
+  # SIGNUP
+  # ══════════════════════════════════════════
+  /api/v1/patient-auth/signup:
+    post:
+      tags: [Authentication]
+      summary: নতুন patient registration
+      description: |
+        নতুন patient account তৈরি করো।
+
+        **hospital_code:**
+        - দিলে → সেই হসপিটালের under-এ register
+        - না দিলে → unlinked account (পরে link করা যাবে)
+
+        **Successful response-এ পাবে:**
+        - `access_token` → ১ ঘণ্টা valid, API call-এ ব্যবহার করো
+        - `refresh_token` → ৩০ দিন valid, access_token renew করতে ব্যবহার করো
+
+        **Public route — কোনো token লাগবে না**
+      operationId: signup
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SignupRequest'
+            examples:
+              with_hospital:
+                summary: হসপিটাল কোড সহ
+                value:
+                  fullName: "Rahul Das"
+                  email: "rahul.das@example.com"
+                  countryCode: "+91"
+                  mobileNo: "9999999999"
+                  gender: "Male"
+                  password: "patient123"
+                  confirmPassword: "patient123"
+                  hospital_code: "LORDS"
+                  fcm_token: "fcm-device-token"
+              without_hospital:
+                summary: হসপিটাল কোড ছাড়া (unlinked)
+                value:
+                  fullName: "Priya Sharma"
+                  email: "priya.sharma@example.com"
+                  countryCode: "+91"
+                  mobileNo: "8888888888"
+                  gender: "Female"
+                  password: "mypassword123"
+      responses:
+        '201':
+          description: Registration সফল
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuthResponse'
+              example:
+                success: true
+                message: "Signup successful. You are signed in."
+                access_token: "eyJhbGciOiJIUzI1NiJ9.eyJwYXRpZW50SWQiOjEzOX0..."
+                token: "eyJhbGciOiJIUzI1NiJ9.eyJwYXRpZW50SWQiOjEzOX0..."
+                refresh_token: "dGhpcyBpcyBhIHJhbmRvbSByZWZyZXNoIHRva2Vu..."
+                token_type: "Bearer"
+                expires_in: 3600
+                refresh_expires_in: 2592000
+                patient:
+                  id: 139
+                  fullName: "Rahul Das"
+                  email: "rahul.das@example.com"
+                  countryCode: "+91"
+                  mobileNo: "9999999999"
+                  gender: "Male"
+                  fcm_token: "fcm-device-token"
+                hospital:
+                  id: 2
+                  code: "LORDS"
+                  name: "LORDS HEALTH CARE (NURSING HOME)"
+                  logo: "/assets/lords.png?t=1782839128742"
+                  city: "Howrah"
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '409':
+          description: Email already registered
+          content:
+            application/json:
+              example:
+                message: "Email already registered"
+        '500':
+          $ref: '#/components/responses/ServerError'
+
+  # ══════════════════════════════════════════
+  # SIGNIN
+  # ══════════════════════════════════════════
+  /api/v1/patient-auth/signin:
+    post:
+      tags: [Authentication]
+      summary: Patient login
+      description: |
+        Mobile number (বা email) + password দিয়ে login।
+
+        **Mobile number formats সব accept করে:**
+        - `9999999999` (10 digit)
+        - `919999999999` (91 prefix)
+        - `+919999999999` (+91 prefix)
+
+        **hospital_code দিলে:**
+        শুধু সেই হসপিটালের account-এ login হবে।
+        অন্য হসপিটালের same mobile → 401
+
+        **Security:**
+        - Wrong password আর unknown account → same 401 (enumeration prevent)
+        - Rate limit: 5 attempts / IP+mobile / 15 min
+
+        **Public route — কোনো token লাগবে না**
+      operationId: signin
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SigninRequest'
+            examples:
+              with_hospital:
+                summary: হসপিটাল কোড সহ
+                value:
+                  mobileNo: "9999999999"
+                  password: "patient123"
+                  hospital_code: "LORDS"
+                  device_id: "device-uuid-here"
+              without_hospital:
+                summary: হসপিটাল কোড ছাড়া
+                value:
+                  mobileNo: "9999999999"
+                  password: "patient123"
+      responses:
+        '200':
+          description: Login সফল
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuthResponse'
+              example:
+                message: "Signin successful"
+                access_token: "eyJhbGciOiJIUzI1NiJ9.eyJwYXRpZW50SWQiOjEzOX0..."
+                token: "eyJhbGciOiJIUzI1NiJ9.eyJwYXRpZW50SWQiOjEzOX0..."
+                refresh_token: "dGhpcyBpcyBhIHJhbmRvbSByZWZyZXNoIHRva2Vu..."
+                token_type: "Bearer"
+                expires_in: 3600
+                refresh_expires_in: 2592000
+                patient:
+                  id: 139
+                  fullName: "Rahul Das"
+                  email: "rahul.das@example.com"
+                  countryCode: "+91"
+                  mobileNo: "9999999999"
+                  gender: "Male"
+                  bloodGroup: "B+"
+                  age: 32
+                  weight: 70
+                  image: null
+                  hospitalId: 2
+                  hospitalCode: "LORDS"
+                  hospital:
+                    id: 2
+                    code: "LORDS"
+                    name: "LORDS HEALTH CARE (NURSING HOME)"
+                    logo: "/assets/lords.png?t=1782839128742"
+                    city: "Howrah"
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          description: Invalid credentials
+          content:
+            application/json:
+              example:
+                message: "Invalid credentials"
+        '403':
+          description: Account deactivated
+          content:
+            application/json:
+              example:
+                message: "Account is deactivated. Please contact support."
+        '429':
+          $ref: '#/components/responses/RateLimited'
+
+  # ══════════════════════════════════════════
+  # REFRESH TOKEN
+  # ══════════════════════════════════════════
+  /api/v1/patient-auth/refresh:
+    post:
+      tags: [Authentication]
+      summary: Access token renew করো
+      description: |
+        `access_token` expire হলে (১ ঘণ্টা পর) এই endpoint দিয়ে নতুন নাও।
+
+        **কীভাবে কাজ করে (Rotation):**
+        ```
+        পুরনো refresh_token পাঠাও
+              ↓
+        পুরনো token revoke হয়ে যায়
+              ↓
+        নতুন access_token + নতুন refresh_token পাও
+              ↓
+        দুটোই save করে রাখো
+        ```
+
+        **Important:**
+        - প্রতিবার use করলে নতুন refresh_token পাবে — পুরনোটা আর কাজ করবে না
+        - Leaked token দিয়ে কেউ দুবার use করতে পারবে না
+        - Rate limit: 60 req / IP / 15 min
+
+        **Public route — কোনো Bearer token লাগবে না**
+      operationId: refreshToken
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [refresh_token]
+              properties:
+                refresh_token:
+                  type: string
+                  description: Signin/Signup থেকে পাওয়া refresh_token
+                  example: "dGhpcyBpcyBhIHJhbmRvbSByZWZyZXNoIHRva2Vu..."
+                device_id:
+                  type: string
+                  description: Optional — device tracking-এর জন্য
+                  example: "device-uuid-here"
+            example:
+              refresh_token: "dGhpcyBpcyBhIHJhbmRvbSByZWZyZXNoIHRva2Vu..."
+              device_id: "device-uuid-here"
+      responses:
+        '200':
+          description: নতুন token পাওয়া গেছে
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RefreshResponse'
+              example:
+                access_token: "eyJhbGciOiJIUzI1NiJ9.NEW_TOKEN..."
+                token: "eyJhbGciOiJIUzI1NiJ9.NEW_TOKEN..."
+                refresh_token: "NEW_REFRESH_TOKEN_HERE..."
+                token_type: "Bearer"
+                expires_in: 3600
+                refresh_expires_in: 2592000
+                patientId: 139
+                hospitalId: 2
+        '400':
+          description: refresh_token missing
+          content:
+            application/json:
+              example:
+                message: "refresh_token is required"
+        '401':
+          description: Invalid, expired বা already-used refresh token
+          content:
+            application/json:
+              example:
+                message: "Invalid or expired refresh token"
+        '403':
+          description: Account deactivated
+          content:
+            application/json:
+              example:
+                message: "Account is deactivated. Please contact support."
+        '429':
+          $ref: '#/components/responses/RateLimited'
+
+  # ══════════════════════════════════════════
+  # SIGNOUT
+  # ══════════════════════════════════════════
+  /api/v1/patient-auth/signout:
+    post:
+      tags: [Authentication]
+      summary: Logout (৩টা mode)
+      description: |
+        Session শেষ করো। ৩টা mode আছে:
+
+        | Body | কী হবে |
+        |---|---|
+        | `{ "refresh_token": "..." }` | শুধু এই session logout — সবচেয়ে common |
+        | `{ "all_devices": true }` | সব device থেকে logout — Bearer token লাগবে |
+        | `{ "device_id": "..." }` | একটা নির্দিষ্ট device logout — Bearer token লাগবে |
+
+        **সবসময় 200 return করে** — already-revoked token-এও।
+        Browser-এর `patient_session` cookie সবসময় clear হয়।
+      operationId: signout
+      security:
+        - BearerAuth: []
+        - {}
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SignoutRequest'
+            examples:
+              this_session:
+                summary: এই session logout (সবচেয়ে common)
+                value:
+                  refresh_token: "dGhpcyBpcyBhIHJhbmRvbSByZWZyZXNoIHRva2Vu..."
+              all_devices:
+                summary: সব device থেকে logout (Bearer token লাগবে)
+                value:
+                  all_devices: true
+              one_device:
+                summary: একটা device logout (Bearer token লাগবে)
+                value:
+                  device_id: "device-uuid-here"
+      responses:
+        '200':
+          description: Logout সফল
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  message:
+                    type: string
+                  scope:
+                    type: string
+                    enum: [token, device, all_devices, session]
+              examples:
+                token_scope:
+                  summary: Single session logout
+                  value:
+                    success: true
+                    message: "Signed out."
+                    scope: "token"
+                all_devices_scope:
+                  summary: All devices logout
+                  value:
+                    success: true
+                    message: "Signed out of all devices."
+                    scope: "all_devices"
+                device_scope:
+                  summary: One device logout
+                  value:
+                    success: true
+                    message: "Signed out of this device."
+                    scope: "device"
+        '401':
+          description: all_devices বা device_id দিলে Bearer token লাগবে
+          content:
+            application/json:
+              example:
+                success: false
+                message: "Sign in with a Bearer token to sign out other devices."
+
+  # ══════════════════════════════════════════
+  # FORGOT PASSWORD
+  # ══════════════════════════════════════════
+  /api/v1/patient-auth/forgot-password:
+    post:
+      tags: [Password Reset]
+      summary: Password reset link পাঠাও (Step 1)
+      description: |
+        Patient-এর email-এ password reset link পাঠায়।
+
+        **Security:**
+        - Response সবসময় same — email exist করুক বা না করুক
+        - Token 30 মিনিট valid, একবারই use করা যাবে
+        - Rate limit: 5 req / IP / 15 min
+
+        **Public route**
+      operationId: forgotPassword
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email]
+              properties:
+                email:
+                  type: string
+                  format: email
+                  example: "rahul.das@example.com"
+            example:
+              email: "rahul.das@example.com"
+      responses:
+        '200':
+          description: Reset link পাঠানো হয়েছে
+          content:
+            application/json:
+              example:
+                success: true
+                message: "If that email is registered, a patient password reset link is on its way. The link expires in 30 minutes."
+        '429':
+          $ref: '#/components/responses/RateLimited'
+
+  # ══════════════════════════════════════════
+  # RESET PASSWORD
+  # ══════════════════════════════════════════
+  /api/v1/patient-auth/reset-password:
+    post:
+      tags: [Password Reset]
+      summary: নতুন password set করো (Step 2)
+      description: |
+        Email-এ পাওয়া token দিয়ে নতুন password set করো।
+
+        - Token একবারই use করা যাবে
+        - Minimum 4 characters
+        - **Public route**
+      operationId: resetPassword
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [token, password]
+              properties:
+                token:
+                  type: string
+                  example: "abc123def456ghi789..."
+                password:
+                  type: string
+                  minLength: 4
+                  example: "newpassword123"
+            example:
+              token: "abc123def456ghi789..."
+              password: "newpassword123"
+      responses:
+        '200':
+          description: Password update সফল
+          content:
+            application/json:
+              example:
+                success: true
+                message: "Password updated. You can sign in with your new password."
+                patient:
+                  id: 139
+                  fullName: "Rahul Das"
+                  email: "rahul.das@example.com"
+        '400':
+          description: Invalid, expired বা already-used token
+          content:
+            application/json:
+              example:
+                success: false
+                message: "Reset link is invalid or has expired."
+
+# ══════════════════════════════════════════
+# COMPONENTS
+# ══════════════════════════════════════════
+components:
+
+  securitySchemes:
+    BearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: |
+        Signin/Signup থেকে পাওয়া `access_token` দাও।
+        Format: `Authorization: Bearer <access_token>`
+        Expiry: ১ ঘণ্টা — expire হলে /refresh দিয়ে renew করো।
+
+  schemas:
+
+    SignupRequest:
+      type: object
+      required: [fullName, email, mobileNo, gender, password]
+      properties:
+        fullName:
+          type: string
+          maxLength: 100
+          example: "Rahul Das"
+        email:
+          type: string
+          format: email
+          example: "rahul.das@example.com"
+        countryCode:
+          type: string
+          default: "+91"
+          example: "+91"
+        mobileNo:
+          type: string
+          minLength: 6
+          maxLength: 15
+          example: "9999999999"
+        gender:
+          type: string
+          enum: [Male, Female, Others]
+          example: "Male"
+        password:
+          type: string
+          minLength: 4
+          example: "patient123"
+        confirmPassword:
+          type: string
+          example: "patient123"
+          description: Optional — দিলে password-এর সাথে match করতে হবে
+        hospital_code:
+          type: string
+          example: "LORDS"
+          description: Optional — না দিলে unlinked account
+        fcm_token:
+          type: string
+          example: "fcm-device-token"
+          description: Optional — push notification-এর জন্য
+        device_id:
+          type: string
+          example: "device-uuid-here"
+          description: Optional — refresh token tracking-এর জন্য
+
+    SigninRequest:
+      type: object
+      required: [mobileNo, password]
+      properties:
+        mobileNo:
+          type: string
+          example: "9999999999"
+          description: Mobile number বা email যেকোনোটা
+        password:
+          type: string
+          example: "patient123"
+        hospital_code:
+          type: string
+          example: "LORDS"
+          description: Optional — দিলে শুধু সেই হসপিটালের account
+        device_id:
+          type: string
+          example: "device-uuid-here"
+          description: Optional — refresh token tracking-এর জন্য
+
+    SignoutRequest:
+      type: object
+      properties:
+        refresh_token:
+          type: string
+          description: এই session logout করতে
+          example: "dGhpcyBpcyBhIHJhbmRvbSByZWZyZXNoIHRva2Vu..."
+        all_devices:
+          type: boolean
+          description: true দিলে সব device logout (Bearer token লাগবে)
+          example: true
+        device_id:
+          type: string
+          description: একটা device logout করতে (Bearer token লাগবে)
+          example: "device-uuid-here"
+
+    HospitalData:
+      type: object
+      properties:
+        id:
+          type: integer
+          example: 2
+        code:
+          type: string
+          example: "LORDS"
+        name:
+          type: string
+          example: "LORDS HEALTH CARE (NURSING HOME)"
+        logo:
+          type: string
+          example: "/assets/lords.png?t=1782839128742"
+        image:
+          type: string
+          example: "/assets/lords.png?t=1782839128742"
+        logoUrl:
+          type: string
+          example: "/assets/lords.png?t=1782839128742"
+        city:
+          type: string
+          example: "Howrah"
+
+    PatientData:
+      type: object
+      properties:
+        id:
+          type: integer
+          example: 139
+        fullName:
+          type: string
+          example: "Rahul Das"
+        email:
+          type: string
+          example: "rahul.das@example.com"
+        countryCode:
+          type: string
+          example: "+91"
+        mobileNo:
+          type: string
+          example: "9999999999"
+        gender:
+          type: string
+          example: "Male"
+        bloodGroup:
+          type: string
+          nullable: true
+          example: "B+"
+        age:
+          type: integer
+          nullable: true
+          example: 32
+        weight:
+          type: number
+          nullable: true
+          example: 70
+        image:
+          type: string
+          nullable: true
+          example: null
+        fcm_token:
+          type: string
+          nullable: true
+          example: "fcm-device-token"
+        hospitalId:
+          type: integer
+          nullable: true
+          example: 2
+        hospitalCode:
+          type: string
+          nullable: true
+          example: "LORDS"
+        hospital:
+          nullable: true
+          allOf:
+            - $ref: '#/components/schemas/HospitalData'
+
+    AuthResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+          example: true
+        message:
+          type: string
+          example: "Signin successful"
+        access_token:
+          type: string
+          description: "১ ঘণ্টা valid — API call-এ Authorization: Bearer <token>"
+        token:
+          type: string
+          description: access_token-এর alias
+        refresh_token:
+          type: string
+          description: "৩০ দিন valid — access_token expire হলে /refresh-এ পাঠাও"
+        token_type:
+          type: string
+          example: "Bearer"
+        expires_in:
+          type: integer
+          example: 3600
+          description: access_token expiry (seconds) = ১ ঘণ্টা
+        refresh_expires_in:
+          type: integer
+          example: 2592000
+          description: refresh_token expiry (seconds) = ৩০ দিন
+        patient:
+          $ref: '#/components/schemas/PatientData'
+        hospital:
+          nullable: true
+          allOf:
+            - $ref: '#/components/schemas/HospitalData'
+
+    RefreshResponse:
+      type: object
+      properties:
+        access_token:
+          type: string
+          description: নতুন access_token — পুরনোটা replace করো
+        token:
+          type: string
+          description: access_token-এর alias
+        refresh_token:
+          type: string
+          description: নতুন refresh_token — পুরনোটা আর কাজ করবে না
+        token_type:
+          type: string
+          example: "Bearer"
+        expires_in:
+          type: integer
+          example: 3600
+        refresh_expires_in:
+          type: integer
+          example: 2592000
+        patientId:
+          type: integer
+          example: 139
+        hospitalId:
+          type: integer
+          nullable: true
+          example: 2
+
+  responses:
+    BadRequest:
+      description: Validation error
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              message:
+                type: string
+          example:
+            message: "All fields are required"
+
+    RateLimited:
+      description: Rate limit exceeded
+      headers:
+        Retry-After:
+          schema:
+            type: integer
+          description: কত সেকেন্ড পরে retry করতে পারবে
+      content:
+        application/json:
+          example:
+            message: "Too many attempts. Please try again later."
+
+    ServerError:
+      description: Server error
+      content:
+        application/json:
+          example:
+            message: "Server error"

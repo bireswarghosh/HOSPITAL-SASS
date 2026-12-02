@@ -1,0 +1,670 @@
+
+openapi: 3.0.3
+info:
+  title: Hospital Booking App — Patient Onboarding API
+  description: |
+    ## Overview
+    এই API গুলো Booking App-এর patient onboarding flow-এর জন্য।
+    
+    **Registration Flow:**
+    ```
+    Step 1 → GET  /api/v1/hospitals/resolve?code=LORDS
+             হসপিটাল কোড দিয়ে হসপিটালের নাম ও details পাও
+    
+    Step 2 → POST /api/v1/patient-auth/signup
+             হসপিটাল কোড সহ patient registration করো
+    
+    Step 3 → POST /api/v1/patient-auth/signin
+             Login করো, access_token পাও
+    ```
+    
+    **Authentication:**
+    Signup/Signin-এর পর পাওয়া `access_token` পরবর্তী সব authenticated
+    API call-এ header-এ পাঠাতে হবে:
+    ```
+    Authorization: Bearer <access_token>
+    ```
+    
+    **Rate Limits:**
+    | Endpoint | Limit |
+    |---|---|
+    | `/hospitals/resolve` | 30 req / IP / 15 min |
+    | `/patient-auth/signin` | 5 req / IP+mobile / 15 min |
+    | `/patient-auth/forgot-password` | 5 req / IP / 15 min |
+
+  version: "1.0.0"
+  contact:
+    name: Appstromed SaaS
+servers:
+  - url: http://127.0.0.1:3000
+    description: Local Development
+  - url: https://your-domain.com
+    description: Production
+
+tags:
+  - name: Hospital
+    description: হসপিটাল identify করার জন্য (public)
+  - name: Patient Auth
+    description: Patient registration, login, password reset (public)
+
+paths:
+
+  # ─────────────────────────────────────────────
+  # STEP 1 — Hospital Resolve
+  # ─────────────────────────────────────────────
+  /api/v1/hospitals/resolve:
+    get:
+      tags: [Hospital]
+      summary: হসপিটাল কোড দিয়ে হসপিটাল খোঁজো
+      description: |
+        Patient registration-এর আগে হসপিটাল কোড verify করার জন্য।
+        
+        - Exact match only — কোনো list return করে না
+        - Active hospitals only — suspended code-এ 404
+        - Rate limited: 30 req / IP / 15 min
+        - **Public route — কোনো token লাগবে না**
+      operationId: resolveHospital
+      parameters:
+        - name: code
+          in: query
+          required: true
+          description: হসপিটাল কোড (বিলে বা কার্ডে পাওয়া যাবে)
+          schema:
+            type: string
+            example: LORDS
+            minLength: 2
+            maxLength: 10
+            pattern: '^[A-Z0-9]{2,10}$'
+      responses:
+        '200':
+          description: হসপিটাল পাওয়া গেছে
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HospitalResolveResponse'
+              example:
+                success: true
+                data:
+                  id: 2
+                  code: "LORDS"
+                  name: "LORDS HEALTH CARE (NURSING HOME)"
+                  logo: "/assets/lords.png?t=1782839128742"
+                  image: "/assets/lords.png?t=1782839128742"
+                  logoUrl: "/assets/lords.png?t=1782839128742"
+                  city: "Howrah"
+        '400':
+          description: কোড দেওয়া হয়নি বা invalid
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                success: false
+                message: "Hospital ID is required."
+        '404':
+          description: হসপিটাল পাওয়া যায়নি বা suspended
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                success: false
+                message: "Hospital ID not recognised. Check the ID printed on your bill and try again."
+        '429':
+          description: Rate limit exceeded
+          headers:
+            Retry-After:
+              schema:
+                type: integer
+              description: কত সেকেন্ড পরে আবার try করতে পারবে
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                success: false
+                message: "Too many attempts. Please try again later."
+
+  # ─────────────────────────────────────────────
+  # STEP 2 — Patient Signup
+  # ─────────────────────────────────────────────
+  /api/v1/patient-auth/signup:
+    post:
+      tags: [Patient Auth]
+      summary: নতুন patient registration
+      description: |
+        Booking App-এ নতুন patient account তৈরি করার জন্য।
+        
+        **Important:**
+        - `hospital_code` optional — দিলে সেই হসপিটালের under-এ register হবে
+        - `hospital_code` না দিলে unlinked account হবে (পরে link করা যাবে)
+        - `email` unique — একই email দিয়ে দুটো account হবে না (409)
+        - Password bcrypt hash হয়ে store হয়, কখনো return হয় না
+        - Successful signup-এ সাথে সাথে `access_token` পাওয়া যাবে
+        - **Public route — কোনো token লাগবে না**
+      operationId: patientSignup
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SignupRequest'
+            examples:
+              with_hospital:
+                summary: হসপিটাল কোড সহ registration
+                value:
+                  fullName: "Rahul Das"
+                  email: "rahul.das@example.com"
+                  countryCode: "+91"
+                  mobileNo: "9999999999"
+                  gender: "Male"
+                  password: "patient123"
+                  confirmPassword: "patient123"
+                  hospital_code: "LORDS"
+                  fcm_token: "fcm-device-token-here"
+              without_hospital:
+                summary: হসপিটাল কোড ছাড়া registration (unlinked)
+                value:
+                  fullName: "Priya Sharma"
+                  email: "priya.sharma@example.com"
+                  countryCode: "+91"
+                  mobileNo: "8888888888"
+                  gender: "Female"
+                  password: "mypassword123"
+                  confirmPassword: "mypassword123"
+      responses:
+        '201':
+          description: Registration সফল হয়েছে
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuthSuccessResponse'
+              example:
+                success: true
+                message: "Signup successful. You are signed in."
+                token: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
+                access_token: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
+                refresh_token: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
+                token_type: "Bearer"
+                expires_in: 3600
+                refresh_expires_in: 604800
+                patient:
+                  id: 139
+                  fullName: "Rahul Das"
+                  email: "rahul.das@example.com"
+                  countryCode: "+91"
+                  mobileNo: "9999999999"
+                  gender: "Male"
+                  fcm_token: "fcm-device-token-here"
+                hospital:
+                  id: 2
+                  code: "LORDS"
+                  name: "LORDS HEALTH CARE (NURSING HOME)"
+                  logo: "/assets/lords.png?t=1782839128742"
+                  image: "/assets/lords.png?t=1782839128742"
+                  logoUrl: "/assets/lords.png?t=1782839128742"
+                  city: "Howrah"
+        '400':
+          description: Validation error বা invalid hospital code
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                missing_fields:
+                  value:
+                    message: "All fields are required"
+                invalid_hospital:
+                  value:
+                    message: "Hospital ID \"XXXX\" is not recognised. Check the ID and try again."
+                password_mismatch:
+                  value:
+                    message: "Passwords do not match"
+        '409':
+          description: Email already registered
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                message: "Email already registered"
+        '500':
+          description: Server error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                message: "Server error"
+
+  # ─────────────────────────────────────────────
+  # STEP 3 — Patient Signin
+  # ─────────────────────────────────────────────
+  /api/v1/patient-auth/signin:
+    post:
+      tags: [Patient Auth]
+      summary: Patient login
+      description: |
+        Mobile number (বা email) + password দিয়ে login।
+        
+        **Mobile number formats সব accept করে:**
+        - `9999999999` (10 digit)
+        - `919999999999` (91 prefix)
+        - `+919999999999` (+91 prefix)
+        
+        **hospital_code দিলে:**
+        - শুধু সেই হসপিটালের account-এ login হবে
+        - অন্য হসপিটালের same mobile → 401
+        
+        **Security:**
+        - Wrong password আর unknown account — দুটোতেই same 401 message
+        - Rate limit: 5 attempts / IP+mobile / 15 min
+        - **Public route — কোনো token লাগবে না**
+      operationId: patientSignin
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SigninRequest'
+            examples:
+              with_hospital:
+                summary: হসপিটাল কোড সহ login
+                value:
+                  mobileNo: "9999999999"
+                  password: "patient123"
+                  hospital_code: "LORDS"
+              without_hospital:
+                summary: হসপিটাল কোড ছাড়া login
+                value:
+                  mobileNo: "9999999999"
+                  password: "patient123"
+      responses:
+        '200':
+          description: Login সফল
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SigninSuccessResponse'
+              example:
+                message: "Signin successful"
+                token: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
+                access_token: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
+                refresh_token: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
+                token_type: "Bearer"
+                expires_in: 3600
+                refresh_expires_in: 604800
+                patient:
+                  id: 139
+                  fullName: "Rahul Das"
+                  email: "rahul.das@example.com"
+                  countryCode: "+91"
+                  mobileNo: "9999999999"
+                  gender: "Male"
+                  bloodGroup: "B+"
+                  age: 32
+                  weight: 70
+                  image: null
+                  fcm_token: "fcm-device-token-here"
+                  hospitalId: 2
+                  hospitalCode: "LORDS"
+                  hospital:
+                    id: 2
+                    code: "LORDS"
+                    name: "LORDS HEALTH CARE (NURSING HOME)"
+                    logo: "/assets/lords.png?t=1782839128742"
+                    image: "/assets/lords.png?t=1782839128742"
+                    logoUrl: "/assets/lords.png?t=1782839128742"
+                    city: "Howrah"
+        '400':
+          description: Invalid hospital code
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                message: "Hospital ID \"XXXX\" is not recognised. Check the ID and try again."
+        '401':
+          description: Invalid credentials
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                message: "Invalid credentials"
+        '403':
+          description: Account deactivated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                message: "Account is deactivated. Please contact support."
+        '429':
+          description: Rate limit exceeded
+          headers:
+            Retry-After:
+              schema:
+                type: integer
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                message: "Too many attempts. Please try again later."
+
+  # ─────────────────────────────────────────────
+  # Forgot Password
+  # ─────────────────────────────────────────────
+  /api/v1/patient-auth/forgot-password:
+    post:
+      tags: [Patient Auth]
+      summary: Password reset link পাঠাও (Step 1)
+      description: |
+        Patient-এর email-এ password reset link পাঠায়।
+        
+        - Response সবসময় same — email exist করুক বা না করুক
+          (account enumeration prevent করার জন্য)
+        - Token 30 মিনিট valid
+        - Rate limit: 5 req / IP / 15 min
+        - **Public route**
+      operationId: patientForgotPassword
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email]
+              properties:
+                email:
+                  type: string
+                  format: email
+                  example: "rahul.das@example.com"
+      responses:
+        '200':
+          description: Reset link পাঠানো হয়েছে (বা email নেই — same response)
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  message:
+                    type: string
+              example:
+                success: true
+                message: "If that email is registered, a patient password reset link is on its way. The link expires in 30 minutes."
+        '429':
+          description: Rate limit exceeded
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  # ─────────────────────────────────────────────
+  # Reset Password
+  # ─────────────────────────────────────────────
+  /api/v1/patient-auth/reset-password:
+    post:
+      tags: [Patient Auth]
+      summary: নতুন password set করো (Step 2)
+      description: |
+        Email-এ পাওয়া token দিয়ে নতুন password set করো।
+        
+        - Token একবারই use করা যাবে
+        - Minimum 4 characters password
+        - **Public route**
+      operationId: patientResetPassword
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [token, password]
+              properties:
+                token:
+                  type: string
+                  description: Email-এ পাওয়া reset token
+                  example: "abc123def456..."
+                password:
+                  type: string
+                  minLength: 4
+                  example: "newpassword123"
+      responses:
+        '200':
+          description: Password update সফল
+          content:
+            application/json:
+              schema:
+                type: object
+              example:
+                success: true
+                message: "Password updated. You can sign in with your new password."
+                patient:
+                  id: 139
+                  fullName: "Rahul Das"
+                  email: "rahul.das@example.com"
+        '400':
+          description: Invalid, expired বা already-used token
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+# ─────────────────────────────────────────────
+# Reusable Schemas
+# ─────────────────────────────────────────────
+components:
+  schemas:
+
+    HospitalData:
+      type: object
+      properties:
+        id:
+          type: integer
+          description: হসপিটালের internal ID
+          example: 2
+        code:
+          type: string
+          description: হসপিটাল কোড (uppercase)
+          example: "LORDS"
+        name:
+          type: string
+          description: হসপিটালের পুরো নাম
+          example: "LORDS HEALTH CARE (NURSING HOME)"
+        logo:
+          type: string
+          description: Logo URL (cache-bust timestamp সহ)
+          example: "/assets/lords.png?t=1782839128742"
+        image:
+          type: string
+          description: logo-র alias
+          example: "/assets/lords.png?t=1782839128742"
+        logoUrl:
+          type: string
+          description: logo-র alias
+          example: "/assets/lords.png?t=1782839128742"
+        city:
+          type: string
+          description: হসপিটালের শহর
+          example: "Howrah"
+
+    HospitalResolveResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+          example: true
+        data:
+          $ref: '#/components/schemas/HospitalData'
+
+    SignupRequest:
+      type: object
+      required: [fullName, email, mobileNo, gender, password]
+      properties:
+        fullName:
+          type: string
+          maxLength: 100
+          example: "Rahul Das"
+        email:
+          type: string
+          format: email
+          maxLength: 100
+          example: "rahul.das@example.com"
+        countryCode:
+          type: string
+          default: "+91"
+          example: "+91"
+          description: Default +91 যদি না দেওয়া হয়
+        mobileNo:
+          type: string
+          minLength: 6
+          maxLength: 15
+          example: "9999999999"
+        gender:
+          type: string
+          enum: [Male, Female, Others]
+          example: "Male"
+        password:
+          type: string
+          minLength: 4
+          example: "patient123"
+        confirmPassword:
+          type: string
+          example: "patient123"
+          description: Optional — দিলে password-এর সাথে match করতে হবে
+        hospital_code:
+          type: string
+          example: "LORDS"
+          description: Optional — না দিলে unlinked account হবে
+        fcm_token:
+          type: string
+          example: "fcm-device-token-here"
+          description: Optional — push notification-এর জন্য
+
+    SigninRequest:
+      type: object
+      required: [mobileNo, password]
+      properties:
+        mobileNo:
+          type: string
+          example: "9999999999"
+          description: Mobile number বা email যেকোনোটা দেওয়া যাবে
+        password:
+          type: string
+          example: "patient123"
+        hospital_code:
+          type: string
+          example: "LORDS"
+          description: Optional — দিলে শুধু সেই হসপিটালের account-এ login হবে
+        device_id:
+          type: string
+          example: "device-uuid-here"
+          description: Optional — refresh token tracking-এর জন্য
+
+    PatientData:
+      type: object
+      properties:
+        id:
+          type: integer
+          example: 139
+        fullName:
+          type: string
+          example: "Rahul Das"
+        email:
+          type: string
+          example: "rahul.das@example.com"
+        countryCode:
+          type: string
+          example: "+91"
+        mobileNo:
+          type: string
+          example: "9999999999"
+        gender:
+          type: string
+          example: "Male"
+        bloodGroup:
+          type: string
+          nullable: true
+          example: "B+"
+        age:
+          type: integer
+          nullable: true
+          example: 32
+        weight:
+          type: number
+          nullable: true
+          example: 70
+        image:
+          type: string
+          nullable: true
+          example: null
+        fcm_token:
+          type: string
+          nullable: true
+          example: "fcm-device-token-here"
+        hospitalId:
+          type: integer
+          nullable: true
+          example: 2
+        hospitalCode:
+          type: string
+          nullable: true
+          example: "LORDS"
+
+    AuthSuccessResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+          example: true
+        message:
+          type: string
+          example: "Signup successful. You are signed in."
+        token:
+          type: string
+          description: Access token (1 ঘণ্টা valid)
+        access_token:
+          type: string
+          description: token-এর alias
+        refresh_token:
+          type: string
+          description: Refresh token (7 দিন valid)
+        token_type:
+          type: string
+          example: "Bearer"
+        expires_in:
+          type: integer
+          example: 3600
+          description: Access token expiry (seconds)
+        refresh_expires_in:
+          type: integer
+          example: 604800
+          description: Refresh token expiry (seconds)
+        patient:
+          $ref: '#/components/schemas/PatientData'
+        hospital:
+          nullable: true
+          allOf:
+            - $ref: '#/components/schemas/HospitalData'
+
+    SigninSuccessResponse:
+      allOf:
+        - $ref: '#/components/schemas/AuthSuccessResponse'
+        - type: object
+          properties:
+            message:
+              example: "Signin successful"
+
+    ErrorResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+          example: false
+        message:
+          type: string
+          example: "Error message here"

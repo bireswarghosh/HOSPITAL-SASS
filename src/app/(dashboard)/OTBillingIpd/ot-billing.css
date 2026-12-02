@@ -1,0 +1,2241 @@
+/**
+ * OT Operating Billing screen styles.
+ *
+ * Ported from the "Premium Injected Styles" block in the legacy
+ * `src/templates/OTBillingIpd.jsx` (which styled `.main-content`,
+ * `.premium-dashboard-card`, `.premium-drawer` and friends). Every selector is
+ * prefixed `otb-` so the file can be global without leaking into other pages.
+ *
+ * The legacy block also carried a `.light-theme` half. This app has no light
+ * theme on the document root (the Admin Theme Studio only stamps
+ * `data-dc-theme` onto its own preview popup), so that half could never match
+ * and has been left out.
+ *
+ * Every class name is contract-bound to `page.tsx`. The markup there is ~1900
+ * lines, so the restyle is done entirely through this file; renaming a selector
+ * silently unstyles the element that uses it.
+ */
+
+/* ============================================================
+   1. Tokens
+   ============================================================ */
+
+.otb-root {
+  /*
+   * Design tokens, scoped to the page root rather than `:root` so nothing here
+   * can leak into other routes. These existed only as scattered literals
+   * (28px / 24px / 16px / 12px ...), which is why the header, stats, table and
+   * pagination each had a slightly different rhythm. One `--otb-gutter` and one
+   * radius scale keeps them aligned, and the mobile block only has to override
+   * a single value.
+   */
+  --otb-gutter: 28px;
+  --otb-radius: 20px;
+  --otb-radius-md: 16px;
+  --otb-radius-sm: 10px;
+
+  --otb-border: rgba(255, 255, 255, 0.08);
+  --otb-border-soft: rgba(255, 255, 255, 0.05);
+  --otb-hairline: rgba(255, 255, 255, 0.12);
+
+  --otb-text: #cbd5e1;
+  --otb-text-strong: #e2e8f0;
+  --otb-muted: #94a3b8;
+  --otb-faint: #64748b;
+  --otb-accent: #818cf8;
+
+  /* One elevation scale, so depth reads consistently across every surface
+     instead of each card inventing its own shadow. */
+  --otb-shadow-sm: 0 2px 8px rgba(2, 6, 23, 0.3);
+  --otb-shadow-md: 0 8px 24px rgba(2, 6, 23, 0.38);
+  --otb-shadow-lg: 0 18px 48px rgba(2, 6, 23, 0.48);
+  --otb-shadow-xl: 0 32px 80px rgba(2, 6, 23, 0.6);
+
+  /* Brand gradients, referenced rather than re-spelled at each use site. */
+  --otb-grad-brand: linear-gradient(135deg, #6366f1 0%, #4f46e5 55%, #4338ca 100%);
+  --otb-grad-brand-soft: linear-gradient(135deg, rgba(99, 102, 241, 0.16) 0%, rgba(79, 70, 229, 0.05) 100%);
+  --otb-grad-ok: linear-gradient(135deg, #10b981 0%, #059669 100%);
+  --otb-grad-danger: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+
+  /*
+   * Layered mesh rather than the single radial it used to be. Three offset
+   * orbs give the flat area some depth to read against, and the vignette pulls
+   * the eye to the card in the middle.
+   */
+  background:
+    radial-gradient(1100px 620px at 12% -8%, rgba(99, 102, 241, 0.22) 0%, transparent 60%),
+    radial-gradient(900px 560px at 88% 4%, rgba(34, 211, 238, 0.14) 0%, transparent 62%),
+    radial-gradient(1000px 700px at 50% 108%, rgba(139, 92, 246, 0.18) 0%, transparent 65%),
+    radial-gradient(circle at 50% 0%, #0d1e3d 0%, #050b18 100%);
+  background-attachment: fixed;
+
+  /*
+   * `100dvh` rather than `100vh`: on mobile browsers `100vh` is the LARGEST
+   * viewport, so the URL bar reserved space below the fold and the bottom of the
+   * page (pagination row) could never be scrolled into view. The 4rem is the
+   * sticky topbar. The `vh` line is the fallback for browsers without `dvh`
+   * support.
+   */
+  min-height: calc(100vh - 4rem);
+  min-height: calc(100dvh - 4rem);
+  font-family: var(--font-geist-sans), 'Plus Jakarta Sans', sans-serif;
+  color: var(--otb-text);
+  padding: 20px 16px 32px;
+  /*
+   * Full-bleed: cancels the shell's `main` padding so the gradient reaches the
+   * viewport edges. These MUST track `main`'s responsive padding (`p-4`, then
+   * `lg:p-6`) exactly. A mismatch overshoots the bottom by the difference,
+   * which is what left the page permanently a few pixels too tall to scroll
+   * cleanly on one breakpoint and not the other.
+   */
+  margin: -16px;
+  border-radius: 0;
+}
+
+@media (min-width: 1024px) {
+  .otb-root {
+    padding: 25px 25px 40px;
+    margin: -24px;
+  }
+}
+
+.otb-root ::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+.otb-root ::-webkit-scrollbar-track {
+  background: rgba(15, 23, 42, 0.4);
+}
+.otb-root ::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 10px;
+  transition: background 0.3s ease;
+}
+.otb-root ::-webkit-scrollbar-thumb:hover {
+  background: rgba(99, 102, 241, 0.4);
+}
+
+/* ============================================================
+   2. Shell card
+   ============================================================ */
+
+.otb-dashboard-card {
+  position: relative;
+  background:
+    linear-gradient(180deg, rgba(21, 34, 68, 0.72) 0%, rgba(9, 16, 34, 0.82) 100%);
+  backdrop-filter: blur(28px) saturate(140%);
+  -webkit-backdrop-filter: blur(28px) saturate(140%);
+  border-radius: var(--otb-radius);
+  box-shadow: var(--otb-shadow-lg), inset 0 1px 0 rgba(255, 255, 255, 0.07);
+  transition: box-shadow 0.4s cubic-bezier(0.4, 0, 0.2, 1), border-color 0.4s ease;
+  /*
+   * Deliberately NOT `overflow: hidden`. That would make the card its own
+   * scroll container, which silently breaks `position: sticky` on the
+   * floating pagination below - a sticky element only moves relative to a
+   * scrollport that actually scrolls. The rounded corners are drawn on the
+   * first and last band instead.
+   */
+}
+
+/*
+ * Gradient hairline border. A plain `border` can only ever be one flat colour,
+ * which is what made the card read as a grey slab. This paints a 1px gradient
+ * ring by masking the card's own background out of a larger gradient, so the
+ * ring fades from indigo at the top to near-transparent at the bottom.
+ */
+.otb-dashboard-card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1px;
+  background: linear-gradient(
+    160deg,
+    rgba(165, 180, 252, 0.55) 0%,
+    rgba(99, 102, 241, 0.22) 34%,
+    rgba(255, 255, 255, 0.05) 62%,
+    rgba(34, 211, 238, 0.18) 100%
+  );
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+  z-index: 1;
+  transition: opacity 0.4s ease;
+}
+
+.otb-dashboard-card:hover {
+  box-shadow: var(--otb-shadow-xl), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+}
+
+.otb-dashboard-card:hover::before {
+  opacity: 1;
+  background: linear-gradient(
+    160deg,
+    rgba(165, 180, 252, 0.8) 0%,
+    rgba(99, 102, 241, 0.4) 34%,
+    rgba(255, 255, 255, 0.08) 62%,
+    rgba(34, 211, 238, 0.32) 100%
+  );
+}
+
+/*
+ * Shared horizontal rhythm for the bands between the header, stats, table and
+ * pagination. These used to be inline `style` paddings, which no media query
+ * could reach, so the gutters stayed at 28px on a 360px phone and ate the
+ * usable width. A class keeps the value adjustable per breakpoint.
+ */
+.otb-band {
+  padding: 16px var(--otb-gutter);
+}
+
+/* ============================================================
+   3. Header + filter bar
+   ============================================================ */
+
+/*
+ * Two-part header: an identity block (eyebrow, title, live dot) that owns the
+ * left edge, and the filter command bar that owns the rest of the row.
+ *
+ * The filters used to be a single `flex-wrap` row sharing space with the title
+ * and the CTA, which only resolved above ~1180px and collapsed into a cramped
+ * stack below it. Giving the identity block its own column and the filters
+ * their own bounded column means each keeps a sane width at every size.
+ */
+.otb-header-bar {
+  position: relative;
+  background: linear-gradient(135deg, rgba(30, 41, 92, 0.55) 0%, rgba(9, 17, 36, 0.85) 100%);
+  border-bottom: 1px solid var(--otb-border);
+  padding: 20px var(--otb-gutter);
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  flex-wrap: wrap;
+  border-radius: var(--otb-radius) var(--otb-radius) 0 0;
+  /* The card is no longer overflow:hidden, so the top corners are rounded here. */
+  isolation: isolate;
+}
+
+/* Accent hairline along the very top of the header. */
+.otb-header-bar::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: var(--otb-gutter);
+  right: var(--otb-gutter);
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(165, 180, 252, 0.6), transparent);
+  pointer-events: none;
+}
+
+/* Identity block: title stack on the left. */
+.otb-title-block {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+  flex: 0 1 auto;
+}
+
+.otb-title-text {
+  font-weight: 800;
+  font-size: 1.5rem;
+  line-height: 1.15;
+  color: #ffffff;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+  background: linear-gradient(135deg, #ffffff 30%, #a5b4fc 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.otb-title-sub {
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  -webkit-text-fill-color: #7c8db5;
+  color: #7c8db5;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.otb-pulse-dot {
+  width: 10px;
+  height: 10px;
+  background-color: #10b981;
+  border-radius: 50%;
+  display: inline-block;
+  box-shadow: 0 0 12px #10b981, 0 0 24px rgba(16, 185, 129, 0.5);
+  animation: otb-pulse 2.2s infinite;
+  flex: none;
+}
+
+@keyframes otb-pulse {
+  0% {
+    transform: scale(0.9);
+    box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.8);
+  }
+  70% {
+    transform: scale(1.1);
+    box-shadow: 0 0 0 10px rgba(16, 185, 129, 0);
+  }
+  100% {
+    transform: scale(0.9);
+    box-shadow: 0 0 0 0 rgba(16, 185, 129, 0);
+  }
+}
+
+/* The primary action holds the far right on wide screens. */
+.otb-header-cta {
+  flex: none;
+  margin-left: auto;
+}
+
+/*
+ * The command bar. Reads as a single inset control surface rather than a row of
+ * loose inputs: a darker well, an inner top shadow for depth, and hairline
+ * dividers between the fields so the three controls read as one segmented
+ * control instead of three separate things.
+ */
+.otb-filter-container {
+  position: relative;
+  background: rgba(4, 9, 22, 0.55);
+  border: 1px solid var(--otb-border);
+  border-radius: var(--otb-radius-md);
+  padding: 7px 8px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 1 1 460px;
+  flex-wrap: wrap;
+  box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.35);
+  min-width: 0;
+  transition: border-color 0.3s ease, box-shadow 0.3s ease;
+}
+
+.otb-filter-container:focus-within {
+  border-color: rgba(129, 140, 248, 0.45);
+  box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.35), 0 0 0 3px rgba(99, 102, 241, 0.12);
+}
+
+/* Date/name controls share the row; the actions are pushed to the far end. */
+.otb-filter-spacer {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.otb-filter-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  padding-left: 8px;
+  border-left: 1px solid var(--otb-border);
+}
+
+/*
+ * Fixed-basis filter fields with a min-width floor.
+ * The min-width is what forces the header row to wrap instead of crushing the
+ * native date inputs: below ~150px a date input clips its own "dd/mm/yyyy"
+ * placeholder and becomes unreadable.
+ */
+.otb-filter-date {
+  width: 150px;
+  min-width: 150px;
+  max-width: 100%;
+}
+
+.otb-filter-name {
+  width: 220px;
+  min-width: 160px;
+  max-width: 100%;
+}
+
+.otb-input-field {
+  background: rgba(15, 23, 42, 0.7);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  color: var(--otb-text-strong);
+  border-radius: var(--otb-radius-sm);
+  padding: 8px 14px;
+  font-size: 0.85rem;
+  transition: border-color 0.25s ease, box-shadow 0.25s ease, background 0.25s ease;
+  width: 100%;
+}
+
+.otb-input-field:hover:not(:disabled) {
+  border-color: rgba(255, 255, 255, 0.18);
+}
+
+.otb-input-field:focus,
+.otb-input-field:focus-visible {
+  outline: none;
+  border-color: #6366f1;
+  box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.18), 0 0 18px rgba(99, 102, 241, 0.22);
+  background: rgba(15, 23, 42, 0.95);
+}
+
+.otb-input-field:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+.otb-input-field::placeholder {
+  color: var(--otb-faint);
+}
+
+/* Native date pickers render their own near-invisible glyph on this background. */
+.otb-input-field[type='date']::-webkit-calendar-picker-indicator {
+  filter: invert(0.75);
+  cursor: pointer;
+  opacity: 0.7;
+  transition: opacity 0.2s ease;
+}
+.otb-input-field[type='date']::-webkit-calendar-picker-indicator:hover {
+  opacity: 1;
+}
+
+.otb-input-sm {
+  padding: 4px 8px !important;
+  font-size: 0.8rem !important;
+}
+
+select.otb-input-field option {
+  background: #0f172a;
+  color: var(--otb-text-strong);
+}
+
+.otb-input-icon {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--otb-faint);
+  transition: color 0.25s ease;
+}
+
+.otb-input-icon:focus-within {
+  color: var(--otb-accent);
+}
+
+.otb-label {
+  display: block;
+  font-size: 0.7rem;
+  color: var(--otb-muted);
+  margin-bottom: 6px;
+  font-weight: 700;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+}
+
+/* ============================================================
+   4. Buttons
+   ============================================================ */
+
+.otb-btn {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: var(--otb-radius-sm);
+  font-weight: 600;
+  font-size: 0.85rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  transition: transform 0.25s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.25s ease,
+    background 0.25s ease, border-color 0.25s ease;
+  cursor: pointer;
+  padding: 8px 18px;
+  white-space: nowrap;
+}
+
+/*
+ * Shine sweep. A single skewed highlight that travels across on hover - the one
+ * flourish that reads as "premium" rather than "busy", because it only appears
+ * under the pointer and never persists.
+ */
+.otb-btn::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: -120%;
+  width: 60%;
+  background: linear-gradient(100deg, transparent, rgba(255, 255, 255, 0.28), transparent);
+  transform: skewX(-18deg);
+  transition: left 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+  pointer-events: none;
+}
+
+.otb-btn:hover:not(:disabled)::after {
+  left: 130%;
+}
+
+.otb-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+  transform: none !important;
+}
+
+.otb-btn-primary {
+  background: var(--otb-grad-brand);
+  color: #fff;
+  box-shadow: 0 4px 16px rgba(79, 70, 229, 0.36), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+}
+.otb-btn-primary:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 26px rgba(79, 70, 229, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.24);
+}
+
+.otb-btn-secondary {
+  background: rgba(255, 255, 255, 0.04);
+  border-color: rgba(255, 255, 255, 0.1);
+  color: var(--otb-muted);
+}
+.otb-btn-secondary:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.09);
+  color: #fff;
+  border-color: rgba(255, 255, 255, 0.2);
+  transform: translateY(-2px);
+  box-shadow: var(--otb-shadow-md);
+}
+
+.otb-btn-save {
+  background: var(--otb-grad-ok);
+  border-color: rgba(255, 255, 255, 0.08);
+  color: #fff;
+  box-shadow: 0 4px 16px rgba(16, 185, 129, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+}
+.otb-btn-save:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 26px rgba(16, 185, 129, 0.46), inset 0 1px 0 rgba(255, 255, 255, 0.24);
+}
+
+.otb-btn-pdf {
+  background: var(--otb-grad-danger);
+  border-color: rgba(255, 255, 255, 0.08);
+  color: #fff;
+  box-shadow: 0 4px 14px rgba(239, 68, 68, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+}
+.otb-btn-pdf:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 24px rgba(239, 68, 68, 0.48), inset 0 1px 0 rgba(255, 255, 255, 0.24);
+}
+
+.otb-btn-print {
+  background: linear-gradient(135deg, #06b6d4 0%, #0891b2 100%);
+  border-color: rgba(255, 255, 255, 0.08);
+  color: #fff;
+  box-shadow: 0 4px 14px rgba(6, 182, 212, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+}
+.otb-btn-print:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 24px rgba(6, 182, 212, 0.48), inset 0 1px 0 rgba(255, 255, 255, 0.24);
+}
+
+.otb-btn-whatsapp {
+  background: linear-gradient(135deg, #198754 0%, #157347 100%);
+  border-color: rgba(255, 255, 255, 0.08);
+  color: #fff;
+  box-shadow: 0 4px 14px rgba(25, 135, 84, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+}
+.otb-btn-whatsapp:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 24px rgba(25, 135, 84, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.24);
+}
+
+/* ============================================================
+   5. Stats
+   ============================================================ */
+
+.otb-stat-widget {
+  position: relative;
+  background: linear-gradient(150deg, rgba(255, 255, 255, 0.05) 0%, rgba(255, 255, 255, 0.015) 100%);
+  border: 1px solid var(--otb-border-soft);
+  border-radius: var(--otb-radius-md);
+  padding: 16px 20px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  overflow: hidden;
+  transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1), border-color 0.3s ease,
+    box-shadow 0.3s ease;
+}
+
+/* Accent rail that wipes in on hover - the card "charges up" rather than just
+   getting a border tint. */
+.otb-stat-widget::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 3px;
+  background: var(--otb-grad-brand);
+  transform: scaleY(0);
+  transform-origin: bottom;
+  transition: transform 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.otb-stat-widget:hover {
+  transform: translateY(-3px);
+  border-color: rgba(129, 140, 248, 0.35);
+  box-shadow: var(--otb-shadow-md), 0 0 24px rgba(99, 102, 241, 0.12);
+}
+
+.otb-stat-widget:hover::before {
+  transform: scaleY(1);
+}
+
+.otb-stat-icon-box {
+  width: 48px;
+  height: 48px;
+  border-radius: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.otb-stat-widget:hover .otb-stat-icon-box {
+  transform: scale(1.06) rotate(-3deg);
+}
+
+.otb-stat-icon-box.blue {
+  background: linear-gradient(135deg, rgba(59, 130, 246, 0.28) 0%, rgba(37, 99, 235, 0.12) 100%);
+  color: #93c5fd;
+  border: 1px solid rgba(59, 130, 246, 0.35);
+  box-shadow: 0 4px 14px rgba(37, 99, 235, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+}
+.otb-stat-icon-box.green {
+  background: linear-gradient(135deg, rgba(16, 185, 129, 0.28) 0%, rgba(5, 150, 105, 0.12) 100%);
+  color: #6ee7b7;
+  border: 1px solid rgba(16, 185, 129, 0.35);
+  box-shadow: 0 4px 14px rgba(5, 150, 105, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+}
+.otb-stat-icon-box.purple {
+  background: linear-gradient(135deg, rgba(139, 92, 246, 0.28) 0%, rgba(109, 40, 217, 0.12) 100%);
+  color: #c4b5fd;
+  border: 1px solid rgba(139, 92, 246, 0.35);
+  box-shadow: 0 4px 14px rgba(109, 40, 217, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+}
+
+.otb-stat-info {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.otb-stat-label {
+  font-size: 0.7rem;
+  color: var(--otb-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  font-weight: 700;
+}
+
+.otb-stat-value {
+  font-size: 1.5rem;
+  font-weight: 800;
+  margin-top: 3px;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+  background: linear-gradient(135deg, #ffffff 40%, #c7d2fe 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.otb-stats-row {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  padding: 18px var(--otb-gutter);
+  border-bottom: 1px solid var(--otb-border-soft);
+  background: rgba(6, 12, 28, 0.35);
+}
+
+/* Related-links strip (parity map to legacy masters + due-details shortcuts). */
+.otb-related-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 10px var(--otb-gutter);
+  border-bottom: 1px solid var(--otb-border-soft);
+  background: rgba(6, 12, 28, 0.35);
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--otb-muted);
+}
+.otb-related-bar a {
+  padding: 3px 10px;
+  border-radius: 999px;
+  border: 1px solid rgba(129, 140, 248, 0.35);
+  color: var(--otb-text-strong);
+  text-decoration: none;
+  transition: background 0.15s, color 0.15s;
+}
+.otb-related-bar a:hover {
+  background: var(--otb-grad-brand);
+  color: #fff;
+}
+.otb-related-title {
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  font-size: 10px;
+  color: var(--otb-faint);
+}
+.otb-related-hint {
+  margin-left: auto;
+  font-family: monospace;
+  font-weight: 400;
+  color: var(--otb-faint);
+}
+
+@media (max-width: 900px) {
+  .otb-stats-row {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ============================================================
+   6. Table
+   ============================================================ */
+
+/*
+ * On desktop this container is NOT a scroll container (`overflow: visible`).
+ * That is deliberate and load-bearing: a sticky `<th>` only pins to the page
+ * if no ancestor clips it, and declaring `overflow-x: auto` here would make this
+ * the scrollport in both axes (CSS forces the other axis to `auto` once one is
+ * non-visible), so the header would never actually stick. Horizontal scrolling
+ * is therefore only switched on in the narrow-screen block, where the table's
+ * 720px floor needs it. The trade-off is that the header stops sticking on
+ * phones, which is the correct way round - horizontal scroll matters far more
+ * there than a pinned header.
+ */
+.otb-table-container {
+  padding: 0;
+  overflow: visible;
+}
+
+.otb-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  margin: 0;
+  /*
+   * A floor below which the table scrolls horizontally instead of crushing
+   * its columns. Without it `width: 100%` squeezed six columns into a phone
+   * viewport, and the action pills wrapped onto two rows so the rows became
+   * unreadably tall.
+   */
+  min-width: 720px;
+}
+
+.otb-table th {
+  /*
+   * Pinned to the top of the viewport. The background is nearly opaque and
+   * blurred, because rows scroll *underneath* this - a translucent header just
+   * makes the text underneath bleed through and shimmer.
+   */
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  background: linear-gradient(180deg, rgba(19, 30, 58, 0.97) 0%, rgba(11, 20, 40, 0.95) 100%);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  color: #a5b4fc;
+  font-weight: 700;
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  padding: 14px var(--otb-gutter);
+  border-bottom: 1px solid rgba(129, 140, 248, 0.28);
+  text-align: left;
+  white-space: nowrap;
+}
+
+.otb-table td {
+  padding: 13px var(--otb-gutter);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+  color: var(--otb-text);
+  font-size: 0.88rem;
+  vertical-align: middle;
+  transition: background-color 0.2s ease;
+}
+
+/*
+ * Numeric cells share one alignment so the decimal points line up down the
+ * column. `tabular-nums` gives every digit the same advance width, which is
+ * what stops the amounts from jittering as digits change between pages.
+ */
+.otb-num {
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  white-space: nowrap;
+}
+
+/* The patient's name is the thing a reader scans for, so it carries more
+   contrast and weight than the surrounding cells. */
+.otb-strong {
+  color: var(--otb-text-strong);
+  font-weight: 600;
+}
+
+.otb-table tbody tr {
+  transition: background-color 0.2s ease;
+}
+
+/* Zebra striping, kept very low contrast - enough to separate 20 rows at a
+   glance, not enough to read as banding. */
+.otb-table tbody tr:nth-child(even) {
+  background-color: rgba(255, 255, 255, 0.016);
+}
+
+.otb-table tbody tr:hover {
+  background-color: rgba(99, 102, 241, 0.09);
+}
+
+/*
+ * Hover accent rail. `td` carries the border so the rail sits above the row
+ * background without needing a positioned row (which would break the sticky
+ * header's containing block).
+ */
+.otb-table tbody tr:hover td:first-child {
+  box-shadow: inset 3px 0 0 0 var(--otb-accent);
+}
+
+.otb-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.otb-badge-amount {
+  background: linear-gradient(135deg, rgba(16, 185, 129, 0.22) 0%, rgba(5, 150, 105, 0.1) 100%);
+  color: #6ee7b7;
+  border: 1px solid rgba(16, 185, 129, 0.32);
+  font-weight: 700;
+  /*
+   * The amount pill inherited the table's `0.9rem` body size and `5px 11px`
+   * padding, which made a computed total read as the loudest thing in the row -
+   * louder than the item it belongs to. An explicit smaller size plus tighter
+   * padding keeps the green as a confirmation cue rather than a headline.
+   */
+  font-size: 0.76rem;
+  padding: 3px 8px;
+  border-radius: var(--otb-radius-sm);
+  display: inline-block;
+  box-shadow: 0 2px 10px rgba(16, 185, 129, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+  font-variant-numeric: tabular-nums;
+  /* Amounts can reach five figures; wrapping mid-number would double the row
+     height, so the pill is allowed to stay one line inside the narrower
+     column. */
+  white-space: nowrap;
+}
+
+.otb-badge-id {
+  background: linear-gradient(135deg, rgba(99, 102, 241, 0.2) 0%, rgba(79, 70, 229, 0.08) 100%);
+  color: #c7d2fe;
+  border: 1px solid rgba(99, 102, 241, 0.3);
+  font-weight: 600;
+  font-size: 0.82rem;
+  padding: 4px 10px;
+  border-radius: 8px;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+/*
+ * A single visible focus ring for every interactive element. Previously focus
+ * relied on the UA default, which is nearly invisible against this dark
+ * background - so keyboard users had no way to tell where they were in the
+ * filter row, the table actions or the modal.
+ */
+.otb-root :focus-visible {
+  outline: 2px solid var(--otb-accent);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+
+.otb-action-group {
+  display: flex;
+  gap: 8px;
+}
+
+.otb-action-pill {
+  width: 34px;
+  height: 34px;
+  border-radius: var(--otb-radius-sm);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.25s cubic-bezier(0.4, 0, 0.2, 1), background 0.25s ease,
+    box-shadow 0.25s ease, color 0.25s ease;
+  border: 1px solid transparent;
+  background: transparent;
+  cursor: pointer;
+  flex: none;
+}
+
+.otb-action-pill.view {
+  background: rgba(14, 165, 233, 0.1);
+  color: #38bdf8;
+  border-color: rgba(14, 165, 233, 0.2);
+}
+.otb-action-pill.view:hover:not(:disabled) {
+  background: #0ea5e9;
+  color: #fff;
+  transform: translateY(-2px) scale(1.06);
+  box-shadow: 0 6px 16px rgba(14, 165, 233, 0.45);
+}
+
+.otb-action-pill.edit {
+  background: rgba(245, 158, 11, 0.1);
+  color: #fbbf24;
+  border-color: rgba(245, 158, 11, 0.2);
+}
+.otb-action-pill.edit:hover:not(:disabled) {
+  background: #f59e0b;
+  color: #fff;
+  transform: translateY(-2px) scale(1.06);
+  box-shadow: 0 6px 16px rgba(245, 158, 11, 0.45);
+}
+
+.otb-action-pill.delete {
+  background: rgba(239, 68, 68, 0.1);
+  color: #f87171;
+  border-color: rgba(239, 68, 68, 0.2);
+}
+.otb-action-pill.delete:hover:not(:disabled) {
+  background: #ef4444;
+  color: #fff;
+  transform: translateY(-2px) scale(1.06);
+  box-shadow: 0 6px 16px rgba(239, 68, 68, 0.45);
+}
+
+.otb-action-pill.wa {
+  background: rgba(25, 135, 84, 0.12);
+  color: #34d399;
+  border-color: rgba(25, 135, 84, 0.25);
+}
+.otb-action-pill.wa:hover:not(:disabled) {
+  background: #198754;
+  color: #fff;
+  transform: translateY(-2px) scale(1.06);
+  box-shadow: 0 6px 16px rgba(25, 135, 84, 0.45);
+}
+
+.otb-action-pill:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+/* ============================================================
+   7. Pagination
+   ============================================================ */
+
+/*
+ * Floating pagination.
+ *
+ * It used to sit in normal flow under the table, so on a long list the only way
+ * to reach "next page" was to scroll all the way back down. `position: sticky`
+ * with a bottom offset keeps it on screen while the table scrolls past. This
+ * only works because `.otb-dashboard-card` no longer sets `overflow: hidden` -
+ * see the note there.
+ */
+.otb-pagination-wrap {
+  position: sticky;
+  bottom: 14px;
+  z-index: 20;
+  display: flex;
+  justify-content: center;
+  padding: 0 28px 18px;
+  /* Bleeds the card's rounded bottom corners, which overflow:hidden used to do. */
+  border-radius: 0 0 var(--otb-radius) var(--otb-radius);
+  pointer-events: none;
+}
+
+.otb-pagination {
+  pointer-events: auto;
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding: 9px 14px;
+  border-radius: var(--otb-radius-md);
+  background: linear-gradient(180deg, rgba(15, 26, 51, 0.92) 0%, rgba(7, 13, 28, 0.94) 100%);
+  border: 1px solid rgba(129, 140, 248, 0.28);
+  box-shadow: var(--otb-shadow-lg), 0 0 28px rgba(99, 102, 241, 0.16),
+    inset 0 1px 0 rgba(255, 255, 255, 0.09);
+  backdrop-filter: blur(18px) saturate(140%);
+  -webkit-backdrop-filter: blur(18px) saturate(140%);
+}
+
+.otb-page-indicator {
+  font-size: 0.8rem;
+  color: var(--otb-text);
+  font-weight: 600;
+  white-space: nowrap;
+  padding-right: 10px;
+  border-right: 1px solid var(--otb-border);
+  margin-right: 2px;
+}
+
+.otb-page-indicator strong {
+  background: linear-gradient(135deg, #c7d2fe 0%, #818cf8 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ============================================================
+   8. Drawer (full-screen modal)
+   ============================================================ */
+
+/* Scrim behind the modal. Separate from the panel so the panel can be inset
+   on wide screens while the scrim still covers the whole viewport. */
+.otb-drawer-scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 55;
+  background: rgba(2, 6, 18, 0.78);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  animation: otb-fade-in 0.22s ease both;
+}
+
+@keyframes otb-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.otb-drawer {
+  position: fixed;
+  /*
+   * A real dialog, not a page takeover. The old `inset: clamp(...)` filled all
+   * but ~26px of the viewport on a large monitor, which read as "the popup is
+   * too big" - a two-step form does not need 1280px of width to be legible.
+   * `width`/`height` are now capped and `margin: auto` against a zero `inset`
+   * centres the box without a transform, which would otherwise fight the
+   * `otb-modal-in` keyframes below.
+   *
+   * `100vw`/`100vh` are deliberately avoided: `100vw` includes the vertical
+   * scrollbar gutter (causing a horizontal scrollbar on desktop) and `100vh` is
+   * the largest viewport on mobile, pushing the last section below the URL bar
+   * where it could not be reached. The `vh` line is the fallback for browsers
+   * without `dvh`.
+   */
+  inset: 0;
+  margin: auto;
+  width: min(1120px, calc(100% - 48px));
+  height: min(860px, calc(100vh - 48px));
+  height: min(860px, calc(100dvh - 48px));
+  z-index: 60;
+  display: flex;
+  flex-direction: column;
+  border-radius: 22px;
+  overflow: hidden;
+  background:
+    radial-gradient(900px 480px at 50% -6%, rgba(99, 102, 241, 0.16) 0%, transparent 62%),
+    radial-gradient(circle at 50% 0%, #0d1e3d 0%, #050b18 100%);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  box-shadow: var(--otb-shadow-xl), 0 0 0 1px rgba(99, 102, 241, 0.12),
+    inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  animation: otb-modal-in 0.3s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@keyframes otb-modal-in {
+  from {
+    opacity: 0;
+    transform: translateY(16px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (max-width: 1023px) {
+  .otb-drawer {
+    /* Edge-to-edge on narrow screens: a margin here would waste scarce width
+       and the rounded frame reads as a bug on a phone. The explicit `width`/
+       `height`/`margin` from the base rule have to be undone, otherwise
+       `margin: auto` keeps centring the panel inside the viewport. */
+    inset: 0;
+    margin: 0;
+    width: 100%;
+    height: 100%;
+    height: 100dvh;
+    border-radius: 0;
+    border: none;
+  }
+}
+
+.otb-drawer-header {
+  background: linear-gradient(135deg, rgba(30, 41, 92, 0.7) 0%, rgba(9, 17, 36, 0.9) 100%);
+  border-bottom: 1px solid var(--otb-border);
+  padding: 18px 68px 18px 24px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex: none;
+  /* Sticky so the mode + invoice number stay visible while a long form scrolls.
+     This also makes the header the containing block for the `::after` hairline
+     below. The close button is a sibling of this element, not a child, so it
+     anchors to `.otb-drawer` instead and the right padding here clears it. */
+  position: sticky;
+  top: 0;
+  z-index: 5;
+}
+
+.otb-drawer-header::after {
+  content: '';
+  position: absolute;
+  bottom: -1px;
+  left: 24px;
+  right: 24px;
+  height: 1px;
+  background: linear-gradient(90deg, rgba(165, 180, 252, 0.65), transparent);
+  pointer-events: none;
+}
+
+.otb-drawer-title {
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: #fff;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  padding-right: 12px;
+}
+
+/*
+ * The header icon sits in a tinted tile rather than floating as a bare glyph,
+ * which is what makes the title read as a labelled panel header.
+ */
+.otb-drawer-title-icon {
+  flex: none;
+  color: #c7d2fe;
+  width: 38px;
+  height: 38px;
+  padding: 9px;
+  border-radius: 12px;
+  background: linear-gradient(135deg, rgba(99, 102, 241, 0.3) 0%, rgba(79, 70, 229, 0.1) 100%);
+  border: 1px solid rgba(129, 140, 248, 0.35);
+  box-shadow: 0 4px 14px rgba(79, 70, 229, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+}
+
+.otb-drawer-title-text {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  line-height: 1.25;
+}
+
+.otb-drawer-sub {
+  display: block;
+  font-size: 0.72rem;
+  font-weight: 500;
+  color: var(--otb-muted);
+  margin-top: 3px;
+}
+
+/* Mode chip: makes it obvious whether the form is editable or read-only. */
+.otb-mode-chip {
+  font-size: 0.64rem;
+  font-weight: 800;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  padding: 5px 11px;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  white-space: nowrap;
+  flex: none;
+  margin-left: auto;
+}
+
+.otb-mode-chip.add {
+  background: rgba(16, 185, 129, 0.16);
+  color: #6ee7b7;
+  border-color: rgba(16, 185, 129, 0.35);
+  box-shadow: 0 2px 10px rgba(16, 185, 129, 0.16);
+}
+.otb-mode-chip.edit {
+  background: rgba(245, 158, 11, 0.16);
+  color: #fcd34d;
+  border-color: rgba(245, 158, 11, 0.35);
+  box-shadow: 0 2px 10px rgba(245, 158, 11, 0.16);
+}
+.otb-mode-chip.view {
+  background: rgba(14, 165, 233, 0.16);
+  color: #7dd3fc;
+  border-color: rgba(14, 165, 233, 0.35);
+  box-shadow: 0 2px 10px rgba(14, 165, 233, 0.16);
+}
+
+/* Cashless status, promoted from a body-level alert to a header chip. Amber
+   rather than the alert's green: it flags that item rates are being overridden,
+   which is the one thing the user must not miss while editing charges. */
+.otb-cashless-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  flex: none;
+  padding: 5px 11px;
+  border-radius: 999px;
+  border: 1px solid rgba(245, 158, 11, 0.38);
+  background: rgba(245, 158, 11, 0.14);
+  color: #fcd34d;
+  box-shadow: 0 2px 10px rgba(245, 158, 11, 0.16);
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  max-width: 100%;
+}
+
+.otb-cashless-chip svg {
+  flex: none;
+}
+
+.otb-cashless-chip-text {
+  /* Truncate rather than overflow: a long company name must not push the close
+     button off the header on a narrow dialog. */
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.otb-drawer-close {
+  position: absolute;
+  top: 18px;
+  right: 24px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  color: #ffffff;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  z-index: 100;
+  transition: background 0.25s ease, border-color 0.25s ease, color 0.25s ease,
+    transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+.otb-drawer-close:hover {
+  background: rgba(239, 68, 68, 0.18);
+  border-color: rgba(239, 68, 68, 0.4);
+  color: #fca5a5;
+  transform: rotate(90deg) scale(1.06);
+  box-shadow: 0 4px 16px rgba(239, 68, 68, 0.28);
+}
+
+.otb-drawer-body {
+  flex: 1;
+  /*
+   * `min-height: 0` is load-bearing. A flex item's automatic minimum size is
+   * its content size, so without this the body refuses to shrink below the
+   * invoice form, `overflow-y: auto` never engages, and the lower sections
+   * (charge items, summary, Save) become unreachable instead of scrolling.
+   */
+  min-height: 0;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+  /* Tighter than the old 24px: the dialog is now width-capped, so the body
+     does not need a large gutter to feel framed. */
+  padding: 18px;
+  scroll-behavior: smooth;
+}
+
+.otb-drawer-inner {
+  max-width: 1120px;
+  margin: 0 auto;
+}
+
+/* ============================================================
+   9. Drawer sections
+   ============================================================ */
+
+.otb-section-card {
+  position: relative;
+  background: linear-gradient(160deg, rgba(255, 255, 255, 0.045) 0%, rgba(255, 255, 255, 0.012) 100%);
+  border: 1px solid var(--otb-border-soft);
+  border-radius: var(--otb-radius-md);
+  padding: 16px;
+  margin-bottom: 14px;
+  box-shadow: var(--otb-shadow-sm), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+  transition: border-color 0.3s ease, box-shadow 0.3s ease;
+}
+
+/* Last card on a step has nothing below it to separate from - the footer's own
+   border-top provides the rule, so the margin would just be dead space. */
+.otb-section-card:last-child {
+  margin-bottom: 0;
+}
+
+.otb-section-card:hover {
+  border-color: rgba(129, 140, 248, 0.28);
+  box-shadow: var(--otb-shadow-md), inset 0 1px 0 rgba(255, 255, 255, 0.07);
+}
+
+.otb-section-title {
+  font-size: 0.82rem;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: #a5b4fc;
+  font-weight: 800;
+  margin-bottom: 14px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  /* Hairline that runs out to the right of the heading. */
+  flex: 1 1 auto;
+}
+
+.otb-section-title::after {
+  content: '';
+  flex: 1 1 auto;
+  height: 1px;
+  background: linear-gradient(90deg, rgba(129, 140, 248, 0.35), transparent);
+}
+
+/*
+ * `otb-section-title-split` is the name `page.tsx` actually uses (see the
+ * "Charge Items" heading). The old stylesheet only shipped `.split`, so the
+ * "Add Item" button sat jammed against the heading text instead of being
+ * pushed to the far edge. Both spellings are kept so either markup works.
+ */
+.otb-section-title-split,
+.otb-section-title.split {
+  justify-content: space-between;
+}
+
+.otb-section-title-split::after,
+.otb-section-title.split::after {
+  display: none;
+}
+
+.otb-section-title-split > .otb-btn,
+.otb-section-title.split > .otb-btn {
+  flex: none;
+}
+
+.otb-grid {
+  display: grid;
+  gap: 16px;
+  /*
+   * `minmax(0, 1fr)` on the tracks stops a long unbroken value (an admission
+   * number, a patient name) from forcing the track wider than its share and
+   * pushing the whole drawer into horizontal overflow.
+   */
+}
+.otb-grid-4 {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.otb-grid-3 {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.otb-grid-2 {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+@media (max-width: 1100px) {
+  .otb-grid-4 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .otb-grid-3 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .otb-grid-2 {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 640px) {
+  .otb-grid-4,
+  .otb-grid-3,
+  .otb-grid-2 {
+    grid-template-columns: 1fr;
+  }
+}
+
+.otb-row-gap {
+  margin-bottom: 16px;
+}
+
+/* Receipt / summary panel: the "paper" the totals are presented on. */
+.otb-receipt-panel {
+  background: linear-gradient(135deg, rgba(30, 41, 92, 0.4) 0%, rgba(9, 17, 36, 0.7) 100%);
+  border: 1px solid rgba(129, 140, 248, 0.28);
+  border-radius: var(--otb-radius-md);
+  padding: 24px;
+  box-shadow: var(--otb-shadow-md), inset 0 1px 0 rgba(255, 255, 255, 0.07);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 24px;
+  align-items: center;
+}
+
+@media (max-width: 1100px) {
+  .otb-receipt-panel {
+    grid-template-columns: 1fr;
+  }
+}
+
+.otb-digital-total {
+  background: linear-gradient(160deg, rgba(6, 26, 22, 0.8) 0%, rgba(4, 12, 20, 0.9) 100%);
+  border: 1px solid rgba(16, 185, 129, 0.35);
+  border-radius: 14px;
+  padding: 18px;
+  text-align: center;
+  box-shadow: inset 0 2px 12px rgba(0, 0, 0, 0.45), 0 0 26px rgba(16, 185, 129, 0.12),
+    inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+
+.otb-digital-total-label {
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  font-weight: 700;
+  color: var(--otb-muted);
+  margin-bottom: 6px;
+}
+
+.otb-digital-total-val {
+  font-size: 2.2rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+  background: linear-gradient(135deg, #a7f3d0 0%, #34d399 60%, #059669 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  filter: drop-shadow(0 0 14px rgba(52, 211, 153, 0.35));
+}
+
+/* Charge lines inside the drawer. */
+.otb-charge-table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+  /* Same reasoning as .otb-table: scroll rather than crush the rate/qty inputs. */
+  min-width: 640px;
+}
+
+.otb-charge-table th {
+  background: rgba(15, 23, 42, 0.55);
+  color: #a5b4fc;
+  font-weight: 700;
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: 0.09em;
+  padding: 12px 14px;
+  border-bottom: 1px solid rgba(129, 140, 248, 0.25);
+  text-align: left;
+}
+
+.otb-charge-table td {
+  padding: 10px 14px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+  vertical-align: middle;
+  transition: background-color 0.2s ease;
+}
+
+.otb-charge-table tbody tr:hover td {
+  background: rgba(99, 102, 241, 0.07);
+}
+
+.otb-switch {
+  appearance: none;
+  width: 40px;
+  height: 22px;
+  border-radius: 999px;
+  background: rgba(148, 163, 184, 0.35);
+  position: relative;
+  cursor: pointer;
+  transition: background 0.25s ease, box-shadow 0.25s ease;
+  flex: none;
+  margin: 0 auto;
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.4);
+}
+.otb-switch::after {
+  content: '';
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.4);
+  transition: transform 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+}
+.otb-switch:checked {
+  background: #10b981;
+  box-shadow: 0 0 12px rgba(16, 185, 129, 0.4);
+}
+.otb-switch:checked::after {
+  transform: translateX(18px);
+}
+.otb-switch:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* Inline notices. */
+.otb-alert {
+  border-radius: 12px;
+  padding: 14px 16px;
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  font-size: 0.85rem;
+  line-height: 1.5;
+  margin-bottom: 24px;
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+.otb-alert-warn {
+  background: linear-gradient(135deg, rgba(245, 158, 11, 0.16) 0%, rgba(245, 158, 11, 0.06) 100%);
+  color: #fcd34d;
+  border: 1px solid rgba(245, 158, 11, 0.35);
+  box-shadow: 0 4px 16px rgba(245, 158, 11, 0.1);
+}
+.otb-alert-ok {
+  background: linear-gradient(135deg, rgba(16, 185, 129, 0.14) 0%, rgba(16, 185, 129, 0.05) 100%);
+  color: #6ee7b7;
+  border: 1px solid rgba(16, 185, 129, 0.3);
+  box-shadow: 0 4px 16px rgba(16, 185, 129, 0.1);
+}
+.otb-alert-err {
+  background: linear-gradient(135deg, rgba(239, 68, 68, 0.14) 0%, rgba(239, 68, 68, 0.05) 100%);
+  color: #fca5a5;
+  border: 1px solid rgba(239, 68, 68, 0.32);
+  box-shadow: 0 4px 16px rgba(239, 68, 68, 0.1);
+}
+
+/* ============================================================
+   10. Drawer step rail + action footer
+   ============================================================ */
+
+.otb-steps {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  /*
+   * `flex: none` because this is a flex child of the column-flex `.otb-drawer`
+   * alongside the scrolling body: without it the rail is the element that gets
+   * squeezed when the body has a lot to show.
+   *
+   * No `max-width`/`margin: auto` here (unlike `.otb-drawer-inner`): the steps
+   * are left-aligned, and a centred max-width would also confine the
+   * `border-bottom` to a 1120px stub in the middle of the panel instead of
+   * letting the rule span it.
+   */
+  flex: none;
+  padding: 12px 18px;
+  list-style: none;
+  border-bottom: 1px solid var(--otb-border);
+}
+
+.otb-step {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.otb-step button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  padding: 5px 8px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: #94a3b8;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: background 0.2s ease, color 0.2s ease;
+}
+
+.otb-step button:hover {
+  background: rgba(255, 255, 255, 0.05);
+  color: #e2e8f0;
+}
+
+.otb-step button:focus-visible {
+  outline: 2px solid rgba(129, 140, 248, 0.7);
+  outline-offset: 2px;
+}
+
+.otb-step-dot {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  border: 1px solid var(--otb-border);
+  background: rgba(255, 255, 255, 0.04);
+  font-size: 0.72rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+}
+
+.otb-step.is-active .otb-step-dot {
+  border-color: rgba(129, 140, 248, 0.6);
+  background: linear-gradient(140deg, #6366f1, #4f46e5);
+  color: #fff;
+  box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.16);
+}
+
+.otb-step.is-done .otb-step-dot {
+  border-color: rgba(16, 185, 129, 0.55);
+  background: rgba(16, 185, 129, 0.16);
+  color: #6ee7b7;
+}
+
+.otb-step-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.otb-step-label {
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: inherit;
+  line-height: 1.2;
+}
+
+.otb-step.is-active .otb-step-label {
+  color: #e2e8f0;
+}
+
+.otb-step-hint {
+  font-size: 0.68rem;
+  color: #64748b;
+  line-height: 1.3;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.otb-step.is-active .otb-step-hint {
+  color: #94a3b8;
+}
+
+/* Connector between the two steps. A fixed stub, not a stretched rule - the
+   steps are left-aligned, so a growing line would just push step 2's label
+   against the far edge and unbalance the row. */
+.otb-step-line {
+  flex: none;
+  width: 32px;
+  height: 1px;
+  background: var(--otb-border);
+}
+
+/*
+ * The action bar is a real footer of the dialog: a flex child of `.otb-drawer`
+ * that sits *outside* the scrolling `.otb-drawer-body`. It used to be a
+ * `position: sticky` element inside the summary card, which only worked because
+ * that card happened to be the last thing in the form. Sticky pins an element's
+ * bottom edge to an offset, so a wrapper taller than the viewport can never
+ * reach the offset - and with the form split across two steps there is no
+ * single "last card" to hang it from anyway. As a non-scrolling flex child the
+ * buttons are simply always visible, and `flex: 1; min-height: 0` on the body
+ * keeps the scrollport honest.
+ */
+.otb-drawer-footer {
+  flex: none;
+  border-top: 1px solid rgba(129, 140, 248, 0.22);
+  background: linear-gradient(180deg, rgba(9, 16, 34, 0.9) 0%, rgba(6, 11, 24, 0.96) 100%);
+  backdrop-filter: blur(16px) saturate(140%);
+  -webkit-backdrop-filter: blur(16px) saturate(140%);
+  box-shadow: 0 -14px 32px rgba(0, 0, 0, 0.5);
+  padding: 12px 18px calc(12px + env(safe-area-inset-bottom, 0px));
+}
+
+.otb-action-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  max-width: 1120px;
+  margin: 0 auto;
+}
+
+.otb-action-bar-left {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+/* Running total, centred between the nav and the commit buttons so the amount
+   being agreed to is visible without scrolling to the summary card. */
+.otb-footer-total {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
+  padding: 0 4px;
+}
+
+.otb-footer-total-label {
+  font-size: 0.62rem;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: #64748b;
+  font-weight: 700;
+}
+
+.otb-footer-total-val {
+  font-size: 1.12rem;
+  font-weight: 800;
+  color: #a5b4fc;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.1;
+}
+
+.otb-action-bar-right {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+/* ============================================================
+   11. Admission combobox
+   ============================================================ */
+
+.otb-combobox {
+  position: relative;
+}
+
+.otb-combobox-list {
+  position: absolute;
+  z-index: 30;
+  top: calc(100% + 6px);
+  left: 0;
+  right: 0;
+  max-height: 260px;
+  overflow-y: auto;
+  background: linear-gradient(180deg, rgba(15, 27, 54, 0.99) 0%, rgba(9, 16, 34, 0.99) 100%);
+  border: 1px solid rgba(129, 140, 248, 0.3);
+  border-radius: 12px;
+  box-shadow: var(--otb-shadow-xl), 0 0 24px rgba(99, 102, 241, 0.12);
+  padding: 5px;
+  animation: otb-modal-in 0.18s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.otb-combobox-option {
+  width: 100%;
+  text-align: left;
+  padding: 9px 11px;
+  border-radius: 9px;
+  cursor: pointer;
+  color: var(--otb-text);
+  font-size: 0.82rem;
+  font-weight: 600;
+  background: transparent;
+  border: none;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+.otb-combobox-option:hover,
+.otb-combobox-option[data-active='true'] {
+  background: linear-gradient(135deg, rgba(99, 102, 241, 0.28) 0%, rgba(79, 70, 229, 0.14) 100%);
+  color: #fff;
+}
+.otb-combobox-option small {
+  display: block;
+  color: var(--otb-muted);
+  font-size: 0.72rem;
+  font-weight: 500;
+  margin-top: 2px;
+}
+.otb-combobox-empty {
+  padding: 12px;
+  font-size: 0.8rem;
+  color: var(--otb-faint);
+  text-align: center;
+}
+
+/* ============================================================
+   12. Confirm modal + toasts
+   ============================================================ */
+
+.otb-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(2, 6, 18, 0.75);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  z-index: 80;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  animation: otb-fade-in 0.2s ease both;
+}
+
+.otb-modal {
+  position: relative;
+  background:
+    radial-gradient(600px 300px at 50% -10%, rgba(239, 68, 68, 0.12) 0%, transparent 65%),
+    linear-gradient(180deg, rgba(21, 34, 68, 0.98) 0%, rgba(9, 16, 34, 0.99) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 22px;
+  box-shadow: var(--otb-shadow-xl), 0 0 0 1px rgba(239, 68, 68, 0.1),
+    inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  max-width: 420px;
+  width: 100%;
+  overflow: hidden;
+  animation: otb-modal-in 0.28s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.otb-modal-header {
+  background: linear-gradient(135deg, rgba(30, 41, 92, 0.6) 0%, rgba(9, 17, 36, 0.85) 100%);
+  border-bottom: 1px solid var(--otb-border);
+  padding: 20px 20px 18px;
+  text-align: center;
+  font-weight: 800;
+  font-size: 1.05rem;
+  letter-spacing: -0.01em;
+  color: #fff;
+}
+
+.otb-modal-body {
+  padding: 26px 24px 24px;
+  text-align: center;
+  color: var(--otb-text);
+  font-size: 0.9rem;
+  line-height: 1.6;
+}
+
+.otb-modal-body strong {
+  color: #fff;
+  font-weight: 700;
+}
+
+/*
+ * Icon medallion, centred on the seam between the header and the body.
+ *
+ * The offset is arithmetic, not guesswork: the body's `padding-top` is 26px, the
+ * medallion is 56px tall, so centring its middle on the seam needs
+ * -(26 + 56 / 2) = -54px. It carries `position: relative` + `z-index` because
+ * the body is not itself positioned, and without them the header's background
+ * would paint over the overlap.
+ */
+.otb-modal-icon {
+  width: 56px;
+  height: 56px;
+  margin: -54px auto 16px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg, rgba(239, 68, 68, 0.32) 0%, rgba(185, 28, 28, 0.18) 100%);
+  border: 1px solid rgba(239, 68, 68, 0.4);
+  color: #fca5a5;
+  box-shadow: 0 10px 28px rgba(239, 68, 68, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.16);
+  position: relative;
+  z-index: 2;
+}
+
+.otb-modal-actions {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  margin-top: 22px;
+}
+
+.otb-modal-actions .otb-btn {
+  min-width: 128px;
+  padding: 10px 20px;
+}
+
+.otb-toast-stack {
+  position: fixed;
+  top: 20px;
+  right: 20px;
+  z-index: 100;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  max-width: 380px;
+}
+
+.otb-toast {
+  position: relative;
+  overflow: hidden;
+  border-radius: 12px;
+  padding: 13px 16px 13px 18px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: #fff;
+  box-shadow: var(--otb-shadow-lg);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  animation: otb-toast-in 0.28s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+/* Bright status rail on the leading edge. */
+.otb-toast::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 3px;
+}
+
+@keyframes otb-toast-in {
+  from {
+    opacity: 0;
+    transform: translateX(24px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.otb-toast.ok {
+  background: linear-gradient(135deg, rgba(5, 150, 105, 0.96) 0%, rgba(4, 120, 87, 0.96) 100%);
+}
+.otb-toast.ok::before {
+  background: #6ee7b7;
+}
+.otb-toast.err {
+  background: linear-gradient(135deg, rgba(220, 38, 38, 0.96) 0%, rgba(185, 28, 28, 0.96) 100%);
+}
+.otb-toast.err::before {
+  background: #fca5a5;
+}
+.otb-toast.info {
+  background: linear-gradient(135deg, rgba(14, 165, 233, 0.96) 0%, rgba(2, 132, 199, 0.96) 100%);
+}
+.otb-toast.info::before {
+  background: #7dd3fc;
+}
+
+/* ============================================================
+   13. Empty / loading states
+   ============================================================ */
+
+/* Empty state. The icon sits in its own tinted circle rather than floating as a
+   bare glyph, which reads as a deliberate "nothing here" panel instead of a
+   rendering glitch. */
+.otb-empty {
+  text-align: center;
+  color: var(--otb-faint);
+  padding: 56px 20px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+
+.otb-empty-icon {
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.06) 0%, rgba(255, 255, 255, 0.02) 100%);
+  border: 1px solid var(--otb-border);
+  margin-bottom: 14px;
+  color: var(--otb-muted);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+
+.otb-empty-title {
+  margin: 0;
+  color: var(--otb-text-strong);
+  font-weight: 700;
+  font-size: 0.95rem;
+}
+
+.otb-empty-hint {
+  margin: 0;
+  font-size: 0.8rem;
+  color: var(--otb-faint);
+  max-width: 34ch;
+  line-height: 1.5;
+}
+
+.otb-loader {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 48px;
+}
+
+.otb-spinner {
+  width: 40px;
+  height: 40px;
+  border: 3px solid rgba(255, 255, 255, 0.12);
+  border-top-color: var(--otb-accent);
+  border-radius: 50%;
+  animation: otb-spin 0.7s linear infinite;
+  box-shadow: 0 0 20px rgba(99, 102, 241, 0.25);
+}
+
+@keyframes otb-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.otb-skeleton {
+  background: linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0.05) 0%,
+    rgba(255, 255, 255, 0.1) 50%,
+    rgba(255, 255, 255, 0.05) 100%
+  );
+  background-size: 200% 100%;
+  border-radius: 6px;
+  animation: otb-pulse-bg 1.4s ease-in-out infinite;
+}
+
+@keyframes otb-pulse-bg {
+  0%,
+  100% {
+    opacity: 0.5;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+/*
+ * The table body replays a short fade/slide whenever the page changes, so a
+ * page turn reads as new content rather than an instant swap. Keyed off
+ * `key={page}` in the JSX, so React remounts the tbody and the animation
+ * restarts without any timer bookkeeping.
+ */
+.otb-table tbody {
+  animation: otb-page-in 0.28s ease both;
+}
+
+@keyframes otb-page-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* ============================================================
+   14. Responsive
+   ============================================================ */
+
+@media (max-width: 1023px) {
+  /*
+   * Scoped to `.otb-root`, not declared bare in this media query. A bare
+   * `--otb-gutter` here would land on the implicit `:root` and be shadowed by
+   * the element's own `28px` declaration, so the mobile override would silently
+   * do nothing. Redeclaring on the same element that sets it wins.
+   */
+  .otb-root {
+    --otb-gutter: 16px;
+    --otb-radius: 16px;
+    --otb-radius-md: 14px;
+  }
+  /* Gutters now come from --otb-gutter, so the bands/header/stats/table all
+     narrow together from one value. */
+  .otb-band {
+    padding: 14px var(--otb-gutter);
+  }
+  .otb-header-bar {
+    padding: 16px;
+    gap: 12px;
+  }
+  .otb-header-bar::after {
+    left: 16px;
+    right: 16px;
+  }
+  .otb-title-text {
+    font-size: 1.15rem;
+  }
+  /* On phones the filters take the full width on their own line and the CTA
+     follows beneath, rather than trying to share a row that cannot fit. */
+  .otb-filter-container {
+    flex: 1 1 100%;
+    order: 3;
+  }
+  .otb-header-cta {
+    order: 2;
+    margin-left: auto;
+  }
+  .otb-stats-row {
+    padding: 14px 16px;
+  }
+  /*
+   * Horizontal scrolling is switched on only here, where the 720px table floor
+   * needs it. It is kept out of the base rule so the sticky header above keeps
+   * working on desktop.
+   */
+  .otb-table-container {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+  .otb-table th {
+    /* Sticky is disabled on phones: this container is now a real scrollport in
+       both axes, so `top: 0` would pin to a container that never scrolls. */
+    position: static;
+  }
+  .otb-drawer-header {
+    padding: 14px 60px 14px 16px;
+  }
+  .otb-drawer-header::after {
+    left: 16px;
+    right: 16px;
+  }
+  .otb-drawer-close {
+    top: 14px;
+    right: 14px;
+    width: 34px;
+    height: 34px;
+  }
+  .otb-drawer-body {
+    padding: 16px;
+  }
+  .otb-section-card {
+    padding: 16px;
+  }
+  .otb-receipt-panel {
+    padding: 16px;
+  }
+  .otb-toast-stack {
+    top: 12px;
+    right: 12px;
+    left: 12px;
+    max-width: none;
+  }
+
+  /* The header filter row has to stack: three fixed-width fields plus two
+     buttons cannot share one line on a phone. */
+  .otb-filter-container {
+    padding: 10px;
+    gap: 10px;
+  }
+  .otb-filter-spacer {
+    display: none;
+  }
+  .otb-filter-date,
+  .otb-filter-name {
+    flex: 1 1 140px;
+    width: auto;
+  }
+  .otb-filter-actions {
+    width: 100%;
+    padding-left: 0;
+    border-left: none;
+    border-top: 1px solid var(--otb-border);
+    padding-top: 8px;
+  }
+  .otb-filter-actions .otb-btn {
+    flex: 1 1 auto;
+    justify-content: center;
+  }
+
+  .otb-action-bar-right {
+    width: 100%;
+  }
+  .otb-action-bar-right .otb-btn {
+    flex: 1 1 44%;
+    justify-content: center;
+  }
+  /* The footer is already edge-to-edge here, so it only needs to match the
+     narrowed body gutter. */
+  .otb-drawer-footer {
+    padding: 10px 16px calc(10px + env(safe-area-inset-bottom, 0px));
+  }
+  /* The total would push the primary action onto its own line, so it moves
+     above the bar and goes full width. */
+  .otb-footer-total {
+    order: -1;
+    width: 100%;
+    align-items: center;
+    padding-bottom: 2px;
+  }
+  .otb-step-line {
+    display: none;
+  }
+}
+
+/*
+ * Below this width the Search/Reset labels are dropped so the header filter
+ * row keeps two comfortable targets instead of wrapping into a tall stack.
+ * The icons plus `title`/aria-label still identify them.
+ */
+@media (max-width: 420px) {
+  .otb-btn-label {
+    display: none;
+  }
+  .otb-title-sub {
+    display: none;
+  }
+  .otb-modal-actions {
+    flex-direction: column-reverse;
+  }
+  .otb-modal-actions .otb-btn {
+    width: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .otb-table tbody,
+  .otb-drawer,
+  .otb-modal,
+  .otb-combobox-list,
+  .otb-toast,
+  .otb-drawer-scrim,
+  .otb-modal-backdrop,
+  .otb-pulse-dot,
+  .otb-skeleton,
+  .otb-spinner {
+    animation: none !important;
+  }
+  .otb-btn::after {
+    display: none;
+  }
+  .otb-btn:hover:not(:disabled),
+  .otb-action-pill:hover:not(:disabled),
+  .otb-stat-widget:hover {
+    transform: none;
+  }
+}

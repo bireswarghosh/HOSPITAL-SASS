@@ -1,0 +1,88 @@
+import { NextResponse, type NextRequest } from 'next/server'
+import { prisma } from '@/lib/prisma'
+import { getPatientSession, resolvePatientHospital } from '@/lib/patient-session'
+
+export const dynamic = 'force-dynamic'
+
+/**
+ * `POST /api/v1/patient/bookings/ambulance` - the signed-in portal patient books
+ * an ambulance pickup (`/patient` "Ambulance" tab). Patient identity, name and
+ * phone come from the session, the vehicle (`ambulance_id`) is picked from the
+ * same Ambulance Vehicles master shown on `/ambulance-list`. The request starts
+ * `pending` for dispatch to confirm. Public route (portal session only, no
+ * hospital login).
+ */
+export async function POST(request: NextRequest) {
+  const session = await getPatientSession()
+  if (!session) {
+    return NextResponse.json({ success: false, message: 'Not signed in' }, { status: 401 })
+  }
+
+  let body: Record<string, unknown>
+  try {
+    body = await request.json()
+  } catch {
+    return NextResponse.json({ success: false, message: 'Invalid JSON body' }, { status: 400 })
+  }
+
+  const ambulanceId = Number(body.ambulance_id)
+  const pickupArea = typeof body.pickup_area === 'string' ? body.pickup_area.trim().slice(0, 100) : ''
+  const destinationArea =
+    typeof body.destination_area === 'string' ? body.destination_area.trim().slice(0, 100) : ''
+  const pickupAddress =
+    typeof body.pickup_address === 'string' ? body.pickup_address.trim().slice(0, 255) : ''
+  const destinationAddress =
+    typeof body.destination_address === 'string' ? body.destination_address.trim().slice(0, 255) : ''
+  const phoneOverride = typeof body.phone_number === 'string' ? body.phone_number.trim().slice(0, 20) : ''
+  const notes = typeof body.notes === 'string' ? body.notes.trim().slice(0, 1000) : ''
+
+  if (!Number.isInteger(ambulanceId) || ambulanceId <= 0 || !pickupArea || !destinationArea) {
+    return NextResponse.json(
+      { success: false, message: 'Vehicle, pickup area and destination area are required' },
+      { status: 400 }
+    )
+  }
+
+  try {
+    const [vehicle, me] = await Promise.all([
+      prisma.appointment_booking_app_ambulance.findUnique({
+        where: { id: ambulanceId },
+        select: { id: true, name: true },
+      }),
+      prisma.appointment_booking_app_patient.findUnique({
+        where: { id: session.patientId },
+        select: { fullName: true, mobileNo: true, hospital_id: true },
+      }),
+    ])
+    if (!vehicle) {
+      return NextResponse.json({ success: false, message: 'Ambulance vehicle not found' }, { status: 404 })
+    }
+    if (!me) {
+      return NextResponse.json({ success: false, message: 'Not signed in' }, { status: 401 })
+    }
+
+    const created = await prisma.appointment_booking_app_ambulance_pickup.create({
+      data: {
+        ambulance_id: ambulanceId,
+        patient_id: session.patientId,
+        hospital_id: await resolvePatientHospital(session, me.hospital_id),
+        name: me.fullName.slice(0, 100),
+        phone_number: (phoneOverride || me.mobileNo).slice(0, 20),
+        pickup_area: pickupArea,
+        pickup_address: pickupAddress,
+        destination_area: destinationArea,
+        destination_address: destinationAddress,
+        notes: notes || null,
+        status: 'pending',
+      },
+      select: { id: true, status: true, createdAt: true },
+    })
+    return NextResponse.json(
+      { success: true, message: `${vehicle.name} booked successfully`, booking: created },
+      { status: 201 }
+    )
+  } catch (e) {
+    console.error('patient ambulance booking error:', e)
+    return NextResponse.json({ success: false, message: 'Could not book ambulance' }, { status: 500 })
+  }
+}

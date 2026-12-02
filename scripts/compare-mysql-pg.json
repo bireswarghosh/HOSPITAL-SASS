@@ -1,0 +1,3817 @@
+{
+  "generatedAt": "2026-11-21T11:56:53.362Z",
+  "mysqlOnly": [
+    "fcm_device_tokens",
+    "firebase_settings"
+  ],
+  "pgOnly": [
+    "Generic_Medicine_Master",
+    "_prisma_migrations",
+    "ai_provider",
+    "ai_voice_history",
+    "appointment_booking_app_medicine_reminder",
+    "appointment_booking_app_medicine_reminder_log",
+    "appointment_booking_app_patient_device",
+    "appointment_booking_app_patient_refresh_token",
+    "appointment_booking_app_patient_reset_token",
+    "companytestrate",
+    "companywisebedrate",
+    "companywiseothercharges",
+    "companywiseotitemrate",
+    "department_template",
+    "hospital",
+    "hospital_chat_message",
+    "hospital_lead",
+    "hospital_module",
+    "hospital_role",
+    "hospital_task",
+    "hospital_user",
+    "hospital_video_provider",
+    "monitoring_api_log",
+    "monitoring_execution_log",
+    "monitoring_health_snapshot",
+    "monitoring_incident",
+    "monitoring_metric",
+    "monitoring_query_observation",
+    "monitoring_settings",
+    "mrd_alert",
+    "mrd_approval",
+    "mrd_approval_step",
+    "mrd_category",
+    "mrd_document",
+    "mrd_document_audit",
+    "mrd_document_comment",
+    "mrd_document_counter",
+    "mrd_document_file",
+    "mrd_document_request",
+    "mrd_document_share",
+    "mrd_document_tag",
+    "mrd_document_version",
+    "mrd_folder",
+    "mrd_folder_member",
+    "mrd_legacy_export",
+    "mrd_portal_session",
+    "mrd_reminder",
+    "mrd_request_upload",
+    "mrd_retention_policy",
+    "mrd_secure_access",
+    "mrd_setting",
+    "mrd_share_link",
+    "mrd_share_link_access",
+    "mrd_signing_request",
+    "mrd_signing_signer",
+    "mrd_stage",
+    "mrd_storage_config",
+    "mrd_subcategory",
+    "mrd_tag",
+    "passwordresettoken",
+    "plan",
+    "platform_support_config",
+    "platform_video_provider",
+    "profile_template",
+    "profiletest_template",
+    "review_social_event",
+    "review_submission",
+    "review_submission_comment",
+    "saas_activity_log",
+    "saas_branding",
+    "saas_role",
+    "saas_superadmin",
+    "saas_whatsapp_config",
+    "sampletype_template",
+    "subdepartment_template",
+    "subscription",
+    "subscription_payment",
+    "support_ticket",
+    "support_ticket_message",
+    "tenant_setting",
+    "test_estimate",
+    "test_estimate_line",
+    "test_template",
+    "test_template_meta",
+    "testgroup_template",
+    "testgroupdtl_template",
+    "testparameter_template",
+    "testproperty_template",
+    "video_provider_usage"
+  ],
+  "results": [
+    {
+      "table": "agentcommission",
+      "mysql": 3133754,
+      "pg": 0,
+      "mysqlErr": null,
+      "pgErr": null,
+      "mysqlPk": [],
+      "pgPk": [
+        "id"
+      ]
+    },
+    {
+      "table": "casedtl01",
+      "mysql": 517818,
+      "pg": 0,
+      "mysqlErr": null,
+      "pgErr": null,
+      "mysqlPk": [],
+      "pgPk": [
+        "id"
+      ]
+    },
+    {
+      "table": "case_bill_dtl",
+      "mysql": 517795,
+      "pg": 0,
+      "mysqlErr": null,
+      "pgErr": null,
+      "mysqlPk": [
+        "id"
+      ],
+      "pgPk": [
+        "id"
+      ]
+    },
+    {
+      "table": "testproval",
+      "mysql": 393278,
+      "pg": 0,
+      "mysqlErr": null,
+      "pgErr": null,
+      "mysqlPk": [],
+      "pgPk": []
+    },
+    {
+      "table": "medstock",
+      "mysql": 391481,
+      "pg": 0,
+      "mysqlErr": null,
+      "pgErr": null,
+      "mysqlPk": [],
+      "pgPk": [
+        "id"
+      ]
+    },
+    {
+      "table": "moneyreceipt01",
+      "mysql": 260199,
+      "pg": 0,
+      "mysqlErr": null,
+      "pgErr": null,
+      "mysqlPk": [
+        "ReceiptId"
+      ],
+      "pgPk": [
+        "ReceiptId"
+      ]
+    },
+    {
+      "table": "issuemeddtl",
+      "mysql": 232631,
+      "pg": 0,
+      "mysqlErr": null,
+      "pgErr": null,
+      "mysqlPk": [],
+      "pgPk": [
+        "id"
+      ]
+    },
+    {
+      "table": "case01",
+      "mysql": 201306,
+      "pg": 0,
+      "mysqlErr": null,
+      "pgErr": null,
+      "mysqlPk": [
+        "CaseId"
+      ],
+      "pgPk": [
+        "CaseId"
+      ]
+    },
+    {
+      "table": "activity_log",
+      "mysql": 179665,
+      "pg": 2,
+      "mysqlErr": null,
+      "pgErr": null,
+      "mysqlPk": [
+        "id"
+      ],
+      "pgPk": [
+        "id"
+      ]
+    },
+    {
+      "table": "finalbillitmdtl",
+      "mysql": 159910,
+      "pg": 0,
+      "mysqlErr": null,
+      "pgErr": null,
+      "mysqlPk": [],
+      "pgPk": []
+    },
+    {
+      "table": "billdtl01",
+      "mysql": 142898,
+      "pg": 0,
+      "mysqlErr": null,
+      "pgErr": null,
+      "mysqlPk": [],
+      "pgPk": [
+        "id"
+      ]
+    },
+    {
+      "table": "whatsapp_logs",
+      "mysql": 104183,
+      "pg": 0,
+      "mysqlErr": null,
+      "pgErr": null,
+      "mysqlPk": [
+        "id"
+      ],
+      "pgPk": [
+        "id"
+      ]
+    },
+    {
+      "table": "finalbilldtl",
+      "mysql": 100041,
+      "pg": 0,
+      "mysqlErr": null,
+      "pgErr": null,
+      "mysqlPk": [],
+      "pgPk": []
+    },
+    {
+      "table": "extimate",
+      "mysql": 92845,
+      "pg": 0,
+      "mysqlErr": null,
+      "pgErr": null,
+      "mysqlPk": [],
+      "pgPk": []
+    },
+    {
+      "table": "admitionotherscharg",
+      "mysql": 88502,
+      "pg": 0,
+      "mysqlErr": null,
+      "pgErr": null,
+      "mysqlPk": [
+        "Id"
+      ],
+      "pgPk": [
+        "Id"
+      ]
+    },
+    {
+      "table": "patientregistration",
+      "mysql": 61974,
+      "pg": 0,
+      "mysqlErr": null,
+      "pgErr": null,
+      "mysqlPk": [
+        "RegistrationId"
+      ],
+      "pgPk": [
+        "RegistrationId"
+      ]
+    },
+    {
+      "table": "finalbillalldtl",
+      "mysql": 60620,
+      "pg": 0,
+      "mysqlErr": null,
+      "pgErr": null,
+      "mysqlPk": [],
+      "pgPk": []
+    },
+    {
+      "table": "bloodformat",
+      "mysql": 51063,
+      "pg": 0,
+      "mysqlErr": null,
+      "pgErr": null,
+      "mysqlPk": [
+        "BloodId"
+      ],
+      "pgPk": [
+        "BloodId"
+      ]
+    },
+    {
+      "table": "billmaster01",
+      "mysql": 44111,
+      "pg": 0,
+      "mysqlErr": null,
+      "pgErr": null,
+      "mysqlPk": [
+        "BIllId"
+      ],
+      "pgPk": [
+        "BIllId"
+      ]
+    },
+    {
+      "table": "discertdtl",
+      "mysql": 43873,
+      "pg": 0,
+      "mysqlErr": null,
+      "pgErr": null,
+      "mysqlPk": [],
+      "pgPk": []
+    },
+    {
+      "table": "finalbillbeddtl",
+      "mysql": 43565,
+      "pg": 0,
+      "mysqlErr": null,
+      "pgErr": null,
+      "mysqlPk": [],
+      "pgPk": []
+    },
+    {
+      "table": "fbdtl",
+      "mysql": 35605,
+      "pg": 0,
+      "mysqlErr": null,
+      "pgErr": null,
+      "mysqlPk": [],
+      "pgPk": []
+    },
+    {
+      "table": "batch",
+      "mysql": 33802,
+      "pg": 0,
+      "mysqlErr": null,
+      "pgErr": null,
+      "mysqlPk": [
+        "BatchId"
+      ],
+      "pgPk": [
+        "BatchId"
+      ]
+    },
+    {
+      "table": "atcbdt11",
+      "mysql": 25793,
+      "pg": 0,
+      "mysqlErr": null,
+      "pgErr": null,
+      "mysqlPk": [],
+      "pgPk": []
+    },
+    {
+      "table": "issuemedmaster",
+      "mysql": 25642,
+      "pg": 0,
+      "mysqlErr": null,
+      "pgErr": null,
+      "mysqlPk": [
+        "IssueMedId"
+      ],
+      "pgPk": [
+        "IssueMedId"
+      ]
+    },
+    {
+      "table": "atcbdt12",
+      "mysql": 24182,
+      "pg": 0,
+      "mysqlErr": null,
+      "pgErr": null,
+      "mysqlPk": [],
+      "pgPk": []
+    },
+    {
+      "table": "indoormoneyreecipt",
+      "mysql": 23516,
+      "pg": 0,
+      "mysqlErr": null,
+      "pgErr": null,
+      "mysqlPk": [
+        "MoneyreeciptId"
+      ],
+      "pgPk": [
+        "MoneyreeciptId"
+      ]
+    },
+    {
+      "table": "atcbdt10",
+      "mysql": 18488,
+      "pg": 0,
+      "mysqlErr": null,
+      "pgErr": null,
+      "mysqlPk": [],
+      "pgPk": []
+    },
+    {
+      "table": "returnmeddtl",
+      "mysql": 14964,
+      "pg": 0,
+      "mysqlErr": null,
+      "pgErr": null,
+      "mysqlPk": [],
+      "pgPk": []
+    },
+    {
+      "table": "admitionbed",
+      "mysql": 14544,
+      "pg": 0,
+      "mysqlErr": null,
+      "pgErr": null,
+      "mysqlPk": [],
+      "pgPk": []
+    },
+    {
+      "table": "medeadvancereceipt",
+      "mysql": 14340,
+      "pg": 0,
+      "mysqlErr": null,
+      "pgErr": null,
+      "mysqlPk": [
+        "IndReceiptId"
+      ],
+      "pgPk": [
+        "IndReceiptId"
+      ]
+    },
+    {
+      "table": "patientvisit",
+      "mysql": 14244,
+      "pg": 0,
+      "mysqlErr": null,
+      "pgErr": null,
+      "mysqlPk": [
+        "PVisitId"
+      ],
+      "pgPk": [
+        "PVisitId"
+      ]
+    },
+    {
+      "table": "atcbdt09",
+      "mysql": 13202,
+      "pg": 0,
+      "mysqlErr": null,
+      "pgErr": null,
+      "mysqlPk": [],
+      "pgPk": []
+    },
+    {
+      "table": "cashpaymenttrans",
+      "mysql": 12981,
+      "pg": 0,
+      "mysqlErr": null,
+      "pgErr": null,
+      "mysqlPk": [],
+      "pgPk": []
+    },
+    {
+      "table": "admition",
+      "mysql": 11941,
+      "pg": 0,
+      "mysqlErr": null,
+      "pgErr": null,
+      "mysqlPk": [
+        "AdmitionId"
+      ],
+      "pgPk": [
+        "AdmitionId"
+      ]
+    },
+    {
+      "table": "fb",
+      "mysql": 11849,
+      "pg": 0,
+      "mysqlErr": null,
+      "pgErr": null,
+      "mysqlPk": [
+        "FinalBillId"
+      ],
+      "pgPk": [
+        "FinalBillId"
+      ]
+    },
+    {
+      "table": "atcbhd11",
+      "mysql": 11829,
+      "pg": 0,
+      "mysqlErr": null,
+      "pgErr": null,
+      "mysqlPk": [
+        "HeadId"
+      ],
+      "pgPk": [
+        "HeadId"
+      ]
+    },
+    {
+      "table": "discert",
+      "mysql": 11564,
+      "pg": 0,
+      "mysqlErr": null,
+      "pgErr": null,
+      "mysqlPk": [
+        "DisCerId"
+      ],
+      "pgPk": [
+        "DisCerId"
+      ]
+    },
+    {
+      "table": "atcbhd12",
+      "mysql": 11488,
+      "pg": 0,
+      "mysqlErr": null,
+      "pgErr": null,
+      "mysqlPk": [
+        "HeadId"
+      ],
+      "pgPk": [
+        "HeadId"
+      ]
+    },
+    {
+      "table": "finalbill",
+      "mysql": 10907,
+      "pg": 0,
+      "mysqlErr": null,
+      "pgErr": null,
+      "mysqlPk": [
+        "FinalBillId"
+      ],
+      "pgPk": [
+        "FinalBillId"
+      ]
+    },
+    {
+      "table": "stockadjdtl",
+      "mysql": 10136,
+      "pg": 0,
+      "mysqlErr": null,
+      "pgErr": null,
+      "mysqlPk": [],
+      "pgPk": []
+    },
+    {
+      "table": "atcbhd10",
+      "mysql": 9873,
+      "pg": 0,
+      "mysqlErr": null,
+      "pgErr": null,
+      "mysqlPk": [
+        "HeadId"
+      ],
+      "pgPk": [
+        "HeadId"
+      ]
+    },
+    {
+      "table": "itemmst",
+      "mysql": 9492,
+      "pg": 0,
+      "mysqlErr": null,
+      "pgErr": null,
+      "mysqlPk": [
+        "ItemId"
+      ],
+      "pgPk": [
+        "ItemId"
+      ]
+    },
+    {
+      "table": "doctormaster",
+      "mysql": 9124,
+      "pg": 3,
+      "mysqlErr": null,
+      "pgErr": null,
+      "mysqlPk": [
+        "DoctorId"
+      ],
+      "pgPk": [
+        "DoctorId"
+      ]
+    },
+    {
+      "table": "atcbhd09",
+      "mysql": 9073,
+      "pg": 0,
+      "mysqlErr": null,
+      "pgErr": null,
+      "mysqlPk": [
+        "HeadId"
+      ],
+      "pgPk": [
+        "HeadId"
+      ]
+    },
+    {
+      "table": "diadtl",
+      "mysql": 8399,
+      "pg": 0,
+      "mysqlErr": null,
+      "pgErr": null,
+      "mysqlPk": [],
+      "pgPk": []
+    },
+    {
+      "table": "chiefdtl",
+      "mysql": 7453,
+      "pg": 0,
+      "mysqlErr": null,
+      "pgErr": null,
+      "mysqlPk": [],
+      "pgPk": []
+    },
+    {
+      "table": "invstdtl",
+      "mysql": 6700,
+      "pg": 0,
+      "mysqlErr": null,
+      "pgErr": null,
+      "mysqlPk": [],
+      "pgPk": []
+    },
+    {
+      "table": "case_test_data",
+      "mysql": 5393,
+      "pg": 0,
+      "mysqlErr": null,
+      "pgErr": null,
+      "mysqlPk": [
+        "id"
+      ],
+      "pgPk": [
+        "id"
+      ]
+    },
+    {
+      "table": "otbilldtl",
+      "mysql": 4275,
+      "pg": 0,
+      "mysqlErr": null,
+      "pgErr": null,
+      "mysqlPk": [],
+      "pgPk": []
+    },
+    {
+      "table": "atcbdt08",
+      "mysql": 4243,
+      "pg": 0,
+      "mysqlErr": null,
+      "pgErr": null,
+      "mysqlPk": [],
+      "pgPk": []
+    },
+    {
+      "table": "doctorvisit",
+      "mysql": 4207,
+      "pg": 0,
+      "mysqlErr": null,
+      "pgErr": null,
+      "mysqlPk": [
+        "DoctorVisitId"
+      ],
+      "pgPk": [
+        "DoctorVisitId"
+      ]
+    },
+    {
+      "table": "pasthistorydtl",
+      "mysql": 4160,
+      "pg": 0,
+      "mysqlErr": null,
+      "pgErr": null,
+      "mysqlPk": [],
+      "pgPk": []
+    },
+    {
+      "table": "medeindoorbill",
+      "mysql": 3483,
+      "pg": 0,
+      "mysqlErr": null,
+      "pgErr": null,
+      "mysqlPk": [
+        "IndoorBillId"
+      ],
+      "pgPk": [
+        "IndoorBillId"
+      ]
+    },
+    {
+      "table": "otbill",
+      "mysql": 2928,
+      "pg": 0,
+      "mysqlErr": null,
+      "pgErr": null,
+      "mysqlPk": [
+        "OtBillId"
+      ],
+      "pgPk": [
+        "OtBillId"
+      ]
+    },
+    {
+      "table": "returnmedmaster",
+      "mysql": 2928,
+      "pg": 0,
+      "mysqlErr": null,
+      "pgErr": null,
+      "mysqlPk": [
+        "ReturnMedId"
+      ],
+      "pgPk": [
+        "ReturnMedId"
+      ]
+    },
+    {
+      "table": "atcbhd08",
+      "mysql": 2206,
+      "pg": 0,
+      "mysqlErr": null,
+      "pgErr": null,
+      "mysqlPk": [
+        "HeadId"
+      ],
+      "pgPk": [
+        "HeadId"
+      ]
+    },
+    {
+      "table": "ctest01",
+      "mysql": 1973,
+      "pg": 0,
+      "mysqlErr": null,
+      "pgErr": null,
+      "mysqlPk": [
+        "CTestId"
+      ],
+      "pgPk": [
+        "CTestId"
+      ]
+    },
+    {
+      "table": "productivity_log",
+      "mysql": 1893,
+      "pg": 0,
+      "mysqlErr": null,
+      "pgErr": null,
+      "mysqlPk": [
+        "id"
+      ],
+      "pgPk": [
+        "id"
+      ]
+    },
+    {
+      "table": "stockadj",
+      "mysql": 1709,
+      "pg": 0,
+      "mysqlErr": null,
+      "pgErr": null,
+      "mysqlPk": [
+        "StockAdjId"
+      ],
+      "pgPk": [
+        "StockAdjId"
+      ]
+    },
+    {
+      "table": "outdoorbillmst",
+      "mysql": 1702,
+      "pg": 0,
+      "mysqlErr": null,
+      "pgErr": null,
+      "mysqlPk": [],
+      "pgPk": []
+    },
+    {
+      "table": "outdoorbilldtl",
+      "mysql": 1569,
+      "pg": 0,
+      "mysqlErr": null,
+      "pgErr": null,
+      "mysqlPk": [],
+      "pgPk": []
+    },
+    {
+      "table": "bedmaster",
+      "mysql": 934,
+      "pg": 0,
+      "mysqlErr": null,
+      "pgErr": null,
+      "mysqlPk": [
+        "BedId"
+      ],
+      "pgPk": [
+        "BedId"
+      ]
+    },
+    {
+      "table": "dueparty",
+      "mysql": 825,
+      "pg": 0,
+      "mysqlErr": null,
+      "pgErr": null,
+      "mysqlPk": [],
+      "pgPk": []
+    },
+    {
+      "table": "nursestationdtl",
+      "mysql": 789,
+      "pg": 0,
+      "mysqlErr": null,
+      "pgErr": null,
+      "mysqlPk": [],
+      "pgPk": []
+    },
+    {
+      "table": "agent",
+      "mysql": 649,
+      "pg": 0,
+      "mysqlErr": null,
+      "pgErr": null,
+      "mysqlPk": [
+        "AgentId"
+      ],
+      "pgPk": [
+        "AgentId"
+      ]
+    },
+    {
+      "table": "itemsubgroup",
+      "mysql": 637,
+      "pg": 0,
+      "mysqlErr": null,
+      "pgErr": null,
+      "mysqlPk": [
+        "ItemSubGroupId"
+      ],
+      "pgPk": [
+        "ItemSubGroupId"
+      ]
+    },
+    {
+      "table": "doctorvisitdt",
+      "mysql": 532,
+      "pg": 0,
+      "mysqlErr": null,
+      "pgErr": null,
+      "mysqlPk": [],
+      "pgPk": []
+    },
+    {
+      "table": "duepartydtl",
+      "mysql": 481,
+      "pg": 0,
+      "mysqlErr": null,
+      "pgErr": null,
+      "mysqlPk": [],
+      "pgPk": []
+    },
+    {
+      "table": "stocktrnsdtl",
+      "mysql": 462,
+      "pg": 0,
+      "mysqlErr": null,
+      "pgErr": null,
+      "mysqlPk": [],
+      "pgPk": []
+    },
+    {
+      "table": "othercharges",
+      "mysql": 308,
+      "pg": 0,
+      "mysqlErr": null,
+      "pgErr": null,
+      "mysqlPk": [
+        "OtherChargesId"
+      ],
+      "pgPk": [
+        "OtherChargesId"
+      ]
+    },
+    {
+      "table": "doctorvisitrate",
+      "mysql": 297,
+      "pg": 0,
+      "mysqlErr": null,
+      "pgErr": null,
+      "mysqlPk": [],
+      "pgPk": []
+    },
+    {
+      "table": "bedoccustatus",
+      "mysql": 277,
+      "pg": 0,
+      "mysqlErr": null,
+      "pgErr": null,
+      "mysqlPk": [],
+      "pgPk": []
+    },
+    {
+      "table": "vrate",
+      "mysql": 213,
+      "pg": 0,
+      "mysqlErr": null,
+      "pgErr": null,
+      "mysqlPk": [
+        "id"
+      ],
+      "pgPk": [
+        "id"
+      ]
+    },
+    {
+      "table": "itemgroup",
+      "mysql": 203,
+      "pg": 0,
+      "mysqlErr": null,
+      "pgErr": null,
+      "mysqlPk": [
+        "ItemGroupId"
+      ],
+      "pgPk": [
+        "ItemGroupId"
+      ]
+    },
+    {
+      "table": "packinclude",
+      "mysql": 201,
+      "pg": 0,
+      "mysqlErr": null,
+      "pgErr": null,
+      "mysqlPk": [],
+      "pgPk": []
+    },
+    {
+      "table": "bookingdtl01",
+      "mysql": 163,
+      "pg": 0,
+      "mysqlErr": null,
+      "pgErr": null,
+      "mysqlPk": [],
+      "pgPk": []
+    },
+    {
+      "table": "opbal",
+      "mysql": 153,
+      "pg": 0,
+      "mysqlErr": null,
+      "pgErr": null,
+      "mysqlPk": [],
+      "pgPk": []
+    },
+    {
+      "table": "camping_leads",
+      "mysql": 143,
+      "pg": 0,
+      "mysqlErr": null,
+      "pgErr": null,
+      "mysqlPk": [
+        "lead_id"
+      ],
+      "pgPk": [
+        "lead_id"
+      ]
+    },
+    {
+      "table": "acgenled",
+      "mysql": 128,
+      "pg": 0,
+      "mysqlErr": null,
+      "pgErr": null,
+      "mysqlPk": [
+        "DescId"
+      ],
+      "pgPk": [
+        "DescId"
+      ]
+    },
+    {
+      "table": "appointment_booking_app_appointments",
+      "mysql": 108,
+      "pg": 3,
+      "mysqlErr": null,
+      "pgErr": null,
+      "mysqlPk": [
+        "id"
+      ],
+      "pgPk": [
+        "id"
+      ]
+    },
+    {
+      "table": "cashpaymenthead",
+      "mysql": 101,
+      "pg": 0,
+      "mysqlErr": null,
+      "pgErr": null,
+      "mysqlPk": [],
+      "pgPk": []
+    },
+    {
+      "table": "doctorvisitsetup",
+      "mysql": 101,
+      "pg": 0,
+      "mysqlErr": null,
+      "pgErr": null,
+      "mysqlPk": [],
+      "pgPk": []
+    },
+    {
+      "table": "stocktrns",
+      "mysql": 98,
+      "pg": 0,
+      "mysqlErr": null,
+      "pgErr": null,
+      "mysqlPk": [
+        "StockTrnsId"
+      ],
+      "pgPk": [
+        "StockTrnsId"
+      ]
+    },
+    {
+      "table": "appointment_booking_app_package_services",
+      "mysql": 96,
+      "pg": 3,
+      "mysqlErr": null,
+      "pgErr": null,
+      "mysqlPk": [
+        "id"
+      ],
+      "pgPk": [
+        "id"
+      ]
+    },
+    {
+      "table": "notifications",
+      "mysql": 90,
+      "pg": 0,
+      "mysqlErr": null,
+      "pgErr": null,
+      "mysqlPk": [
+        "id"
+      ],
+      "pgPk": [
+        "id"
+      ]
+    },
+    {
+      "table": "booking01",
+      "mysql": 79,
+      "pg": 0,
+      "mysqlErr": null,
+      "pgErr": null,
+      "mysqlPk": [
+        "BookingId"
+      ],
+      "pgPk": [
+        "BookingId"
+      ]
+    },
+    {
+      "table": "telemedicine_doctors",
+      "mysql": 79,
+      "pg": 3,
+      "mysqlErr": null,
+      "pgErr": null,
+      "mysqlPk": [
+        "id"
+      ],
+      "pgPk": [
+        "id"
+      ]
+    },
+    {
+      "table": "whatsapp_templates",
+      "mysql": 74,
+      "pg": 0,
+      "mysqlErr": null,
+      "pgErr": null,
+      "mysqlPk": [
+        "id"
+      ],
+      "pgPk": [
+        "id"
+      ]
+    },
+    {
+      "table": "speciality",
+      "mysql": 65,
+      "pg": 0,
+      "mysqlErr": null,
+      "pgErr": null,
+      "mysqlPk": [
+        "SpecialityId"
+      ],
+      "pgPk": [
+        "SpecialityId"
+      ]
+    },
+    {
+      "table": "challandtl",
+      "mysql": 59,
+      "pg": 0,
+      "mysqlErr": null,
+      "pgErr": null,
+      "mysqlPk": [],
+      "pgPk": []
+    },
+    {
+      "table": "diagnostic_bookings",
+      "mysql": 58,
+      "pg": 1,
+      "mysqlErr": null,
+      "pgErr": null,
+      "mysqlPk": [
+        "id"
+      ],
+      "pgPk": [
+        "id"
+      ]
+    },
+    {
+      "table": "lab",
+      "mysql": 54,
+      "pg": 0,
+      "mysqlErr": null,
+      "pgErr": null,
+      "mysqlPk": [
+        "LabId"
+      ],
+      "pgPk": [
+        "LabId"
+      ]
+    },
+    {
+      "table": "otmaster",
+      "mysql": 52,
+      "pg": 0,
+      "mysqlErr": null,
+      "pgErr": null,
+      "mysqlPk": [
+        "OtMasterId"
+      ],
+      "pgPk": [
+        "OtMasterId"
+      ]
+    },
+    {
+      "table": "otitem",
+      "mysql": 49,
+      "pg": 0,
+      "mysqlErr": null,
+      "pgErr": null,
+      "mysqlPk": [
+        "OtItemId"
+      ],
+      "pgPk": [
+        "OtItemId"
+      ]
+    },
+    {
+      "table": "rack",
+      "mysql": 49,
+      "pg": 0,
+      "mysqlErr": null,
+      "pgErr": null,
+      "mysqlPk": [
+        "RACKId"
+      ],
+      "pgPk": [
+        "RACKId"
+      ]
+    },
+    {
+      "table": "appointment_booking_app_patient",
+      "mysql": 49,
+      "pg": 1,
+      "mysqlErr": null,
+      "pgErr": null,
+      "mysqlPk": [
+        "id"
+      ],
+      "pgPk": [
+        "id"
+      ]
+    },
+    {
+      "table": "cashless",
+      "mysql": 45,
+      "pg": 0,
+      "mysqlErr": null,
+      "pgErr": null,
+      "mysqlPk": [
+        "CashlessId"
+      ],
+      "pgPk": [
+        "CashlessId"
+      ]
+    },
+    {
+      "table": "atcbdt07",
+      "mysql": 39,
+      "pg": 0,
+      "mysqlErr": null,
+      "pgErr": null,
+      "mysqlPk": [],
+      "pgPk": []
+    },
+    {
+      "table": "atcbhd07",
+      "mysql": 39,
+      "pg": 0,
+      "mysqlErr": null,
+      "pgErr": null,
+      "mysqlPk": [
+        "HeadId"
+      ],
+      "pgPk": [
+        "HeadId"
+      ]
+    },
+    {
+      "table": "categorymst",
+      "mysql": 35,
+      "pg": 0,
+      "mysqlErr": null,
+      "pgErr": null,
+      "mysqlPk": [
+        "CategoryId"
+      ],
+      "pgPk": [
+        "CategoryId"
+      ]
+    },
+    {
+      "table": "package",
+      "mysql": 30,
+      "pg": 0,
+      "mysqlErr": null,
+      "pgErr": null,
+      "mysqlPk": [
+        "PackageId"
+      ],
+      "pgPk": [
+        "PackageId"
+      ]
+    },
+    {
+      "table": "atcbdt06",
+      "mysql": 28,
+      "pg": 0,
+      "mysqlErr": null,
+      "pgErr": null,
+      "mysqlPk": [],
+      "pgPk": []
+    },
+    {
+      "table": "atcbhd06",
+      "mysql": 28,
+      "pg": 0,
+      "mysqlErr": null,
+      "pgErr": null,
+      "mysqlPk": [
+        "HeadId"
+      ],
+      "pgPk": [
+        "HeadId"
+      ]
+    },
+    {
+      "table": "labno",
+      "mysql": 27,
+      "pg": 0,
+      "mysqlErr": null,
+      "pgErr": null,
+      "mysqlPk": [],
+      "pgPk": []
+    },
+    {
+      "table": "outdoorothercharge",
+      "mysql": 27,
+      "pg": 0,
+      "mysqlErr": null,
+      "pgErr": null,
+      "mysqlPk": [
+        "OtherChId"
+      ],
+      "pgPk": [
+        "OtherChId"
+      ]
+    },
+    {
+      "table": "health_card_members",
+      "mysql": 24,
+      "pg": 0,
+      "mysqlErr": null,
+      "pgErr": null,
+      "mysqlPk": [
+        "id"
+      ],
+      "pgPk": [
+        "id"
+      ]
+    },
+    {
+      "table": "whatsapp_campaigns",
+      "mysql": 23,
+      "pg": 0,
+      "mysqlErr": null,
+      "pgErr": null,
+      "mysqlPk": [
+        "id"
+      ],
+      "pgPk": [
+        "id"
+      ]
+    },
+    {
+      "table": "patient_daily_due",
+      "mysql": 20,
+      "pg": 0,
+      "mysqlErr": null,
+      "pgErr": null,
+      "mysqlPk": [
+        "id"
+      ],
+      "pgPk": [
+        "id"
+      ]
+    },
+    {
+      "table": "row",
+      "mysql": 18,
+      "pg": 0,
+      "mysqlErr": null,
+      "pgErr": null,
+      "mysqlPk": [
+        "ROWId"
+      ],
+      "pgPk": [
+        "ROWId"
+      ]
+    },
+    {
+      "table": "departmentindoor",
+      "mysql": 16,
+      "pg": 0,
+      "mysqlErr": null,
+      "pgErr": null,
+      "mysqlPk": [
+        "DepartmentId"
+      ],
+      "pgPk": [
+        "DepartmentId"
+      ]
+    },
+    {
+      "table": "loyalty_ledger",
+      "mysql": 16,
+      "pg": 0,
+      "mysqlErr": null,
+      "pgErr": null,
+      "mysqlPk": [
+        "id"
+      ],
+      "pgPk": [
+        "id"
+      ]
+    },
+    {
+      "table": "mexecutive",
+      "mysql": 16,
+      "pg": 0,
+      "mysqlErr": null,
+      "pgErr": null,
+      "mysqlPk": [],
+      "pgPk": []
+    },
+    {
+      "table": "testproperty",
+      "mysql": 839,
+      "pg": 823,
+      "mysqlErr": null,
+      "pgErr": null,
+      "mysqlPk": [],
+      "pgPk": []
+    },
+    {
+      "table": "challan",
+      "mysql": 14,
+      "pg": 0,
+      "mysqlErr": null,
+      "pgErr": null,
+      "mysqlPk": [
+        "ChallanId"
+      ],
+      "pgPk": [
+        "ChallanId"
+      ]
+    },
+    {
+      "table": "referal",
+      "mysql": 14,
+      "pg": 0,
+      "mysqlErr": null,
+      "pgErr": null,
+      "mysqlPk": [
+        "ReferalId"
+      ],
+      "pgPk": [
+        "ReferalId"
+      ]
+    },
+    {
+      "table": "collector",
+      "mysql": 13,
+      "pg": 0,
+      "mysqlErr": null,
+      "pgErr": null,
+      "mysqlPk": [
+        "CollectorId"
+      ],
+      "pgPk": [
+        "CollectorId"
+      ]
+    },
+    {
+      "table": "health_cards",
+      "mysql": 13,
+      "pg": 0,
+      "mysqlErr": null,
+      "pgErr": null,
+      "mysqlPk": [
+        "id"
+      ],
+      "pgPk": [
+        "id"
+      ]
+    },
+    {
+      "table": "otslot",
+      "mysql": 13,
+      "pg": 0,
+      "mysqlErr": null,
+      "pgErr": null,
+      "mysqlPk": [
+        "OTSlotId"
+      ],
+      "pgPk": [
+        "OTSlotId"
+      ]
+    },
+    {
+      "table": "appointment_booking_app_ambulance_pickup",
+      "mysql": 13,
+      "pg": 1,
+      "mysqlErr": null,
+      "pgErr": null,
+      "mysqlPk": [
+        "id"
+      ],
+      "pgPk": [
+        "id"
+      ]
+    },
+    {
+      "table": "appointment_booking_app_nursing_bookings",
+      "mysql": 12,
+      "pg": 1,
+      "mysqlErr": null,
+      "pgErr": null,
+      "mysqlPk": [
+        "id"
+      ],
+      "pgPk": [
+        "id"
+      ]
+    },
+    {
+      "table": "depgroup",
+      "mysql": 11,
+      "pg": 0,
+      "mysqlErr": null,
+      "pgErr": null,
+      "mysqlPk": [
+        "DepGroupId"
+      ],
+      "pgPk": [
+        "DepGroupId"
+      ]
+    },
+    {
+      "table": "dischargetemplate",
+      "mysql": 11,
+      "pg": 0,
+      "mysqlErr": null,
+      "pgErr": null,
+      "mysqlPk": [
+        "DischargeTemplateId"
+      ],
+      "pgPk": [
+        "DischargeTemplateId"
+      ]
+    },
+    {
+      "table": "acgroup",
+      "mysql": 9,
+      "pg": 0,
+      "mysqlErr": null,
+      "pgErr": null,
+      "mysqlPk": [
+        "ACGroupId"
+      ],
+      "pgPk": [
+        "ACGroupId"
+      ]
+    },
+    {
+      "table": "atcbdt17",
+      "mysql": 9,
+      "pg": 0,
+      "mysqlErr": null,
+      "pgErr": null,
+      "mysqlPk": [],
+      "pgPk": []
+    },
+    {
+      "table": "atcbhd17",
+      "mysql": 9,
+      "pg": 0,
+      "mysqlErr": null,
+      "pgErr": null,
+      "mysqlPk": [
+        "HeadId"
+      ],
+      "pgPk": [
+        "HeadId"
+      ]
+    },
+    {
+      "table": "billprinthead",
+      "mysql": 9,
+      "pg": 0,
+      "mysqlErr": null,
+      "pgErr": null,
+      "mysqlPk": [
+        "BillPrintHeadId"
+      ],
+      "pgPk": [
+        "BillPrintHeadId"
+      ]
+    },
+    {
+      "table": "camping_doctors",
+      "mysql": 9,
+      "pg": 0,
+      "mysqlErr": null,
+      "pgErr": null,
+      "mysqlPk": [
+        "id"
+      ],
+      "pgPk": [
+        "id"
+      ]
+    },
+    {
+      "table": "discothermaster",
+      "mysql": 9,
+      "pg": 0,
+      "mysqlErr": null,
+      "pgErr": null,
+      "mysqlPk": [],
+      "pgPk": []
+    },
+    {
+      "table": "loyalty_accounts",
+      "mysql": 9,
+      "pg": 0,
+      "mysqlErr": null,
+      "pgErr": null,
+      "mysqlPk": [
+        "id"
+      ],
+      "pgPk": [
+        "id"
+      ]
+    },
+    {
+      "table": "reportheading",
+      "mysql": 9,
+      "pg": 0,
+      "mysqlErr": null,
+      "pgErr": null,
+      "mysqlPk": [],
+      "pgPk": []
+    },
+    {
+      "table": "appointment_booking_app_prescription_delivery",
+      "mysql": 9,
+      "pg": 1,
+      "mysqlErr": null,
+      "pgErr": null,
+      "mysqlPk": [
+        "id"
+      ],
+      "pgPk": [
+        "id"
+      ]
+    },
+    {
+      "table": "atcbdt04",
+      "mysql": 8,
+      "pg": 0,
+      "mysqlErr": null,
+      "pgErr": null,
+      "mysqlPk": [],
+      "pgPk": []
+    },
+    {
+      "table": "atcbhd04",
+      "mysql": 8,
+      "pg": 0,
+      "mysqlErr": null,
+      "pgErr": null,
+      "mysqlPk": [
+        "HeadId"
+      ],
+      "pgPk": [
+        "HeadId"
+      ]
+    },
+    {
+      "table": "billformatmaster",
+      "mysql": 8,
+      "pg": 0,
+      "mysqlErr": null,
+      "pgErr": null,
+      "mysqlPk": [],
+      "pgPk": []
+    },
+    {
+      "table": "godown",
+      "mysql": 8,
+      "pg": 0,
+      "mysqlErr": null,
+      "pgErr": null,
+      "mysqlPk": [
+        "GodownId"
+      ],
+      "pgPk": [
+        "GodownId"
+      ]
+    },
+    {
+      "table": "health_card_plans",
+      "mysql": 8,
+      "pg": 0,
+      "mysqlErr": null,
+      "pgErr": null,
+      "mysqlPk": [
+        "id"
+      ],
+      "pgPk": [
+        "id"
+      ]
+    },
+    {
+      "table": "ipdbooking",
+      "mysql": 8,
+      "pg": 0,
+      "mysqlErr": null,
+      "pgErr": null,
+      "mysqlPk": [
+        "BookingID"
+      ],
+      "pgPk": [
+        "BookingID"
+      ]
+    },
+    {
+      "table": "requidigodetail",
+      "mysql": 8,
+      "pg": 0,
+      "mysqlErr": null,
+      "pgErr": null,
+      "mysqlPk": [],
+      "pgPk": []
+    },
+    {
+      "table": "retestdtl",
+      "mysql": 8,
+      "pg": 0,
+      "mysqlErr": null,
+      "pgErr": null,
+      "mysqlPk": [],
+      "pgPk": []
+    },
+    {
+      "table": "appointment_booking_app_health_packages",
+      "mysql": 8,
+      "pg": 1,
+      "mysqlErr": null,
+      "pgErr": null,
+      "mysqlPk": [
+        "id"
+      ],
+      "pgPk": [
+        "id"
+      ]
+    },
+    {
+      "table": "atcbdt14",
+      "mysql": 7,
+      "pg": 0,
+      "mysqlErr": null,
+      "pgErr": null,
+      "mysqlPk": [],
+      "pgPk": []
+    },
+    {
+      "table": "atcbhd14",
+      "mysql": 7,
+      "pg": 0,
+      "mysqlErr": null,
+      "pgErr": null,
+      "mysqlPk": [
+        "HeadId"
+      ],
+      "pgPk": [
+        "HeadId"
+      ]
+    },
+    {
+      "table": "camping",
+      "mysql": 7,
+      "pg": 0,
+      "mysqlErr": null,
+      "pgErr": null,
+      "mysqlPk": [
+        "camping_id"
+      ],
+      "pgPk": [
+        "camping_id"
+      ]
+    },
+    {
+      "table": "atcbdt02",
+      "mysql": 6,
+      "pg": 0,
+      "mysqlErr": null,
+      "pgErr": null,
+      "mysqlPk": [],
+      "pgPk": []
+    },
+    {
+      "table": "atcbdt15",
+      "mysql": 6,
+      "pg": 0,
+      "mysqlErr": null,
+      "pgErr": null,
+      "mysqlPk": [],
+      "pgPk": []
+    },
+    {
+      "table": "atcbhd15",
+      "mysql": 6,
+      "pg": 0,
+      "mysqlErr": null,
+      "pgErr": null,
+      "mysqlPk": [
+        "HeadId"
+      ],
+      "pgPk": [
+        "HeadId"
+      ]
+    },
+    {
+      "table": "designation",
+      "mysql": 6,
+      "pg": 0,
+      "mysqlErr": null,
+      "pgErr": null,
+      "mysqlPk": [],
+      "pgPk": []
+    },
+    {
+      "table": "packageotherch",
+      "mysql": 6,
+      "pg": 0,
+      "mysqlErr": null,
+      "pgErr": null,
+      "mysqlPk": [],
+      "pgPk": []
+    },
+    {
+      "table": "patient_actions",
+      "mysql": 6,
+      "pg": 0,
+      "mysqlErr": null,
+      "pgErr": null,
+      "mysqlPk": [
+        "admin_action_no"
+      ],
+      "pgPk": [
+        "admin_action_no"
+      ]
+    },
+    {
+      "table": "atcbhd02",
+      "mysql": 5,
+      "pg": 0,
+      "mysqlErr": null,
+      "pgErr": null,
+      "mysqlPk": [
+        "HeadId"
+      ],
+      "pgPk": [
+        "HeadId"
+      ]
+    },
+    {
+      "table": "achead",
+      "mysql": 4,
+      "pg": 0,
+      "mysqlErr": null,
+      "pgErr": null,
+      "mysqlPk": [
+        "ACHeadId"
+      ],
+      "pgPk": [
+        "ACHeadId"
+      ]
+    },
+    {
+      "table": "acsubgrp",
+      "mysql": 4,
+      "pg": 0,
+      "mysqlErr": null,
+      "pgErr": null,
+      "mysqlPk": [
+        "AcSubGrpId"
+      ],
+      "pgPk": [
+        "AcSubGrpId"
+      ]
+    },
+    {
+      "table": "appointment_booking_app_banners",
+      "mysql": 5,
+      "pg": 1,
+      "mysqlErr": null,
+      "pgErr": null,
+      "mysqlPk": [
+        "id"
+      ],
+      "pgPk": [
+        "id"
+      ]
+    },
+    {
+      "table": "appointment_booking_app_nurses",
+      "mysql": 5,
+      "pg": 1,
+      "mysqlErr": null,
+      "pgErr": null,
+      "mysqlPk": [
+        "id"
+      ],
+      "pgPk": [
+        "id"
+      ]
+    },
+    {
+      "table": "appointment_booking_app_package_purchases",
+      "mysql": 5,
+      "pg": 1,
+      "mysqlErr": null,
+      "pgErr": null,
+      "mysqlPk": [
+        "id"
+      ],
+      "pgPk": [
+        "id"
+      ]
+    },
+    {
+      "table": "disease",
+      "mysql": 4,
+      "pg": 0,
+      "mysqlErr": null,
+      "pgErr": null,
+      "mysqlPk": [
+        "DiseaseId"
+      ],
+      "pgPk": [
+        "DiseaseId"
+      ]
+    },
+    {
+      "table": "otcategory",
+      "mysql": 4,
+      "pg": 0,
+      "mysqlErr": null,
+      "pgErr": null,
+      "mysqlPk": [
+        "OtCategoryId"
+      ],
+      "pgPk": [
+        "OtCategoryId"
+      ]
+    },
+    {
+      "table": "pathologist",
+      "mysql": 4,
+      "pg": 0,
+      "mysqlErr": null,
+      "pgErr": null,
+      "mysqlPk": [
+        "PathologistId"
+      ],
+      "pgPk": [
+        "PathologistId"
+      ]
+    },
+    {
+      "table": "retest",
+      "mysql": 4,
+      "pg": 0,
+      "mysqlErr": null,
+      "pgErr": null,
+      "mysqlPk": [
+        "ReTestId"
+      ],
+      "pgPk": [
+        "ReTestId"
+      ]
+    },
+    {
+      "table": "appointment_booking_app_ambulance_drivers",
+      "mysql": 4,
+      "pg": 1,
+      "mysqlErr": null,
+      "pgErr": null,
+      "mysqlPk": [
+        "id"
+      ],
+      "pgPk": [
+        "id"
+      ]
+    },
+    {
+      "table": "appointment_booking_app_nursing_category",
+      "mysql": 4,
+      "pg": 1,
+      "mysqlErr": null,
+      "pgErr": null,
+      "mysqlPk": [
+        "id"
+      ],
+      "pgPk": [
+        "id"
+      ]
+    },
+    {
+      "table": "discounttype",
+      "mysql": 3,
+      "pg": 0,
+      "mysqlErr": null,
+      "pgErr": null,
+      "mysqlPk": [],
+      "pgPk": []
+    },
+    {
+      "table": "emr",
+      "mysql": 3,
+      "pg": 0,
+      "mysqlErr": null,
+      "pgErr": null,
+      "mysqlPk": [],
+      "pgPk": []
+    },
+    {
+      "table": "requidigomaster",
+      "mysql": 3,
+      "pg": 0,
+      "mysqlErr": null,
+      "pgErr": null,
+      "mysqlPk": [],
+      "pgPk": []
+    },
+    {
+      "table": "test",
+      "mysql": 1728,
+      "pg": 1725,
+      "mysqlErr": null,
+      "pgErr": null,
+      "mysqlPk": [
+        "TestId"
+      ],
+      "pgPk": [
+        "TestId"
+      ]
+    },
+    {
+      "table": "visittype",
+      "mysql": 3,
+      "pg": 0,
+      "mysqlErr": null,
+      "pgErr": null,
+      "mysqlPk": [
+        "VisitTypeId"
+      ],
+      "pgPk": [
+        "VisitTypeId"
+      ]
+    },
+    {
+      "table": "visittypegrp",
+      "mysql": 3,
+      "pg": 0,
+      "mysqlErr": null,
+      "pgErr": null,
+      "mysqlPk": [
+        "visittypegrpId"
+      ],
+      "pgPk": [
+        "visittypegrpId"
+      ]
+    },
+    {
+      "table": "agentpayment",
+      "mysql": 2,
+      "pg": 0,
+      "mysqlErr": null,
+      "pgErr": null,
+      "mysqlPk": [
+        "PaymentId"
+      ],
+      "pgPk": [
+        "PaymentId"
+      ]
+    },
+    {
+      "table": "appointment_booking_app_nursing_packages",
+      "mysql": 3,
+      "pg": 1,
+      "mysqlErr": null,
+      "pgErr": null,
+      "mysqlPk": [
+        "id"
+      ],
+      "pgPk": [
+        "id"
+      ]
+    },
+    {
+      "table": "atcbdt13",
+      "mysql": 2,
+      "pg": 0,
+      "mysqlErr": null,
+      "pgErr": null,
+      "mysqlPk": [],
+      "pgPk": []
+    },
+    {
+      "table": "atcbhd13",
+      "mysql": 2,
+      "pg": 0,
+      "mysqlErr": null,
+      "pgErr": null,
+      "mysqlPk": [
+        "HeadId"
+      ],
+      "pgPk": [
+        "HeadId"
+      ]
+    },
+    {
+      "table": "buisiness2",
+      "mysql": 2,
+      "pg": 0,
+      "mysqlErr": null,
+      "pgErr": null,
+      "mysqlPk": [],
+      "pgPk": []
+    },
+    {
+      "table": "creditrec",
+      "mysql": 2,
+      "pg": 0,
+      "mysqlErr": null,
+      "pgErr": null,
+      "mysqlPk": [],
+      "pgPk": []
+    },
+    {
+      "table": "daycare",
+      "mysql": 2,
+      "pg": 0,
+      "mysqlErr": null,
+      "pgErr": null,
+      "mysqlPk": [
+        "DayCareId"
+      ],
+      "pgPk": [
+        "DayCareId"
+      ]
+    },
+    {
+      "table": "dietchart",
+      "mysql": 2,
+      "pg": 0,
+      "mysqlErr": null,
+      "pgErr": null,
+      "mysqlPk": [
+        "DietChartId"
+      ],
+      "pgPk": [
+        "DietChartId"
+      ]
+    },
+    {
+      "table": "patienthistort",
+      "mysql": 2,
+      "pg": 0,
+      "mysqlErr": null,
+      "pgErr": null,
+      "mysqlPk": [],
+      "pgPk": []
+    },
+    {
+      "table": "advice",
+      "mysql": 1,
+      "pg": 0,
+      "mysqlErr": null,
+      "pgErr": null,
+      "mysqlPk": [
+        "AdviceId"
+      ],
+      "pgPk": [
+        "AdviceId"
+      ]
+    },
+    {
+      "table": "advmeddtl",
+      "mysql": 1,
+      "pg": 0,
+      "mysqlErr": null,
+      "pgErr": null,
+      "mysqlPk": [],
+      "pgPk": []
+    },
+    {
+      "table": "appointment_booking_app_ambulance",
+      "mysql": 2,
+      "pg": 1,
+      "mysqlErr": null,
+      "pgErr": null,
+      "mysqlPk": [
+        "id"
+      ],
+      "pgPk": [
+        "id"
+      ]
+    },
+    {
+      "table": "chief",
+      "mysql": 1,
+      "pg": 0,
+      "mysqlErr": null,
+      "pgErr": null,
+      "mysqlPk": [
+        "chiefId"
+      ],
+      "pgPk": [
+        "chiefId"
+      ]
+    },
+    {
+      "table": "consent",
+      "mysql": 1,
+      "pg": 0,
+      "mysqlErr": null,
+      "pgErr": null,
+      "mysqlPk": [
+        "ConsentId"
+      ],
+      "pgPk": [
+        "ConsentId"
+      ]
+    },
+    {
+      "table": "creditcareofmst",
+      "mysql": 1,
+      "pg": 0,
+      "mysqlErr": null,
+      "pgErr": null,
+      "mysqlPk": [
+        "CareOfId"
+      ],
+      "pgPk": [
+        "CareOfId"
+      ]
+    },
+    {
+      "table": "diago",
+      "mysql": 1,
+      "pg": 0,
+      "mysqlErr": null,
+      "pgErr": null,
+      "mysqlPk": [
+        "diagoId"
+      ],
+      "pgPk": [
+        "diagoId"
+      ]
+    },
+    {
+      "table": "dose",
+      "mysql": 1,
+      "pg": 0,
+      "mysqlErr": null,
+      "pgErr": null,
+      "mysqlPk": [
+        "DoseId"
+      ],
+      "pgPk": [
+        "DoseId"
+      ]
+    },
+    {
+      "table": "dpackage",
+      "mysql": 1,
+      "pg": 0,
+      "mysqlErr": null,
+      "pgErr": null,
+      "mysqlPk": [
+        "DpackageId"
+      ],
+      "pgPk": [
+        "DpackageId"
+      ]
+    },
+    {
+      "table": "dparamitersetup",
+      "mysql": 1,
+      "pg": 0,
+      "mysqlErr": null,
+      "pgErr": null,
+      "mysqlPk": [],
+      "pgPk": []
+    },
+    {
+      "table": "formula",
+      "mysql": 1,
+      "pg": 0,
+      "mysqlErr": null,
+      "pgErr": null,
+      "mysqlPk": [],
+      "pgPk": []
+    },
+    {
+      "table": "health_card_renewals",
+      "mysql": 1,
+      "pg": 0,
+      "mysqlErr": null,
+      "pgErr": null,
+      "mysqlPk": [
+        "id"
+      ],
+      "pgPk": [
+        "id"
+      ]
+    },
+    {
+      "table": "health_card_usage_logs",
+      "mysql": 1,
+      "pg": 0,
+      "mysqlErr": null,
+      "pgErr": null,
+      "mysqlPk": [
+        "id"
+      ],
+      "pgPk": [
+        "id"
+      ]
+    },
+    {
+      "table": "inden",
+      "mysql": 1,
+      "pg": 0,
+      "mysqlErr": null,
+      "pgErr": null,
+      "mysqlPk": [],
+      "pgPk": []
+    },
+    {
+      "table": "indendtl",
+      "mysql": 1,
+      "pg": 0,
+      "mysqlErr": null,
+      "pgErr": null,
+      "mysqlPk": [],
+      "pgPk": []
+    },
+    {
+      "table": "indoorcompany",
+      "mysql": 1,
+      "pg": 0,
+      "mysqlErr": null,
+      "pgErr": null,
+      "mysqlPk": [
+        "IndoorCompanyId"
+      ],
+      "pgPk": [
+        "IndoorCompanyId"
+      ]
+    },
+    {
+      "table": "issuedepdtl",
+      "mysql": 1,
+      "pg": 0,
+      "mysqlErr": null,
+      "pgErr": null,
+      "mysqlPk": [],
+      "pgPk": []
+    },
+    {
+      "table": "issuedepmaster",
+      "mysql": 1,
+      "pg": 0,
+      "mysqlErr": null,
+      "pgErr": null,
+      "mysqlPk": [
+        "IssueDepId"
+      ],
+      "pgPk": [
+        "IssueDepId"
+      ]
+    },
+    {
+      "table": "ivfbiodata",
+      "mysql": 1,
+      "pg": 0,
+      "mysqlErr": null,
+      "pgErr": null,
+      "mysqlPk": [],
+      "pgPk": []
+    },
+    {
+      "table": "medicinemst",
+      "mysql": 1,
+      "pg": 0,
+      "mysqlErr": null,
+      "pgErr": null,
+      "mysqlPk": [
+        "MedicineId"
+      ],
+      "pgPk": [
+        "MedicineId"
+      ]
+    },
+    {
+      "table": "medicineparamiter",
+      "mysql": 1,
+      "pg": 0,
+      "mysqlErr": null,
+      "pgErr": null,
+      "mysqlPk": [],
+      "pgPk": []
+    },
+    {
+      "table": "nurse",
+      "mysql": 1,
+      "pg": 0,
+      "mysqlErr": null,
+      "pgErr": null,
+      "mysqlPk": [
+        "NurseId"
+      ],
+      "pgPk": [
+        "NurseId"
+      ]
+    },
+    {
+      "table": "nursestation",
+      "mysql": 1,
+      "pg": 0,
+      "mysqlErr": null,
+      "pgErr": null,
+      "mysqlPk": [],
+      "pgPk": []
+    },
+    {
+      "table": "nurse_notes",
+      "mysql": 1,
+      "pg": 0,
+      "mysqlErr": null,
+      "pgErr": null,
+      "mysqlPk": [
+        "id"
+      ],
+      "pgPk": [
+        "id"
+      ]
+    },
+    {
+      "table": "ottype",
+      "mysql": 1,
+      "pg": 0,
+      "mysqlErr": null,
+      "pgErr": null,
+      "mysqlPk": [
+        "OtTypeId"
+      ],
+      "pgPk": [
+        "OtTypeId"
+      ]
+    },
+    {
+      "table": "packexclude",
+      "mysql": 1,
+      "pg": 0,
+      "mysqlErr": null,
+      "pgErr": null,
+      "mysqlPk": [],
+      "pgPk": []
+    },
+    {
+      "table": "paramiterindoor",
+      "mysql": 1,
+      "pg": 0,
+      "mysqlErr": null,
+      "pgErr": null,
+      "mysqlPk": [],
+      "pgPk": []
+    },
+    {
+      "table": "paramiteroutdoor",
+      "mysql": 1,
+      "pg": 0,
+      "mysqlErr": null,
+      "pgErr": null,
+      "mysqlPk": [],
+      "pgPk": []
+    },
+    {
+      "table": "pasthistory",
+      "mysql": 1,
+      "pg": 0,
+      "mysqlErr": null,
+      "pgErr": null,
+      "mysqlPk": [
+        "pasthistoryId"
+      ],
+      "pgPk": [
+        "pasthistoryId"
+      ]
+    },
+    {
+      "table": "radreq",
+      "mysql": 1,
+      "pg": 0,
+      "mysqlErr": null,
+      "pgErr": null,
+      "mysqlPk": [],
+      "pgPk": []
+    },
+    {
+      "table": "remarks",
+      "mysql": 1,
+      "pg": 0,
+      "mysqlErr": null,
+      "pgErr": null,
+      "mysqlPk": [],
+      "pgPk": []
+    },
+    {
+      "table": "service",
+      "mysql": 1,
+      "pg": 0,
+      "mysqlErr": null,
+      "pgErr": null,
+      "mysqlPk": [
+        "SERVICEId"
+      ],
+      "pgPk": [
+        "SERVICEId"
+      ]
+    },
+    {
+      "table": "servicetype",
+      "mysql": 1,
+      "pg": 0,
+      "mysqlErr": null,
+      "pgErr": null,
+      "mysqlPk": [
+        "ServiceTypeId"
+      ],
+      "pgPk": [
+        "ServiceTypeId"
+      ]
+    },
+    {
+      "table": "sms",
+      "mysql": 1,
+      "pg": 0,
+      "mysqlErr": null,
+      "pgErr": null,
+      "mysqlPk": [],
+      "pgPk": []
+    },
+    {
+      "table": "subcompany",
+      "mysql": 1,
+      "pg": 0,
+      "mysqlErr": null,
+      "pgErr": null,
+      "mysqlPk": [
+        "SubCompanyId"
+      ],
+      "pgPk": [
+        "SubCompanyId"
+      ]
+    },
+    {
+      "table": "whatsapp_media_gallery",
+      "mysql": 14,
+      "pg": 13,
+      "mysqlErr": null,
+      "pgErr": null,
+      "mysqlPk": [
+        "id"
+      ],
+      "pgPk": [
+        "id"
+      ]
+    },
+    {
+      "table": "agentbusn",
+      "mysql": 0,
+      "pg": 0,
+      "mysqlErr": null,
+      "pgErr": null,
+      "mysqlPk": [],
+      "pgPk": []
+    },
+    {
+      "table": "agentcommissiomdtl",
+      "mysql": 0,
+      "pg": 0,
+      "mysqlErr": null,
+      "pgErr": null,
+      "mysqlPk": [],
+      "pgPk": []
+    },
+    {
+      "table": "ai_calling_balance",
+      "mysql": 1,
+      "pg": 1,
+      "mysqlErr": null,
+      "pgErr": null,
+      "mysqlPk": [
+        "id"
+      ],
+      "pgPk": [
+        "id"
+      ]
+    },
+    {
+      "table": "ai_calling_recharges",
+      "mysql": 0,
+      "pg": 0,
+      "mysqlErr": null,
+      "pgErr": null,
+      "mysqlPk": [
+        "id"
+      ],
+      "pgPk": [
+        "id"
+      ]
+    },
+    {
+      "table": "ai_settings",
+      "mysql": 1,
+      "pg": 1,
+      "mysqlErr": null,
+      "pgErr": null,
+      "mysqlPk": [
+        "id"
+      ],
+      "pgPk": [
+        "id"
+      ]
+    },
+    {
+      "table": "appointment_booking_app_cloudinary_settings",
+      "mysql": 1,
+      "pg": 1,
+      "mysqlErr": null,
+      "pgErr": null,
+      "mysqlPk": [
+        "id"
+      ],
+      "pgPk": [
+        "id"
+      ]
+    },
+    {
+      "table": "appointment_booking_app_doctor",
+      "mysql": 0,
+      "pg": 0,
+      "mysqlErr": null,
+      "pgErr": null,
+      "mysqlPk": [
+        "id"
+      ],
+      "pgPk": [
+        "id"
+      ]
+    },
+    {
+      "table": "appointment_booking_app_pickup",
+      "mysql": 0,
+      "pg": 0,
+      "mysqlErr": null,
+      "pgErr": null,
+      "mysqlPk": [
+        "id"
+      ],
+      "pgPk": [
+        "id"
+      ]
+    },
+    {
+      "table": "appointment_booking_app_rozerpaysecrect",
+      "mysql": 1,
+      "pg": 1,
+      "mysqlErr": null,
+      "pgErr": null,
+      "mysqlPk": [
+        "id"
+      ],
+      "pgPk": [
+        "id"
+      ]
+    },
+    {
+      "table": "appointment_booking_app_social_media",
+      "mysql": 1,
+      "pg": 1,
+      "mysqlErr": null,
+      "pgErr": null,
+      "mysqlPk": [
+        "id"
+      ],
+      "pgPk": [
+        "id"
+      ]
+    },
+    {
+      "table": "appointment_booking_app_terms_conditions",
+      "mysql": 1,
+      "pg": 1,
+      "mysqlErr": null,
+      "pgErr": null,
+      "mysqlPk": [
+        "id"
+      ],
+      "pgPk": [
+        "id"
+      ]
+    },
+    {
+      "table": "atcbdt01",
+      "mysql": 0,
+      "pg": 0,
+      "mysqlErr": null,
+      "pgErr": null,
+      "mysqlPk": [],
+      "pgPk": []
+    },
+    {
+      "table": "atcbdt03",
+      "mysql": 0,
+      "pg": 0,
+      "mysqlErr": null,
+      "pgErr": null,
+      "mysqlPk": [],
+      "pgPk": []
+    },
+    {
+      "table": "atcbdt05",
+      "mysql": 0,
+      "pg": 0,
+      "mysqlErr": null,
+      "pgErr": null,
+      "mysqlPk": [],
+      "pgPk": []
+    },
+    {
+      "table": "atcbhd01",
+      "mysql": 0,
+      "pg": 0,
+      "mysqlErr": null,
+      "pgErr": null,
+      "mysqlPk": [
+        "HeadId"
+      ],
+      "pgPk": [
+        "HeadId"
+      ]
+    },
+    {
+      "table": "atcbhd03",
+      "mysql": 0,
+      "pg": 0,
+      "mysqlErr": null,
+      "pgErr": null,
+      "mysqlPk": [
+        "HeadId"
+      ],
+      "pgPk": [
+        "HeadId"
+      ]
+    },
+    {
+      "table": "atcbhd05",
+      "mysql": 0,
+      "pg": 0,
+      "mysqlErr": null,
+      "pgErr": null,
+      "mysqlPk": [
+        "HeadId"
+      ],
+      "pgPk": [
+        "HeadId"
+      ]
+    },
+    {
+      "table": "autodiscount",
+      "mysql": 0,
+      "pg": 0,
+      "mysqlErr": null,
+      "pgErr": null,
+      "mysqlPk": [],
+      "pgPk": []
+    },
+    {
+      "table": "barcodeseq",
+      "mysql": 0,
+      "pg": 0,
+      "mysqlErr": null,
+      "pgErr": null,
+      "mysqlPk": [],
+      "pgPk": []
+    },
+    {
+      "table": "billreffr01",
+      "mysql": 0,
+      "pg": 0,
+      "mysqlErr": null,
+      "pgErr": null,
+      "mysqlPk": [
+        "ReffId"
+      ],
+      "pgPk": [
+        "ReffId"
+      ]
+    },
+    {
+      "table": "biochemistry",
+      "mysql": 0,
+      "pg": 0,
+      "mysqlErr": null,
+      "pgErr": null,
+      "mysqlPk": [
+        "BloodIdd"
+      ],
+      "pgPk": [
+        "BloodIdd"
+      ]
+    },
+    {
+      "table": "birthcer",
+      "mysql": 0,
+      "pg": 0,
+      "mysqlErr": null,
+      "pgErr": null,
+      "mysqlPk": [
+        "BirthCerId"
+      ],
+      "pgPk": [
+        "BirthCerId"
+      ]
+    },
+    {
+      "table": "bloodformatlisvalue",
+      "mysql": 0,
+      "pg": 0,
+      "mysqlErr": null,
+      "pgErr": null,
+      "mysqlPk": [],
+      "pgPk": []
+    },
+    {
+      "table": "bodyfluid01",
+      "mysql": 0,
+      "pg": 0,
+      "mysqlErr": null,
+      "pgErr": null,
+      "mysqlPk": [
+        "BodyFluid"
+      ],
+      "pgPk": [
+        "BodyFluid"
+      ]
+    },
+    {
+      "table": "bom",
+      "mysql": 0,
+      "pg": 0,
+      "mysqlErr": null,
+      "pgErr": null,
+      "mysqlPk": [
+        "BomId"
+      ],
+      "pgPk": [
+        "BomId"
+      ]
+    },
+    {
+      "table": "bomdtl",
+      "mysql": 0,
+      "pg": 0,
+      "mysqlErr": null,
+      "pgErr": null,
+      "mysqlPk": [],
+      "pgPk": []
+    },
+    {
+      "table": "caseservicedtl",
+      "mysql": 0,
+      "pg": 0,
+      "mysqlErr": null,
+      "pgErr": null,
+      "mysqlPk": [],
+      "pgPk": []
+    },
+    {
+      "table": "casewiseagent",
+      "mysql": 0,
+      "pg": 0,
+      "mysqlErr": null,
+      "pgErr": null,
+      "mysqlPk": [],
+      "pgPk": []
+    },
+    {
+      "table": "companymst",
+      "mysql": 0,
+      "pg": 0,
+      "mysqlErr": null,
+      "pgErr": null,
+      "mysqlPk": [
+        "CompanyId"
+      ],
+      "pgPk": [
+        "CompanyId"
+      ]
+    },
+    {
+      "table": "consententry",
+      "mysql": 0,
+      "pg": 0,
+      "mysqlErr": null,
+      "pgErr": null,
+      "mysqlPk": [
+        "ConsentEntryId"
+      ],
+      "pgPk": [
+        "ConsentEntryId"
+      ]
+    },
+    {
+      "table": "copaymentmst",
+      "mysql": 0,
+      "pg": 0,
+      "mysqlErr": null,
+      "pgErr": null,
+      "mysqlPk": [],
+      "pgPk": []
+    },
+    {
+      "table": "cropdisc",
+      "mysql": 0,
+      "pg": 0,
+      "mysqlErr": null,
+      "pgErr": null,
+      "mysqlPk": [],
+      "pgPk": []
+    },
+    {
+      "table": "culmedhd",
+      "mysql": 0,
+      "pg": 0,
+      "mysqlErr": null,
+      "pgErr": null,
+      "mysqlPk": [],
+      "pgPk": []
+    },
+    {
+      "table": "culturedtl",
+      "mysql": 0,
+      "pg": 0,
+      "mysqlErr": null,
+      "pgErr": null,
+      "mysqlPk": [],
+      "pgPk": []
+    },
+    {
+      "table": "culturemed",
+      "mysql": 0,
+      "pg": 0,
+      "mysqlErr": null,
+      "pgErr": null,
+      "mysqlPk": [],
+      "pgPk": []
+    },
+    {
+      "table": "culturemst",
+      "mysql": 0,
+      "pg": 0,
+      "mysqlErr": null,
+      "pgErr": null,
+      "mysqlPk": [
+        "CultureId"
+      ],
+      "pgPk": [
+        "CultureId"
+      ]
+    },
+    {
+      "table": "deathcer",
+      "mysql": 0,
+      "pg": 0,
+      "mysqlErr": null,
+      "pgErr": null,
+      "mysqlPk": [
+        "DeathCerId"
+      ],
+      "pgPk": [
+        "DeathCerId"
+      ]
+    },
+    {
+      "table": "department",
+      "mysql": 15,
+      "pg": 15,
+      "mysqlErr": null,
+      "pgErr": null,
+      "mysqlPk": [],
+      "pgPk": []
+    },
+    {
+      "table": "diagnostic_settings",
+      "mysql": 1,
+      "pg": 1,
+      "mysqlErr": null,
+      "pgErr": null,
+      "mysqlPk": [
+        "id"
+      ],
+      "pgPk": [
+        "id"
+      ]
+    },
+    {
+      "table": "dietentry",
+      "mysql": 0,
+      "pg": 0,
+      "mysqlErr": null,
+      "pgErr": null,
+      "mysqlPk": [
+        "DietEntryId"
+      ],
+      "pgPk": [
+        "DietEntryId"
+      ]
+    },
+    {
+      "table": "discavd",
+      "mysql": 0,
+      "pg": 0,
+      "mysqlErr": null,
+      "pgErr": null,
+      "mysqlPk": [
+        "DiscAvdId"
+      ],
+      "pgPk": [
+        "DiscAvdId"
+      ]
+    },
+    {
+      "table": "discertdet",
+      "mysql": 0,
+      "pg": 0,
+      "mysqlErr": null,
+      "pgErr": null,
+      "mysqlPk": [],
+      "pgPk": []
+    },
+    {
+      "table": "dischargetemplatedet",
+      "mysql": 0,
+      "pg": 0,
+      "mysqlErr": null,
+      "pgErr": null,
+      "mysqlPk": [],
+      "pgPk": []
+    },
+    {
+      "table": "doctorcashpayment",
+      "mysql": 0,
+      "pg": 0,
+      "mysqlErr": null,
+      "pgErr": null,
+      "mysqlPk": [
+        "cashPaymentId"
+      ],
+      "pgPk": [
+        "cashPaymentId"
+      ]
+    },
+    {
+      "table": "doctorcommissiondtl",
+      "mysql": 0,
+      "pg": 0,
+      "mysqlErr": null,
+      "pgErr": null,
+      "mysqlPk": [],
+      "pgPk": []
+    },
+    {
+      "table": "docvtime",
+      "mysql": 0,
+      "pg": 0,
+      "mysqlErr": null,
+      "pgErr": null,
+      "mysqlPk": [],
+      "pgPk": []
+    },
+    {
+      "table": "dpackageprofiletest",
+      "mysql": 0,
+      "pg": 0,
+      "mysqlErr": null,
+      "pgErr": null,
+      "mysqlPk": [],
+      "pgPk": []
+    },
+    {
+      "table": "dripcategory",
+      "mysql": 0,
+      "pg": 0,
+      "mysqlErr": null,
+      "pgErr": null,
+      "mysqlPk": [],
+      "pgPk": []
+    },
+    {
+      "table": "dripcategorymaster",
+      "mysql": 0,
+      "pg": 0,
+      "mysqlErr": null,
+      "pgErr": null,
+      "mysqlPk": [
+        "DrIPCategoryId"
+      ],
+      "pgPk": [
+        "DrIPCategoryId"
+      ]
+    },
+    {
+      "table": "dtproperties",
+      "mysql": 0,
+      "pg": 0,
+      "mysqlErr": null,
+      "pgErr": null,
+      "mysqlPk": [
+        "id",
+        "property"
+      ],
+      "pgPk": [
+        "id",
+        "property"
+      ]
+    },
+    {
+      "table": "duebillmst",
+      "mysql": 0,
+      "pg": 0,
+      "mysqlErr": null,
+      "pgErr": null,
+      "mysqlPk": [],
+      "pgPk": []
+    },
+    {
+      "table": "duereceipt",
+      "mysql": 0,
+      "pg": 0,
+      "mysqlErr": null,
+      "pgErr": null,
+      "mysqlPk": [
+        "RecId"
+      ],
+      "pgPk": [
+        "RecId"
+      ]
+    },
+    {
+      "table": "encript",
+      "mysql": 1,
+      "pg": 1,
+      "mysqlErr": null,
+      "pgErr": null,
+      "mysqlPk": [
+        "RegId"
+      ],
+      "pgPk": [
+        "RegId"
+      ]
+    },
+    {
+      "table": "eyesaledtl",
+      "mysql": 0,
+      "pg": 0,
+      "mysqlErr": null,
+      "pgErr": null,
+      "mysqlPk": [],
+      "pgPk": []
+    },
+    {
+      "table": "eyesalemst",
+      "mysql": 0,
+      "pg": 0,
+      "mysqlErr": null,
+      "pgErr": null,
+      "mysqlPk": [
+        "BIllId"
+      ],
+      "pgPk": [
+        "BIllId"
+      ]
+    },
+    {
+      "table": "finalbilldisc",
+      "mysql": 0,
+      "pg": 0,
+      "mysqlErr": null,
+      "pgErr": null,
+      "mysqlPk": [],
+      "pgPk": []
+    },
+    {
+      "table": "fixedformateprint",
+      "mysql": 0,
+      "pg": 0,
+      "mysqlErr": null,
+      "pgErr": null,
+      "mysqlPk": [],
+      "pgPk": []
+    },
+    {
+      "table": "generic_medicines",
+      "mysql": 50,
+      "pg": 50,
+      "mysqlErr": null,
+      "pgErr": null,
+      "mysqlPk": [
+        "id"
+      ],
+      "pgPk": [
+        "id"
+      ]
+    },
+    {
+      "table": "goodsreplacednote",
+      "mysql": 0,
+      "pg": 0,
+      "mysqlErr": null,
+      "pgErr": null,
+      "mysqlPk": [
+        "GoodsReplacedNoteId"
+      ],
+      "pgPk": [
+        "GoodsReplacedNoteId"
+      ]
+    },
+    {
+      "table": "gstmst",
+      "mysql": 0,
+      "pg": 0,
+      "mysqlErr": null,
+      "pgErr": null,
+      "mysqlPk": [
+        "GSTId"
+      ],
+      "pgPk": [
+        "GSTId"
+      ]
+    },
+    {
+      "table": "healthdtl",
+      "mysql": 0,
+      "pg": 0,
+      "mysqlErr": null,
+      "pgErr": null,
+      "mysqlPk": [],
+      "pgPk": []
+    },
+    {
+      "table": "healthmst",
+      "mysql": 0,
+      "pg": 0,
+      "mysqlErr": null,
+      "pgErr": null,
+      "mysqlPk": [],
+      "pgPk": []
+    },
+    {
+      "table": "hospital_settings",
+      "mysql": 1,
+      "pg": 1,
+      "mysqlErr": null,
+      "pgErr": null,
+      "mysqlPk": [
+        "id"
+      ],
+      "pgPk": [
+        "id"
+      ]
+    },
+    {
+      "table": "impl_i_table",
+      "mysql": 0,
+      "pg": 0,
+      "mysqlErr": null,
+      "pgErr": null,
+      "mysqlPk": [],
+      "pgPk": []
+    },
+    {
+      "table": "impl_sampledata",
+      "mysql": 0,
+      "pg": 0,
+      "mysqlErr": null,
+      "pgErr": null,
+      "mysqlPk": [],
+      "pgPk": []
+    },
+    {
+      "table": "indoorcompanybedch",
+      "mysql": 0,
+      "pg": 0,
+      "mysqlErr": null,
+      "pgErr": null,
+      "mysqlPk": [],
+      "pgPk": []
+    },
+    {
+      "table": "indoorcompanyotch",
+      "mysql": 0,
+      "pg": 0,
+      "mysqlErr": null,
+      "pgErr": null,
+      "mysqlPk": [],
+      "pgPk": []
+    },
+    {
+      "table": "indoorcompanyothch",
+      "mysql": 0,
+      "pg": 0,
+      "mysqlErr": null,
+      "pgErr": null,
+      "mysqlPk": [],
+      "pgPk": []
+    },
+    {
+      "table": "issuedtl01",
+      "mysql": 0,
+      "pg": 0,
+      "mysqlErr": null,
+      "pgErr": null,
+      "mysqlPk": [],
+      "pgPk": []
+    },
+    {
+      "table": "issuemeddtlc",
+      "mysql": 0,
+      "pg": 0,
+      "mysqlErr": null,
+      "pgErr": null,
+      "mysqlPk": [],
+      "pgPk": []
+    },
+    {
+      "table": "issuemedmasterc",
+      "mysql": 0,
+      "pg": 0,
+      "mysqlErr": null,
+      "pgErr": null,
+      "mysqlPk": [
+        "IssueMedId"
+      ],
+      "pgPk": [
+        "IssueMedId"
+      ]
+    },
+    {
+      "table": "issuemst01",
+      "mysql": 0,
+      "pg": 0,
+      "mysqlErr": null,
+      "pgErr": null,
+      "mysqlPk": [
+        "IssueId"
+      ],
+      "pgPk": [
+        "IssueId"
+      ]
+    },
+    {
+      "table": "itemdtl",
+      "mysql": 0,
+      "pg": 0,
+      "mysqlErr": null,
+      "pgErr": null,
+      "mysqlPk": [],
+      "pgPk": []
+    },
+    {
+      "table": "itemopbal",
+      "mysql": 0,
+      "pg": 0,
+      "mysqlErr": null,
+      "pgErr": null,
+      "mysqlPk": [],
+      "pgPk": []
+    },
+    {
+      "table": "ivfbloodtestdtl",
+      "mysql": 0,
+      "pg": 0,
+      "mysqlErr": null,
+      "pgErr": null,
+      "mysqlPk": [],
+      "pgPk": []
+    },
+    {
+      "table": "ivfbloodtesthdr",
+      "mysql": 0,
+      "pg": 0,
+      "mysqlErr": null,
+      "pgErr": null,
+      "mysqlPk": [],
+      "pgPk": []
+    },
+    {
+      "table": "loyalty_settings",
+      "mysql": 1,
+      "pg": 1,
+      "mysqlErr": null,
+      "pgErr": null,
+      "mysqlPk": [
+        "id"
+      ],
+      "pgPk": [
+        "id"
+      ]
+    },
+    {
+      "table": "marketing",
+      "mysql": 0,
+      "pg": 0,
+      "mysqlErr": null,
+      "pgErr": null,
+      "mysqlPk": [],
+      "pgPk": []
+    },
+    {
+      "table": "marketingex",
+      "mysql": 0,
+      "pg": 0,
+      "mysqlErr": null,
+      "pgErr": null,
+      "mysqlPk": [],
+      "pgPk": []
+    },
+    {
+      "table": "moneyreceipt",
+      "mysql": 0,
+      "pg": 0,
+      "mysqlErr": null,
+      "pgErr": null,
+      "mysqlPk": [],
+      "pgPk": []
+    },
+    {
+      "table": "opdmed",
+      "mysql": 0,
+      "pg": 0,
+      "mysqlErr": null,
+      "pgErr": null,
+      "mysqlPk": [],
+      "pgPk": []
+    },
+    {
+      "table": "opdmoneyreceipt",
+      "mysql": 0,
+      "pg": 0,
+      "mysqlErr": null,
+      "pgErr": null,
+      "mysqlPk": [],
+      "pgPk": []
+    },
+    {
+      "table": "pack",
+      "mysql": 0,
+      "pg": 0,
+      "mysqlErr": null,
+      "pgErr": null,
+      "mysqlPk": [
+        "PackId"
+      ],
+      "pgPk": [
+        "PackId"
+      ]
+    },
+    {
+      "table": "pathologistlogin",
+      "mysql": 5,
+      "pg": 5,
+      "mysqlErr": null,
+      "pgErr": null,
+      "mysqlPk": [
+        "PthlogistLoginId"
+      ],
+      "pgPk": [
+        "PthlogistLoginId"
+      ]
+    },
+    {
+      "table": "profile",
+      "mysql": 3,
+      "pg": 3,
+      "mysqlErr": null,
+      "pgErr": null,
+      "mysqlPk": [
+        "ProfileId"
+      ],
+      "pgPk": [
+        "ProfileId"
+      ]
+    },
+    {
+      "table": "profiletest",
+      "mysql": 23,
+      "pg": 23,
+      "mysqlErr": null,
+      "pgErr": null,
+      "mysqlPk": [],
+      "pgPk": []
+    },
+    {
+      "table": "refedit",
+      "mysql": 1,
+      "pg": 1,
+      "mysqlErr": null,
+      "pgErr": null,
+      "mysqlPk": [],
+      "pgPk": []
+    },
+    {
+      "table": "religion",
+      "mysql": 9,
+      "pg": 9,
+      "mysqlErr": null,
+      "pgErr": null,
+      "mysqlPk": [
+        "ReligionId"
+      ],
+      "pgPk": [
+        "ReligionId"
+      ]
+    },
+    {
+      "table": "reportapproval",
+      "mysql": 0,
+      "pg": 0,
+      "mysqlErr": null,
+      "pgErr": null,
+      "mysqlPk": [],
+      "pgPk": []
+    },
+    {
+      "table": "requimeddetail",
+      "mysql": 0,
+      "pg": 0,
+      "mysqlErr": null,
+      "pgErr": null,
+      "mysqlPk": [],
+      "pgPk": []
+    },
+    {
+      "table": "requimedmaster",
+      "mysql": 0,
+      "pg": 0,
+      "mysqlErr": null,
+      "pgErr": null,
+      "mysqlPk": [],
+      "pgPk": []
+    },
+    {
+      "table": "roomno",
+      "mysql": 0,
+      "pg": 0,
+      "mysqlErr": null,
+      "pgErr": null,
+      "mysqlPk": [
+        "RoomNoId"
+      ],
+      "pgPk": [
+        "RoomNoId"
+      ]
+    },
+    {
+      "table": "rptaprvlcaseno",
+      "mysql": 0,
+      "pg": 0,
+      "mysqlErr": null,
+      "pgErr": null,
+      "mysqlPk": [],
+      "pgPk": []
+    },
+    {
+      "table": "salutation",
+      "mysql": 4,
+      "pg": 4,
+      "mysqlErr": null,
+      "pgErr": null,
+      "mysqlPk": [],
+      "pgPk": []
+    },
+    {
+      "table": "sampletype",
+      "mysql": 0,
+      "pg": 0,
+      "mysqlErr": null,
+      "pgErr": null,
+      "mysqlPk": [
+        "SampleTypeId"
+      ],
+      "pgPk": [
+        "SampleTypeId"
+      ]
+    },
+    {
+      "table": "serviceotherch",
+      "mysql": 0,
+      "pg": 0,
+      "mysqlErr": null,
+      "pgErr": null,
+      "mysqlPk": [],
+      "pgPk": []
+    },
+    {
+      "table": "subdepartment",
+      "mysql": 36,
+      "pg": 36,
+      "mysqlErr": null,
+      "pgErr": null,
+      "mysqlPk": [
+        "SubDepartmentId"
+      ],
+      "pgPk": [
+        "SubDepartmentId"
+      ]
+    },
+    {
+      "table": "telemedicine_departments",
+      "mysql": 37,
+      "pg": 37,
+      "mysqlErr": null,
+      "pgErr": null,
+      "mysqlPk": [
+        "id"
+      ],
+      "pgPk": [
+        "id"
+      ]
+    },
+    {
+      "table": "testgroup",
+      "mysql": 1,
+      "pg": 1,
+      "mysqlErr": null,
+      "pgErr": null,
+      "mysqlPk": [],
+      "pgPk": []
+    },
+    {
+      "table": "testgroupdtl",
+      "mysql": 0,
+      "pg": 0,
+      "mysqlErr": null,
+      "pgErr": null,
+      "mysqlPk": [],
+      "pgPk": []
+    },
+    {
+      "table": "testparameter",
+      "mysql": 1,
+      "pg": 1,
+      "mysqlErr": null,
+      "pgErr": null,
+      "mysqlPk": [
+        "PARAMETERId"
+      ],
+      "pgPk": [
+        "PARAMETERId"
+      ]
+    },
+    {
+      "table": "testproprepoval",
+      "mysql": 0,
+      "pg": 0,
+      "mysqlErr": null,
+      "pgErr": null,
+      "mysqlPk": [],
+      "pgPk": []
+    },
+    {
+      "table": "tpaapproval",
+      "mysql": 0,
+      "pg": 0,
+      "mysqlErr": null,
+      "pgErr": null,
+      "mysqlPk": [],
+      "pgPk": []
+    },
+    {
+      "table": "unadjvou",
+      "mysql": 0,
+      "pg": 0,
+      "mysqlErr": null,
+      "pgErr": null,
+      "mysqlPk": [],
+      "pgPk": []
+    },
+    {
+      "table": "usertrial",
+      "mysql": 964807,
+      "pg": 964807,
+      "mysqlErr": null,
+      "pgErr": null,
+      "mysqlPk": [],
+      "pgPk": []
+    },
+    {
+      "table": "visitour",
+      "mysql": 0,
+      "pg": 0,
+      "mysqlErr": null,
+      "pgErr": null,
+      "mysqlPk": [
+        "VisitOurId"
+      ],
+      "pgPk": [
+        "VisitOurId"
+      ]
+    },
+    {
+      "table": "wall",
+      "mysql": 4,
+      "pg": 4,
+      "mysqlErr": null,
+      "pgErr": null,
+      "mysqlPk": [
+        "WALLId"
+      ],
+      "pgPk": [
+        "WALLId"
+      ]
+    },
+    {
+      "table": "whatsapp_calendar_events",
+      "mysql": 0,
+      "pg": 0,
+      "mysqlErr": null,
+      "pgErr": null,
+      "mysqlPk": [
+        "id"
+      ],
+      "pgPk": [
+        "id"
+      ]
+    },
+    {
+      "table": "whatsapp_contacts",
+      "mysql": 0,
+      "pg": 0,
+      "mysqlErr": null,
+      "pgErr": null,
+      "mysqlPk": [
+        "id"
+      ],
+      "pgPk": [
+        "id"
+      ]
+    },
+    {
+      "table": "whatsapp_global_banner",
+      "mysql": 2,
+      "pg": 2,
+      "mysqlErr": null,
+      "pgErr": null,
+      "mysqlPk": [
+        "id"
+      ],
+      "pgPk": [
+        "id"
+      ]
+    },
+    {
+      "table": "whatsapp_settings",
+      "mysql": 1,
+      "pg": 1,
+      "mysqlErr": null,
+      "pgErr": null,
+      "mysqlPk": [
+        "id"
+      ],
+      "pgPk": [
+        "id"
+      ]
+    },
+    {
+      "table": "area",
+      "mysql": 588,
+      "pg": 589,
+      "mysqlErr": null,
+      "pgErr": null,
+      "mysqlPk": [
+        "AreaId"
+      ],
+      "pgPk": [
+        "AreaId"
+      ]
+    },
+    {
+      "table": "zone",
+      "mysql": 20,
+      "pg": 21,
+      "mysqlErr": null,
+      "pgErr": null,
+      "mysqlPk": [
+        "ZoneId"
+      ],
+      "pgPk": [
+        "ZoneId"
+      ]
+    },
+    {
+      "table": "google_oauth_config",
+      "mysql": 4,
+      "pg": 6,
+      "mysqlErr": null,
+      "pgErr": null,
+      "mysqlPk": [
+        "cfg_key"
+      ],
+      "pgPk": [
+        "cfg_key",
+        "hospital_id"
+      ]
+    },
+    {
+      "table": "authentication",
+      "mysql": 31,
+      "pg": 36,
+      "mysqlErr": null,
+      "pgErr": null,
+      "mysqlPk": [
+        "UserId"
+      ],
+      "pgPk": [
+        "UserId"
+      ]
+    }
+  ]
+}

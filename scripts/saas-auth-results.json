@@ -1,0 +1,182 @@
+{
+  "summary": {
+    "total": 10,
+    "passed": 10
+  },
+  "results": [
+    {
+      "step": 1,
+      "name": "Hospital / Company Lookup & Branding",
+      "success": true,
+      "details": "Hospital details & branding retrieved successfully (ID: 2, Code: LORDS)",
+      "payload": {
+        "status": 200,
+        "hospitalId": 2,
+        "hospitalCode": "LORDS",
+        "hospitalName": "LORDS HEALTH CARE (NURSING HOME)",
+        "logoUrl": "/assets/lords.png?t=1782839128742",
+        "city": "Howrah"
+      },
+      "timestamp": "2026-11-30T15:33:20.270Z"
+    },
+    {
+      "step": 2,
+      "name": "Booking App Patient Registration (Signup)",
+      "success": true,
+      "details": "Patient registered under hospital LORDS with token minted",
+      "payload": {
+        "status": 201,
+        "message": "Signup successful. You are signed in.",
+        "patientId": 170,
+        "tokenReceived": true
+      },
+      "timestamp": "2026-11-30T15:33:22.811Z"
+    },
+    {
+      "step": 3,
+      "name": "Booking App Patient Signin (Login)",
+      "success": true,
+      "details": "Patient authenticated. Bearer token and refresh token received with full tenant context",
+      "payload": {
+        "status": 200,
+        "message": "Signin successful",
+        "token_type": "Bearer",
+        "expires_in": 3600,
+        "patient": {
+          "id": 97,
+          "fullName": "Updated Name 11.09 ",
+          "mobileNo": "9876543210",
+          "hospitalId": 2,
+          "hospitalCode": "LORDS",
+          "hospital": {
+            "id": 2,
+            "code": "LORDS",
+            "name": "LORDS HEALTH CARE (NURSING HOME)",
+            "logo": "/assets/lords.png?t=1782839128742",
+            "image": "/assets/lords.png?t=1782839128742",
+            "logoUrl": "/assets/lords.png?t=1782839128742",
+            "city": "Howrah"
+          }
+        }
+      },
+      "timestamp": "2026-11-30T15:33:24.834Z"
+    },
+    {
+      "step": 4,
+      "name": "Patient Session Verification (Bearer Token)",
+      "success": true,
+      "details": "Bearer token verified. Identified patient Updated Name 11.09  with hospital LORDS HEALTH CARE (NURSING HOME)",
+      "payload": {
+        "status": 200,
+        "patientId": 97,
+        "fullName": "Updated Name 11.09 ",
+        "hospitalId": 2,
+        "hospitalName": "LORDS HEALTH CARE (NURSING HOME)",
+        "logo": "/assets/lords.png?t=1782839128742"
+      },
+      "timestamp": "2026-11-30T15:33:26.350Z"
+    },
+    {
+      "step": 5,
+      "name": "Patient Token Refresh (Refresh Token)",
+      "success": true,
+      "details": "Successfully renewed access token with refresh token",
+      "payload": {
+        "status": 200,
+        "expires_in": 3600,
+        "patientId": 97,
+        "hospitalId": 2,
+        "new_token_prefix": "eyJhbGciOiJIUzI1NiJ9.eyJw..."
+      },
+      "timestamp": "2026-11-30T15:33:28.219Z"
+    },
+    {
+      "step": 6,
+      "name": "Patient Forgot Password Initiation",
+      "success": true,
+      "details": "Recovery initiated. OTP code sent to destination",
+      "payload": {
+        "status": 200,
+        "message": "Verification code sent. Enter the 6-digit code from your email to continue. It expires in 10 minutes.",
+        "channel": "email",
+        "destination": "ap*******@gmail.com",
+        "expires_in": 600
+      },
+      "timestamp": "2026-11-30T15:33:28.935Z"
+    },
+    {
+      "step": 7,
+      "name": "Patient Signout (Token Revocation)",
+      "success": true,
+      "details": "Refresh token revoked. Session ended cleanly",
+      "payload": {
+        "status": 200,
+        "message": "Signed out.",
+        "scope": "token"
+      },
+      "timestamp": "2026-11-30T15:33:29.495Z"
+    },
+    {
+      "step": 8,
+      "name": "Staff / Hospital Admin Login",
+      "success": true,
+      "details": "Staff authenticated as Super Admin bireswar under hospital LORDS",
+      "payload": {
+        "status": 200,
+        "message": "Login successful",
+        "userId": 48,
+        "userName": "bireswar",
+        "hospital": {
+          "id": 2,
+          "slug": "lords-health-care",
+          "name": "LORDS HEALTH CARE (NURSING HOME)"
+        },
+        "sessionCookieSet": true
+      },
+      "timestamp": "2026-11-30T15:33:31.621Z"
+    },
+    {
+      "step": 9,
+      "name": "Staff Session Verification (/api/auth/me)",
+      "success": true,
+      "details": "Staff session cookie verified. Hospital ID: 2, Code: LORDS",
+      "payload": {
+        "status": 200,
+        "user": {
+          "userId": 48,
+          "userName": "bireswar",
+          "adminLevel": 1,
+          "userRoleId": 0,
+          "active": "Y",
+          "twoFactorEnabled": "N",
+          "allowedIP": null,
+          "blockedIP": null,
+          "displayName": null,
+          "phone": null,
+          "bio": null,
+          "email": null,
+          "hasAvatar": true
+        },
+        "hospital": {
+          "id": 2,
+          "slug": "lords-health-care",
+          "code": "LORDS",
+          "name": "LORDS HEALTH CARE (NURSING HOME)",
+          "status": "active"
+        }
+      },
+      "timestamp": "2026-11-30T15:33:32.121Z"
+    },
+    {
+      "step": 10,
+      "name": "Staff / Admin Logout (/api/auth/logout)",
+      "success": true,
+      "details": "Session cookie cleared and admin signed out successfully",
+      "payload": {
+        "status": 200,
+        "message": "Logout successful"
+      },
+      "timestamp": "2026-11-30T15:33:32.183Z"
+    }
+  ]
+}

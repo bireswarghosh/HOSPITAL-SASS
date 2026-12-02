@@ -1,0 +1,1278 @@
+@import "tailwindcss";
+
+/* Scoped dark mode for the auth screens. Existing `dark:` utilities keep
+   following the OS preference; only the login shell opts into this variant. */
+@custom-variant auth-dark (&:where(.auth-dark, .auth-dark *));
+
+:root {
+  --background: #ffffff;
+  --foreground: #171717;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+
+  /* Aliases so the glass auth screens can use `accent` utilities that still
+     follow the runtime theme switch (AdminTheme can override --dc-accent). */
+  --color-accent: var(--dc-accent);
+  --color-accent-strong: var(--dc-accent-strong);
+  --color-accent-alt: var(--dc-accent-alt);
+  --color-accent-warm: var(--dc-accent-warm);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --background: #0a0a0a;
+    --foreground: #ededed;
+  }
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: Arial, Helvetica, sans-serif;
+}
+
+/*
+ * Chrome's autofill paints its own light background over the glass inputs and
+ * makes the placeholder unreadable. The inset box-shadow has to be very large
+ * to cover the native control, and the 5000s transition stops the background
+ * from flickering back when the user clicks elsewhere.
+ */
+input:-webkit-autofill,
+input:-webkit-autofill:hover,
+input:-webkit-autofill:focus,
+input:-webkit-autofill:active {
+  -webkit-text-fill-color: #e2e8f0 !important;
+  -webkit-box-shadow: 0 0 0 1000px rgb(30 41 59 / 0.92) inset !important;
+  transition: background-color 5000s ease-in-out 0s;
+  caret-color: #fff;
+}
+
+/* ============ Ultramodern design system ============ */
+
+html {
+  scroll-behavior: smooth;
+}
+
+::selection {
+  background: rgba(99, 102, 241, 0.4);
+  color: #fff;
+}
+
+* {
+  scrollbar-width: thin;
+  scrollbar-color: #6366f1 transparent;
+}
+
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  border-radius: 9999px;
+  background-image: linear-gradient(180deg, #4f46e5, #06b6d4, #8b5cf6, #4f46e5);
+  background-size: 100% 220%;
+  animation: scrollbar-flow 3.5s linear infinite;
+  box-shadow: 0 0 6px rgba(79, 70, 229, 0.5);
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background-image: linear-gradient(180deg, #4338ca, #0891b2, #7c3aed, #4338ca);
+  box-shadow: 0 0 10px rgba(79, 70, 229, 0.8);
+}
+
+::-webkit-scrollbar-corner {
+  background: transparent;
+}
+
+@keyframes scrollbar-flow {
+  0% {
+    background-position: 50% 0%;
+  }
+  100% {
+    background-position: 50% 220%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::-webkit-scrollbar-thumb {
+    animation: none;
+  }
+}
+
+/* Super-admin console: theme accent for scrollbars and text selection. */
+.saas-admin-theme,
+.saas-admin-theme * {
+  scrollbar-color: var(--saas-primary, #ef4444) transparent;
+}
+
+.saas-admin-theme ::-webkit-scrollbar-thumb {
+  background-image: linear-gradient(
+    180deg,
+    var(--saas-primary, #ef4444),
+    color-mix(in srgb, var(--saas-primary, #ef4444) 60%, #fff),
+    var(--saas-primary, #ef4444)
+  );
+  box-shadow: 0 0 6px color-mix(in srgb, var(--saas-primary, #ef4444) 55%, transparent);
+}
+
+.saas-admin-theme ::-webkit-scrollbar-thumb:hover {
+  background-image: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--saas-primary, #ef4444) 80%, #000),
+    var(--saas-primary, #ef4444),
+    color-mix(in srgb, var(--saas-primary, #ef4444) 80%, #000)
+  );
+  box-shadow: 0 0 10px color-mix(in srgb, var(--saas-primary, #ef4444) 80%, transparent);
+}
+
+.saas-admin-theme ::selection {
+  background: rgba(239, 68, 68, 0.35);
+  color: #fff;
+}
+
+/* The active sidebar item follows the platform primary colour set in Settings. */
+.saas-admin-theme nav a[aria-current='page'] {
+  color: var(--saas-primary, #ef4444) !important;
+  background: linear-gradient(
+    90deg,
+    color-mix(in srgb, var(--saas-primary, #ef4444) 22%, transparent),
+    transparent
+  ) !important;
+  border-color: color-mix(in srgb, var(--saas-primary, #ef4444) 38%, transparent) !important;
+}
+
+.saas-admin-theme nav a[aria-current='page'] svg {
+  color: var(--saas-primary, #ef4444) !important;
+}
+
+/* Flowing neon underline for every super-admin sidebar menu item.
+   The gradient holds TWO identical streaks spaced exactly one element-width
+   apart, with background-size 200%: sliding background-position 0% -> 100%
+   moves the view by exactly one streak period, so the last frame matches the
+   first - the loop is seamless with no snap, and a streak is always visible
+   (never a dark "stopped" gap). */
+.saas-nav-neon {
+  height: 1px;
+  background-image: linear-gradient(
+    90deg,
+    transparent 0%,
+    color-mix(in srgb, var(--saas-primary, #ef4444) 15%, transparent) 6%,
+    var(--saas-primary, #ef4444) 17%,
+    #fb7185 25%,
+    #f97316 33%,
+    color-mix(in srgb, var(--saas-primary, #ef4444) 15%, transparent) 44%,
+    transparent 50%,
+    color-mix(in srgb, var(--saas-primary, #ef4444) 15%, transparent) 56%,
+    var(--saas-primary, #ef4444) 67%,
+    #fb7185 75%,
+    #f97316 83%,
+    color-mix(in srgb, var(--saas-primary, #ef4444) 15%, transparent) 94%,
+    transparent 100%
+  );
+  background-size: 200% 100%;
+  background-repeat: no-repeat;
+  animation: saas-nav-neon-flow 2.8s linear infinite;
+  will-change: background-position;
+  filter: drop-shadow(0 0 5px rgba(239, 68, 68, 0.75));
+}
+
+.saas-nav-neon-active {
+  height: 2px;
+  filter: drop-shadow(0 0 8px rgba(239, 68, 68, 0.95));
+}
+
+@keyframes saas-nav-neon-flow {
+  0% {
+    background-position: 0% 50%;
+  }
+  100% {
+    background-position: 100% 50%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .saas-nav-neon {
+    animation: none;
+  }
+}
+
+/* Ultra-thin neutral scrollbar for dialog bodies (4px, light thumb). */
+.thin-scrollbar {
+  scrollbar-width: thin;
+  scrollbar-color: #cbd5e1 transparent;
+}
+.thin-scrollbar::-webkit-scrollbar {
+  width: 4px;
+  height: 4px;
+}
+.thin-scrollbar::-webkit-scrollbar-track {
+  background: transparent;
+}
+.thin-scrollbar::-webkit-scrollbar-thumb {
+  border-radius: 9999px;
+  background: #cbd5e1;
+}
+.thin-scrollbar::-webkit-scrollbar-thumb:hover {
+  background: #94a3b8;
+}
+
+/* Explicit themed scrollbar for inner scroll areas — follows Admin Theme Studio
+   accent (var(--dc-accent)) in both Chrome/Edge + Firefox */
+.theme-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: var(--dc-accent) transparent;
+}
+.theme-scroll::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+.theme-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+.theme-scroll::-webkit-scrollbar-thumb {
+  border-radius: 9999px;
+  background-image: linear-gradient(
+    180deg,
+    var(--dc-accent, #2563eb),
+    var(--dc-accent-alt, #06b6d4),
+    var(--dc-accent-strong, #1d4ed8),
+    var(--dc-accent, #2563eb)
+  );
+  background-size: 100% 220%;
+  animation: scrollbar-flow 3.5s linear infinite;
+  box-shadow: 0 0 6px rgba(37, 99, 235, 0.45);
+}
+.theme-scroll::-webkit-scrollbar-thumb:hover {
+  box-shadow: 0 0 10px rgba(37, 99, 235, 0.7);
+}
+@media (prefers-reduced-motion: reduce) {
+  .theme-scroll::-webkit-scrollbar-thumb {
+    animation: none;
+  }
+}
+
+/* Fixed blue scrollbar (matches the blue-600 action buttons) */
+.scroll-blue {
+  scrollbar-width: thin;
+  scrollbar-color: #2563eb transparent;
+}
+.scroll-blue::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+.scroll-blue::-webkit-scrollbar-track {
+  background: transparent;
+}
+.scroll-blue::-webkit-scrollbar-thumb {
+  border-radius: 9999px;
+  background: #2563eb;
+}
+.scroll-blue::-webkit-scrollbar-thumb:hover {
+  background: #1d4ed8;
+}
+
+/* Popup-matched scrollbars — thumb follows the drawer/modal header theme.
+   `scroll-cool` pairs with blue/cyan headers, `scroll-warm` with amber/orange
+   headers. Visible only while the area actually overflows (auto). */
+.scroll-cool {
+  scrollbar-width: thin;
+  scrollbar-color: #2563eb transparent;
+}
+.scroll-cool::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+.scroll-cool::-webkit-scrollbar-track {
+  background: transparent;
+}
+.scroll-cool::-webkit-scrollbar-thumb {
+  border-radius: 9999px;
+  background: linear-gradient(180deg, #3b82f6, #06b6d4);
+}
+.scroll-cool::-webkit-scrollbar-thumb:hover {
+  background: linear-gradient(180deg, #2563eb, #0891b2);
+}
+
+.scroll-warm {
+  scrollbar-width: thin;
+  scrollbar-color: #f59e0b transparent;
+}
+.scroll-warm::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+.scroll-warm::-webkit-scrollbar-track {
+  background: transparent;
+}
+.scroll-warm::-webkit-scrollbar-thumb {
+  border-radius: 9999px;
+  background: linear-gradient(180deg, #fbbf24, #f97316);
+}
+.scroll-warm::-webkit-scrollbar-thumb:hover {
+  background: linear-gradient(180deg, #f59e0b, #ea580c);
+}
+
+/* Green page scrollbar (Indoor Parameter Setup adds/removes this class on
+   <html> while mounted, so other screens keep the default indigo thumb). */
+.ips-green-scroll {
+  scrollbar-color: #10b981 transparent;
+}
+.ips-green-scroll::-webkit-scrollbar-thumb {
+  background: linear-gradient(180deg, #34d399, #14b8a6);
+}
+.ips-green-scroll::-webkit-scrollbar-thumb:hover {
+  background: linear-gradient(180deg, #10b981, #0d9488);
+}
+
+/* Per-accent thumbs for inner scroll areas — pair with matching headers. */
+.scroll-rose {
+  scrollbar-width: thin;
+  scrollbar-color: #f43f5e transparent;
+}
+.scroll-rose::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+.scroll-rose::-webkit-scrollbar-track {
+  background: transparent;
+}
+.scroll-rose::-webkit-scrollbar-thumb {
+  border-radius: 9999px;
+  background: linear-gradient(180deg, #fb7185, #e11d48);
+}
+.scroll-rose::-webkit-scrollbar-thumb:hover {
+  background: linear-gradient(180deg, #f43f5e, #be123c);
+}
+
+.scroll-sky {
+  scrollbar-width: thin;
+  scrollbar-color: #0ea5e9 transparent;
+}
+.scroll-sky::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+.scroll-sky::-webkit-scrollbar-track {
+  background: transparent;
+}
+.scroll-sky::-webkit-scrollbar-thumb {
+  border-radius: 9999px;
+  background: linear-gradient(180deg, #38bdf8, #0284c7);
+}
+.scroll-sky::-webkit-scrollbar-thumb:hover {
+  background: linear-gradient(180deg, #0ea5e9, #0369a1);
+}
+
+.scroll-orange {
+  scrollbar-width: thin;
+  scrollbar-color: #f97316 transparent;
+}
+.scroll-orange::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+.scroll-orange::-webkit-scrollbar-track {
+  background: transparent;
+}
+.scroll-orange::-webkit-scrollbar-thumb {
+  border-radius: 9999px;
+  background: linear-gradient(180deg, #fb923c, #ea580c);
+}
+.scroll-orange::-webkit-scrollbar-thumb:hover {
+  background: linear-gradient(180deg, #f97316, #c2410c);
+}
+
+.scroll-indigo {
+  scrollbar-width: thin;
+  scrollbar-color: #6366f1 transparent;
+}
+.scroll-indigo::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+.scroll-indigo::-webkit-scrollbar-track {
+  background: transparent;
+}
+.scroll-indigo::-webkit-scrollbar-thumb {
+  border-radius: 9999px;
+  background: linear-gradient(180deg, #818cf8, #4f46e5);
+}
+.scroll-indigo::-webkit-scrollbar-thumb:hover {
+  background: linear-gradient(180deg, #6366f1, #4338ca);
+}
+
+.scroll-cyan {
+  scrollbar-width: thin;
+  scrollbar-color: #06b6d4 transparent;
+}
+.scroll-cyan::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+.scroll-cyan::-webkit-scrollbar-track {
+  background: transparent;
+}
+.scroll-cyan::-webkit-scrollbar-thumb {
+  border-radius: 9999px;
+  background: linear-gradient(180deg, #22d3ee, #0e7490);
+}
+.scroll-cyan::-webkit-scrollbar-thumb:hover {
+  background: linear-gradient(180deg, #06b6d4, #155e75);
+}
+
+/* Violet thumb for inner scroll areas — pairs with violet table headers. */
+.scroll-violet {
+  scrollbar-width: thin;
+  scrollbar-color: #8b5cf6 transparent;
+}
+.scroll-violet::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+.scroll-violet::-webkit-scrollbar-track {
+  background: transparent;
+}
+.scroll-violet::-webkit-scrollbar-thumb {
+  border-radius: 9999px;
+  background: linear-gradient(180deg, #a78bfa, #7c3aed);
+}
+.scroll-violet::-webkit-scrollbar-thumb:hover {
+  background: linear-gradient(180deg, #8b5cf6, #6d28d9);
+}
+
+/* Green thumb for inner scroll areas — pairs with green table headers. */
+.scroll-green {
+  scrollbar-width: thin;
+  scrollbar-color: #10b981 transparent;
+}
+.scroll-green::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+.scroll-green::-webkit-scrollbar-track {
+  background: transparent;
+}
+.scroll-green::-webkit-scrollbar-thumb {
+  border-radius: 9999px;
+  background: linear-gradient(180deg, #34d399, #059669);
+}
+.scroll-green::-webkit-scrollbar-thumb:hover {
+  background: linear-gradient(180deg, #10b981, #047857);
+}
+
+/* Green page scrollbar (Bed Master adds/removes this class on <html> while
+   mounted, so other screens keep the default indigo thumb). */
+.bm-green-scroll {
+  scrollbar-color: #10b981 transparent;
+}
+.bm-green-scroll::-webkit-scrollbar-thumb {
+  background: linear-gradient(180deg, #34d399, #14b8a6);
+}
+.bm-green-scroll::-webkit-scrollbar-thumb:hover {
+  background: linear-gradient(180deg, #10b981, #0d9488);
+}
+
+/* Green page scrollbar (bed-status adds/removes this class on <html> while
+   mounted, so other screens keep the default indigo thumb). */
+.bs-green-scroll {
+  scrollbar-color: #10b981 transparent;
+}
+.bs-green-scroll::-webkit-scrollbar-thumb {
+  background: linear-gradient(180deg, #34d399, #14b8a6);
+}
+.bs-green-scroll::-webkit-scrollbar-thumb:hover {
+  background: linear-gradient(180deg, #10b981, #0d9488);
+}
+
+/* Deep space canvas used by the admin command center */
+.bg-ultra {
+  background:
+    radial-gradient(1100px 560px at 85% -12%, rgb(56 189 248 / 0.2), transparent 62%),
+    radial-gradient(1000px 520px at 8% 110%, rgb(129 140 248 / 0.22), transparent 62%),
+    radial-gradient(900px 600px at 50% 60%, rgb(236 72 153 / 0.09), transparent 60%),
+    #05060f;
+}
+
+/* Subtle technical grid overlay */
+.grid-bg {
+  background-image:
+    linear-gradient(var(--dc-grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--dc-grid) 1px, transparent 1px);
+  background-size: 42px 42px;
+  mask-image: radial-gradient(ellipse 90% 72% at 50% 0%, #000 45%, transparent 100%);
+  -webkit-mask-image: radial-gradient(ellipse 90% 72% at 50% 0%, #000 45%, transparent 100%);
+}
+
+/* Frosted glass panel */
+.glass {
+  background: var(--dc-panel);
+  border: 1px solid var(--dc-panel-border);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  box-shadow: 0 0 0 1px var(--dc-panel-border), 0 24px 60px -28px rgba(99, 102, 241, 0.35);
+}
+
+/* Gradient text */
+.text-gradient {
+  background-image: linear-gradient(92deg, var(--dc-grad-a) 0%, var(--dc-accent) 48%, var(--dc-grad-b) 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* Soft floating glow orb */
+.orb {
+  position: absolute;
+  border-radius: 9999px;
+  filter: blur(72px);
+  opacity: 0.55;
+  pointer-events: none;
+  animation: orb-float 9s ease-in-out infinite;
+}
+
+@keyframes orb-float {
+  0%,
+  100% {
+    transform: translate(0, 0) scale(1);
+  }
+  50% {
+    transform: translate(24px, -34px) scale(1.07);
+  }
+}
+
+/* Card hover lift */
+.hover-rise {
+  transition:
+    transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1),
+    box-shadow 0.35s cubic-bezier(0.2, 0.8, 0.2, 1),
+    border-color 0.35s ease;
+}
+
+.hover-rise:hover {
+  transform: translateY(-3px);
+  box-shadow:
+    0 0 0 1px var(--dc-panel-border),
+    0 28px 70px -28px rgba(99, 102, 241, 0.55);
+  border-color: color-mix(in srgb, var(--dc-accent) 45%, transparent);
+}
+
+/* Sweeping shine across a panel */
+.shine {
+  position: relative;
+  overflow: hidden;
+}
+
+.shine::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(115deg, transparent 32%, rgba(255, 255, 255, 0.1) 50%, transparent 68%);
+  transform: translateX(-150%);
+  animation: shine-sweep 5.5s ease-in-out infinite;
+  pointer-events: none;
+}
+
+@keyframes shine-sweep {
+  0%,
+  45% {
+    transform: translateX(-150%);
+  }
+  70%,
+  100% {
+    transform: translateX(150%);
+  }
+}
+
+/* Topbar clock neon.
+   `.neon-flow` is the outline itself: a single bright streak travelling around
+   the clock's whole perimeter, along the bottom, up the right, back along the
+   top and down the left. It is a background clipped to a thin ring by a mask
+   rather than a real border, so the corners follow the clock's radius and the
+   light never spreads off the line. There is deliberately no static outline
+   underneath - the streak is the only thing visible, and nothing is left behind
+   it as it passes. The conic gradient fades up to a sharp leading edge so it
+   reads as one streak with a tail rather than a band. The accent colour comes
+   from the caller as `--neon-accent`. */
+.neon-flow {
+  position: absolute;
+  inset: 0;
+  padding: 2px;
+  pointer-events: none;
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  mask-composite: exclude;
+}
+
+/* The streak: a long soft tail rising to a sharp leading edge, walking the ring. */
+.neon-flow {
+  background: conic-gradient(
+    from 0deg,
+    transparent 0deg,
+    color-mix(in srgb, var(--neon-accent, #22d3ee) 12%) 120deg,
+    color-mix(in srgb, var(--neon-accent, #22d3ee) 55%) 290deg,
+    var(--neon-accent, #22d3ee) 350deg,
+    transparent 360deg
+  );
+  animation: neon-spin 7s linear infinite;
+}
+
+@keyframes neon-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Respect users who ask for less motion: park the streak instead of chasing. */
+@media (prefers-reduced-motion: reduce) {
+  .neon-flow {
+    animation: none;
+  }
+}
+
+/* The clock's own text breathing: the digits and the date fade from dim to lit
+   and back over a long cycle, so the content itself glows and dims very slowly.
+   Only the text glows - the clock container keeps no glow of its own, and the
+   pulse dot is left out of this so its own animation stays readable. */
+.clock-content {
+  animation: clock-breathe 9s ease-in-out infinite;
+}
+
+@keyframes clock-breathe {
+  0%,
+  100% {
+    opacity: 0.7;
+    text-shadow: none;
+  }
+  50% {
+    opacity: 1;
+    text-shadow: 0 0 10px var(--neon-accent, #22d3ee),
+      0 0 22px color-mix(in srgb, var(--neon-accent, #22d3ee) 55%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .clock-content {
+    animation: none;
+  }
+}
+
+/* Animated growing bars (OPD dashboard charts) */
+.bar-sheen {
+  position: relative;
+  overflow: hidden;
+}
+.bar-sheen::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 35%;
+  background: linear-gradient(105deg, transparent, rgba(255, 255, 255, 0.55), transparent);
+  transform: translateX(-150%);
+  animation: shine-sweep 3s ease-in-out infinite;
+  pointer-events: none;
+}
+
+/* Custom date + quick-search fields (OPD dashboard filter card) */
+.dt-field {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  border-radius: 12px;
+  border: 1.5px solid #e2e8f0;
+  background: #f8fafc;
+  padding: 7px 10px;
+  transition: all 0.2s ease;
+  color: #334155;
+}
+
+.dt-field:hover {
+  border-color: #93c5fd;
+  background: #eff6ff;
+}
+
+.dt-field:focus-within {
+  border-color: #3b82f6;
+  box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.14);
+  background: #fff;
+}
+
+.dt-field input[type="date"] {
+  border: 0;
+  background: transparent;
+  outline: none;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  color: #334155;
+  width: 122px;
+}
+
+.dt-field input[type="date"]::-webkit-calendar-picker-indicator {
+  cursor: pointer;
+  opacity: 0.55;
+}
+
+.dt-field input[type="date"]::-webkit-calendar-picker-indicator:hover {
+  opacity: 1;
+}
+
+/* Dark glass variant (used inside the gradient OPD header bar) */
+.dt-field-dark {
+  border-color: rgba(255, 255, 255, 0.25);
+  background: rgba(255, 255, 255, 0.12);
+  color: #fff;
+}
+
+.dt-field-dark:hover {
+  border-color: rgba(255, 255, 255, 0.45);
+  background: rgba(255, 255, 255, 0.18);
+}
+
+.dt-field-dark:focus-within {
+  border-color: rgba(255, 255, 255, 0.7);
+  box-shadow: 0 0 0 4px rgba(255, 255, 255, 0.18);
+  background: rgba(255, 255, 255, 0.22);
+}
+
+.dt-field-dark input[type="date"] {
+  color: #fff;
+  color-scheme: dark;
+}
+
+/* Live activity bars */
+.bar-rise {
+  transform-origin: bottom;
+  animation: bar-rise 1.4s cubic-bezier(0.3, 0.9, 0.3, 1) both;
+}
+
+@keyframes bar-rise {
+  from {
+    transform: scaleY(0.05);
+    opacity: 0;
+  }
+  to {
+    transform: scaleY(1);
+    opacity: 1;
+  }
+}
+
+/* Pulsing status dot */
+.pulse-ring::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 9999px;
+  background: currentColor;
+  animation: pulse-ring 2s ease-out infinite;
+}
+
+@keyframes pulse-ring {
+  0% {
+    transform: scale(1);
+    opacity: 0.7;
+  }
+  100% {
+    transform: scale(2.6);
+    opacity: 0;
+  }
+}
+
+/* Fade + rise entrance */
+.rise-in {
+  animation: rise-in 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+@keyframes rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Floating pagination bar slide-up */
+.floating-pager {
+  animation: pager-float 0.35s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+/* Floating filter — gentle bob used on the Company Wise OT Item Rate page */
+@keyframes float-filter-bob {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-6px);
+  }
+}
+.float-filter {
+  animation: float-filter-bob 3s ease-in-out infinite;
+}
+
+/* Floating filter popup entrance */
+@keyframes filter-pop-in {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+.filter-pop-in {
+  animation: filter-pop-in 0.28s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+/* Right-side panel slide-in (ReferalMaster add/edit) */
+@keyframes slide-in-right {
+  from {
+    opacity: 0;
+    transform: translateX(60px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+.slide-in-right {
+  animation: slide-in-right 0.3s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+.fade-in {
+  animation: fade-in 0.2s ease-out both;
+}
+
+@keyframes pager-float {
+  from {
+    opacity: 0;
+    transform: translateY(18px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* ============================================================
+   Admin Theme Studio — dark / light theme tokens
+   Dark defaults on :root; [data-dc-theme='light'] flips the
+   derived tokens. Custom hex colors are applied inline by the
+   AdminTheme toolbar and override these defaults.
+   ============================================================ */
+:root {
+  --dc-bg: #0a1420;
+  --dc-fg: #ffffff;
+  --dc-fg-soft: rgba(255, 255, 255, 0.82);
+  --dc-mut: #a9bacd;
+  --dc-dim: #7d90a5;
+  --dc-faint: #55687e;
+  --dc-grid: rgba(255, 255, 255, 0.05);
+  --dc-panel: linear-gradient(160deg, rgba(255, 255, 255, 0.09), rgba(255, 255, 255, 0.02));
+  --dc-panel-border: rgba(255, 255, 255, 0.13);
+  --dc-chip-bg: rgba(255, 255, 255, 0.06);
+  --dc-chip-border: rgba(255, 255, 255, 0.15);
+  --dc-accent: #ffc107;
+  --dc-accent-strong: #e0a800;
+  --dc-accent-alt: #dc2626;
+  --dc-accent-warm: #f97316;
+  --dc-grad-a: #a5b4fc;
+  --dc-grad-b: #f0abfc;
+  --dc-ok: #34d399;
+  --dc-warn: #fbbf24;
+}
+
+[data-dc-theme='light'] {
+  --dc-bg: #f7f2f2;
+  --dc-fg: #0f172a;
+  --dc-fg-soft: rgba(15, 23, 42, 0.85);
+  --dc-mut: #475569;
+  --dc-dim: #64748b;
+  --dc-faint: #94a3b8;
+  --dc-grid: rgba(15, 23, 42, 0.06);
+  --dc-panel: linear-gradient(160deg, rgba(255, 255, 255, 0.94), rgba(255, 255, 255, 0.62));
+  --dc-panel-border: rgba(15, 23, 42, 0.12);
+  --dc-chip-bg: rgba(255, 255, 255, 0.86);
+  --dc-chip-border: rgba(15, 23, 42, 0.14);
+  --dc-accent: #a16207;
+  --dc-accent-strong: #854d0e;
+  --dc-accent-alt: #b91c1c;
+  --dc-accent-warm: #c2410c;
+  --dc-grad-a: #4338ca;
+  --dc-grad-b: #a21caf;
+  --dc-ok: #058a4b;
+  --dc-warn: #b45309;
+}
+
+.dc-bg { background-color: var(--dc-bg); }
+.dc-fg { color: var(--dc-fg); }
+.dc-fg-soft { color: var(--dc-fg-soft); }
+.dc-mut { color: var(--dc-mut); }
+.dc-dim { color: var(--dc-dim); }
+.dc-faint { color: var(--dc-faint); }
+.dc-accent { color: var(--dc-accent); }
+.dc-ok { color: var(--dc-ok); }
+.dc-warn { color: var(--dc-warn); }
+.dc-ok-bg { background-color: var(--dc-ok); }
+.dc-warn-bg { background-color: var(--dc-warn); }
+.dc-chip {
+  background: var(--dc-chip-bg);
+  border: 1px solid var(--dc-chip-border);
+}
+.dc-chip-hover {
+  background: var(--dc-chip-bg);
+  border: 1px solid var(--dc-chip-border);
+  transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+}
+.dc-chip-hover:hover {
+  background: color-mix(in srgb, var(--dc-accent) 12%, transparent);
+  border-color: color-mix(in srgb, var(--dc-accent) 42%, transparent);
+  color: var(--dc-accent);
+}
+.g-hover-accent {
+  transition: color 0.3s ease;
+}
+.group:hover .g-hover-accent {
+  color: var(--dc-accent);
+}
+
+/* Patient Admission form — focus states follow the medical (emerald) theme. */
+.admission-form input:focus,
+.admission-form select:focus,
+.admission-form textarea:focus {
+  border-color: #10b981 !important;
+  box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.22) !important;
+  background-color: rgba(16, 185, 129, 0.07) !important;
+}
+
+/* ============================================================
+   SweetAlert2 — themed to match the page (follows the runtime
+   AdminTheme via the --dc-* tokens, light/dark + custom colors).
+   ============================================================ */
+.swal2-popup.swal-system-popup {
+  width: 360px;
+  max-width: 92vw;
+  padding: 22px 20px 18px;
+  /* Solid, readable background - never use the translucent --dc-panel gradient
+     here or the popup becomes see-through and the text unreadable. */
+  /* 80% opaque theme background (20% transparent) + its own blur so the
+     content stays readable over whatever is behind it. */
+  background: color-mix(in srgb, var(--dc-bg) 80%, transparent);
+  backdrop-filter: blur(14px) saturate(1.15);
+  -webkit-backdrop-filter: blur(14px) saturate(1.15);
+  color: var(--dc-fg);
+  border: 1px solid var(--dc-panel-border);
+  border-radius: 18px;
+  box-shadow: 0 24px 60px -20px rgba(2, 6, 23, 0.45), 0 0 0 1px color-mix(in srgb, var(--dc-accent) 18%, transparent);
+  font-family: inherit;
+}
+
+.swal2-backdrop-show {
+  backdrop-filter: blur(3px);
+  background: rgba(2, 6, 23, 0.55);
+}
+
+.swal-system-popup .swal2-title {
+  color: var(--dc-fg);
+  font-size: 16px;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  padding: 0 0 4px;
+}
+
+.swal-system-popup .swal2-html-container {
+  color: var(--dc-mut);
+  font-size: 12.5px;
+  line-height: 1.5;
+  text-align: center;
+}
+
+/* Icons tinted with the theme accent */
+.swal-system-popup .swal2-icon {
+  border-color: color-mix(in srgb, var(--dc-accent) 55%, transparent);
+  color: var(--dc-accent);
+}
+.swal-system-popup .swal2-icon .swal2-icon-content {
+  font-size: 2.4rem;
+}
+.swal-system-popup .swal2-icon.swal2-error {
+  border-color: var(--dc-accent-alt);
+  color: var(--dc-accent-alt);
+}
+.swal-system-popup .swal2-icon.swal2-error .swal2-x-mark-line {
+  background-color: var(--dc-accent-alt);
+}
+.swal-system-popup .swal2-icon.swal2-success {
+  border-color: var(--dc-ok);
+  color: var(--dc-ok);
+}
+.swal-system-popup .swal2-icon.swal2-success [class^="swal2-success-line"] {
+  background-color: var(--dc-ok);
+}
+.swal-system-popup .swal2-icon.swal2-warning {
+  border-color: var(--dc-warn);
+  color: var(--dc-warn);
+}
+.swal-system-popup .swal2-icon.swal2-warning .swal2-icon-content {
+  color: var(--dc-warn);
+}
+.swal-system-popup .swal2-icon.swal2-question {
+  border-color: color-mix(in srgb, var(--dc-accent) 60%, transparent);
+  color: var(--dc-accent);
+}
+
+/* Buttons: compact, rounded, theme accent confirm + soft cancel */
+.swal-system-popup .swal2-actions {
+  gap: 8px;
+  margin-top: 14px;
+}
+.swal-system-popup .swal2-confirm,
+.swal-system-popup .swal2-cancel {
+  min-width: 84px;
+  padding: 8px 16px;
+  border-radius: 9999px;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  box-shadow: none;
+  transition: transform 0.12s ease, filter 0.15s ease;
+}
+.swal-system-popup .swal2-confirm {
+  /* Dark theme accent is amber -> black label reads best. Light theme accent
+     is a deep amber -> white label. (SweetAlert2 appends to <body>, so it uses
+     the :root tokens; the light override is kept for completeness.) */
+  color: #000 !important;
+}
+[data-dc-theme='light'] .swal-system-popup .swal2-confirm {
+  color: #fff !important;
+}
+.swal-system-popup .swal2-confirm:hover {
+  filter: brightness(1.08);
+  transform: translateY(-1px);
+}
+.swal-system-popup .swal2-cancel {
+  color: var(--dc-mut) !important;
+}
+
+/* ============ Auth (login) split-screen animations ============ */
+@keyframes auth-float {
+  0%,
+  100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-20px);
+  }
+}
+@keyframes auth-fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+@keyframes auth-pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.55;
+  }
+}
+.animate-auth-float {
+  animation: auth-float 6s ease-in-out infinite;
+}
+.animate-auth-fade-up {
+  animation: auth-fade-up 0.8s ease-out forwards;
+  opacity: 0;
+}
+.animate-auth-pulse {
+  animation: auth-pulse 4s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-auth-float,
+  .animate-auth-fade-up,
+  .animate-auth-pulse {
+    animation: none;
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Login polish: gradient card border, fading grid, shimmering headline */
+@keyframes auth-border {
+  0%,
+  100% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+}
+@keyframes auth-shimmer {
+  0% {
+    background-position: 0% 50%;
+  }
+  100% {
+    background-position: 200% 50%;
+  }
+}
+.auth-card-glow {
+  background: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.95),
+    rgba(16, 185, 129, 0.45),
+    rgba(14, 165, 233, 0.45),
+    rgba(255, 255, 255, 0.95)
+  );
+  background-size: 300% 300%;
+  animation: auth-border 9s ease infinite;
+  box-shadow: 0 34px 90px -34px rgba(2, 132, 199, 0.55);
+}
+.auth-shimmer {
+  animation: auth-shimmer 7s linear infinite;
+}
+.auth-grid {
+  background-image:
+    linear-gradient(to right, rgba(15, 23, 42, 0.045) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(15, 23, 42, 0.045) 1px, transparent 1px);
+  background-size: 56px 56px;
+  mask-image: radial-gradient(ellipse at center, #000 28%, transparent 74%);
+  -webkit-mask-image: radial-gradient(ellipse at center, #000 28%, transparent 74%);
+}
+@media (prefers-reduced-motion: reduce) {
+  .auth-card-glow,
+  .auth-card-glow-warm,
+  .auth-shimmer {
+    animation: none;
+  }
+}
+
+/* Medical ECG line + sweeping glass highlight */
+@keyframes auth-ecg {
+  to {
+    stroke-dashoffset: -900;
+  }
+}
+.auth-ecg {
+  stroke-dasharray: 130 400;
+  animation: auth-ecg 9s linear infinite;
+}
+@keyframes auth-sheen {
+  0%,
+  55% {
+    transform: translateX(-85%) rotate(6deg);
+  }
+  100% {
+    transform: translateX(95%) rotate(6deg);
+  }
+}
+.auth-sheen {
+  position: absolute;
+  inset: -45% -15%;
+  pointer-events: none;
+  background: linear-gradient(
+    115deg,
+    transparent 42%,
+    rgba(255, 255, 255, 0.55) 50%,
+    transparent 58%
+  );
+  animation: auth-sheen 9s ease-in-out infinite;
+}
+.auth-dark .auth-sheen {
+  background: linear-gradient(
+    115deg,
+    transparent 42%,
+    rgba(125, 211, 252, 0.14) 50%,
+    transparent 58%
+  );
+}
+.auth-dark .auth-grid {
+  background-image:
+    linear-gradient(to right, rgba(255, 255, 255, 0.08) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.08) 1px, transparent 1px);
+}
+.auth-checkbox {
+  background-color: #ffffff;
+}
+.auth-dark .auth-checkbox {
+  background-color: rgba(255, 255, 255, 0.06) !important;
+  border-color: rgba(255, 255, 255, 0.25) !important;
+}
+.auth-dark .auth-checkbox:checked {
+  background-color: #10b981 !important;
+  border-color: #34d399 !important;
+}
+.auth-dark .auth-checkbox-warm:checked {
+  background-color: #f97316 !important;
+  border-color: #fb923c !important;
+}
+.auth-dark .auth-card-glow {
+  background: linear-gradient(
+    135deg,
+    rgba(15, 23, 42, 0.95),
+    rgba(16, 185, 129, 0.5),
+    rgba(14, 165, 233, 0.5),
+    rgba(15, 23, 42, 0.95)
+  );
+  background-size: 300% 300%;
+  box-shadow: 0 34px 90px -30px rgba(0, 0, 0, 0.9);
+}
+
+.auth-card-glow-warm {
+  background: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.95),
+    rgba(239, 68, 68, 0.5),
+    rgba(245, 158, 11, 0.5),
+    rgba(255, 255, 255, 0.95)
+  );
+  background-size: 300% 300%;
+  animation: auth-border 9s ease infinite;
+  box-shadow: 0 34px 90px -34px rgba(234, 88, 12, 0.5);
+}
+.auth-dark .auth-card-glow-warm {
+  background: linear-gradient(
+    135deg,
+    rgba(15, 23, 42, 0.95),
+    rgba(239, 68, 68, 0.5),
+    rgba(249, 115, 22, 0.5),
+    rgba(15, 23, 42, 0.95)
+  );
+  background-size: 300% 300%;
+  box-shadow: 0 34px 90px -30px rgba(0, 0, 0, 0.9);
+}
+@media (prefers-reduced-motion: reduce) {
+  .auth-ecg,
+  .auth-sheen {
+    animation: none;
+  }
+}

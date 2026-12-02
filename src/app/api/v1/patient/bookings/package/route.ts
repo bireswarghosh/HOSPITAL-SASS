@@ -1,0 +1,80 @@
+import { NextResponse, type NextRequest } from 'next/server'
+import { prisma } from '@/lib/prisma'
+import { getPatientSession, resolvePatientHospital } from '@/lib/patient-session'
+
+export const dynamic = 'force-dynamic'
+
+const ALLOWED_METHODS = ['Cash', 'UPI', 'Card', 'Online']
+
+/**
+ * `POST /api/v1/patient/bookings/package` - the signed-in portal patient books
+ * a health package (`/patient` "Packages" tab). Same purchase ledger the staff
+ * `/PackageManagement` screen reads (`appointment_booking_app_package_purchases`).
+ * Patient identity comes from the session; the amount is always the master's
+ * current `packagePrice`, never a client-supplied number. The purchase starts
+ * `pending` for the front desk to confirm. Public route (portal session only,
+ * no hospital login).
+ */
+export async function POST(request: NextRequest) {
+  const session = await getPatientSession()
+  if (!session) {
+    return NextResponse.json({ success: false, message: 'Not signed in' }, { status: 401 })
+  }
+
+  let body: Record<string, unknown>
+  try {
+    body = await request.json()
+  } catch {
+    return NextResponse.json({ success: false, message: 'Invalid JSON body' }, { status: 400 })
+  }
+
+  const packageId = Number(body.package_id)
+  const rawMethod = typeof body.payment_method === 'string' ? body.payment_method.trim() : ''
+  const notes = typeof body.notes === 'string' ? body.notes.trim().slice(0, 1000) : ''
+  const paymentMethod = ALLOWED_METHODS.includes(rawMethod) ? rawMethod : 'Cash'
+  if (!Number.isInteger(packageId) || packageId <= 0) {
+    return NextResponse.json({ success: false, message: 'Package is required' }, { status: 400 })
+  }
+
+  try {
+    const [pkg, me] = await Promise.all([
+      prisma.appointment_booking_app_health_packages.findUnique({
+        where: { id: packageId },
+        select: { id: true, packageName: true, packagePrice: true, isActive: true },
+      }),
+      prisma.appointment_booking_app_patient.findUnique({
+        where: { id: session.patientId },
+        select: { id: true, hospital_id: true },
+      }),
+    ])
+    if (!pkg) {
+      return NextResponse.json({ success: false, message: 'Package not found' }, { status: 404 })
+    }
+    if (pkg.isActive !== null && pkg.isActive !== 1) {
+      return NextResponse.json({ success: false, message: 'This package is no longer available' }, { status: 409 })
+    }
+    if (!me) {
+      return NextResponse.json({ success: false, message: 'Not signed in' }, { status: 401 })
+    }
+
+    const created = await prisma.appointment_booking_app_package_purchases.create({
+      data: {
+        patientId: session.patientId,
+        hospital_id: await resolvePatientHospital(session, me.hospital_id),
+        packageId,
+        purchaseAmount: pkg.packagePrice,
+        paymentStatus: 'pending',
+        paymentMethod,
+        notes: notes || null,
+      },
+      select: { id: true, purchaseAmount: true, paymentStatus: true, purchaseDate: true },
+    })
+    return NextResponse.json(
+      { success: true, message: `${pkg.packageName} booked successfully`, booking: created },
+      { status: 201 }
+    )
+  } catch (e) {
+    console.error('patient package booking error:', e)
+    return NextResponse.json({ success: false, message: 'Could not book package' }, { status: 500 })
+  }
+}

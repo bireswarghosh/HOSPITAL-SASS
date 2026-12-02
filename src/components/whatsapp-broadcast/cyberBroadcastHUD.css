@@ -1,0 +1,4413 @@
+/* 
+ * Cyber HUD Broadcast CSS
+ * Ported from the Vite frontend's cyberBroadcastHUD.css
+ * Compatible with Next.js App Router
+ */
+
+/* ==========================================================================
+ * Design tokens (light theme)
+ * --------------------------------------------------------------------------
+ * This file started life as the Vite screen's near-black "cyber HUD". Inside
+ * the Next.js shell that read as a dark slab inset in a light page — which is
+ * what made the route look like an embedded iframe rather than a screen. The
+ * same token names are kept so the section markup is untouched, but every value
+ * now matches the light shell: white cards on slate, hairline borders, and the
+ * neon accents darkened to AA-visible tints on white.
+ *
+ * Accent tints are also given `*_rgb` companions, because the original design
+ * wrote them out longhand as rgba(var(--neon-emerald-rgb), 0.1) etc. in ~60 rules; one
+ * triplet per accent lets those follow the palette automatically.
+ * ========================================================================== */
+:root {
+  /* Accents — darkened from the pure neon so text passes on white surfaces */
+  --neon-cyan: #0891b2;
+  --neon-emerald: #059669;
+  --neon-amber: #d97706;
+  --neon-rose: #e11d48;
+  --neon-violet: #7c3aed;
+  --hud-accent: #0d9488;
+
+  /* Accent tints — same hues, so every rgba(...) hover/fill still reads the
+     intended colour instead of needing hand-written replacements. */
+  --neon-cyan-rgb: 8, 145, 178;
+  --neon-emerald-rgb: 5, 150, 105;
+  --neon-amber-rgb: 217, 119, 6;
+  --neon-rose-rgb: 225, 29, 72;
+  --neon-violet-rgb: 124, 58, 237;
+
+  /* Surfaces */
+  --hud-bg: #f1f5f9;
+  --hud-bg-rgb: 241, 245, 249;
+  --hud-panel: #ffffff;
+  --hud-surface-rgb: 255, 255, 255;
+  --hud-border: #e2e8f0;
+
+  /* Type */
+  --hud-text: #0f172a;
+  --hud-text-dim: #64748b;
+  /* Text drawn on top of a solid accent fill (pills, active badges) */
+  --hud-on-accent: #ffffff;
+
+  /* Shared lift so panels read as cards on the slate page */
+  --hud-shadow: 0 1px 2px rgba(15, 23, 42, 0.04), 0 12px 28px -16px rgba(15, 23, 42, 0.25);
+}
+
+/* Main Wrapper — deliberately transparent.
+   The app shell already supplies the page background, padding and scroll; this
+   element must not paint its own full-height slab, which is exactly what made
+   the screen look framed like an iframe. Type is inherited too, so the route
+   uses the same font as the rest of the app. */
+.cyber-hud-wrapper {
+  background: transparent;
+  color: var(--hud-text);
+}
+
+.cyber-hud-content {
+  max-width: none;
+  margin: 0;
+  padding: 0;
+}
+
+/* Header Styles */
+.cyber-hud-header {
+  position: relative;
+  border: 1px solid var(--hud-border);
+  border-radius: 1rem;
+  background: linear-gradient(135deg, rgba(var(--hud-surface-rgb), 0.9), rgba(var(--hud-bg-rgb), 0.95));
+  backdrop-filter: blur(10px);
+  overflow: hidden;
+}
+
+.hud-corner-bracket::before,
+.hud-corner-bracket::after {
+  content: '';
+  position: absolute;
+  width: 24px;
+  height: 24px;
+  border: 2px solid var(--neon-cyan);
+  opacity: 0.6;
+}
+
+.hud-corner-bracket::before {
+  top: 0;
+  left: 0;
+  border-right: none;
+  border-bottom: none;
+  border-radius: 1rem 0 0 0;
+}
+
+.hud-corner-bracket::after {
+  bottom: 0;
+  right: 0;
+  border-left: none;
+  border-top: none;
+  border-radius: 0 0 1rem 0;
+}
+
+/* Mode Pills */
+.cyber-mode-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.5rem 1rem;
+  border: 1px solid var(--hud-border);
+  border-radius: 9999px;
+  background: rgba(var(--hud-surface-rgb), 0.8);
+  color: var(--hud-text-dim);
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  transition: all 0.2s ease;
+  cursor: pointer;
+  text-decoration: none;
+}
+
+.cyber-mode-pill:hover {
+  border-color: var(--neon-cyan);
+  color: var(--neon-cyan);
+  background: rgba(var(--neon-cyan-rgb), 0.1);
+}
+
+.cyber-mode-pill.active {
+  border-color: var(--neon-cyan);
+  color: var(--neon-cyan);
+  background: rgba(var(--neon-cyan-rgb), 0.15);
+  box-shadow: 0 0 20px rgba(var(--neon-cyan-rgb), 0.2);
+}
+
+.hud-beacon {
+  width: 8px;
+  height: 8px;
+  background: var(--neon-cyan);
+  border-radius: 50%;
+  animation: pulse 2s infinite;
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.5; transform: scale(0.8); }
+}
+
+/* Typography */
+.cyber-title {
+  font-size: 1.5rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: var(--hud-text);
+  margin: 0;
+  text-transform: uppercase;
+}
+
+.cyber-subtitle {
+  font-size: 0.8rem;
+  color: var(--hud-text-dim);
+  margin: 0;
+  font-weight: 400;
+}
+
+.cyber-superadmin-badge {
+  font-size: 0.6rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  color: var(--neon-amber);
+  text-transform: uppercase;
+}
+
+/* Navigation Tabs */
+.hud-nav-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.625rem 1.25rem;
+  border: 1px solid var(--hud-border);
+  border-radius: 0.75rem;
+  background: transparent;
+  color: var(--hud-text-dim);
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  transition: all 0.2s ease;
+  cursor: pointer;
+}
+
+.hud-nav-tab:hover {
+  border-color: var(--neon-cyan);
+  color: var(--neon-cyan);
+  background: rgba(var(--neon-cyan-rgb), 0.05);
+}
+
+.hud-nav-tab.active-scheduler,
+.hud-nav-tab.active-wizard,
+.hud-nav-tab.active-history,
+.hud-nav-tab.active-banner {
+  border-color: var(--neon-emerald);
+  color: var(--neon-emerald);
+  background: rgba(var(--neon-emerald-rgb), 0.1);
+  box-shadow: 0 0 15px rgba(var(--neon-emerald-rgb), 0.15);
+}
+
+/* Cards */
+.cyber-card {
+  position: relative;
+  border: 1px solid var(--hud-border);
+  border-radius: 1rem;
+  background: linear-gradient(135deg, rgba(var(--hud-surface-rgb), 0.9), rgba(var(--hud-bg-rgb), 0.95));
+  backdrop-filter: blur(10px);
+  transition: all 0.3s ease;
+}
+
+.cyber-card:hover {
+  border-color: var(--neon-cyan);
+  box-shadow: 0 0 30px rgba(var(--neon-cyan-rgb), 0.08);
+}
+
+.cyber-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, var(--neon-cyan), transparent);
+  opacity: 0.5;
+}
+
+/* Buttons */
+.btn-cyber-dark {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.5rem 1rem;
+  border: 1px solid var(--hud-border);
+  border-radius: 0.5rem;
+  background: rgba(var(--hud-surface-rgb), 0.8);
+  color: var(--hud-text-dim);
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  transition: all 0.2s ease;
+  cursor: pointer;
+}
+
+.btn-cyber-dark:hover {
+  border-color: var(--neon-cyan);
+  color: var(--neon-cyan);
+  background: rgba(var(--neon-cyan-rgb), 0.1);
+}
+
+.btn-cyber-cyan {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.5rem 1rem;
+  border: 1px solid var(--neon-cyan);
+  border-radius: 0.5rem;
+  background: rgba(var(--neon-cyan-rgb), 0.1);
+  color: var(--neon-cyan);
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  transition: all 0.2s ease;
+  cursor: pointer;
+}
+
+.btn-cyber-cyan:hover {
+  background: var(--neon-cyan);
+  color: var(--hud-on-accent);
+  box-shadow: 0 0 20px rgba(var(--neon-cyan-rgb), 0.4);
+}
+
+.btn-cyber-emerald {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.5rem 1rem;
+  border: 1px solid var(--neon-emerald);
+  border-radius: 0.5rem;
+  background: rgba(var(--neon-emerald-rgb), 0.1);
+  color: var(--neon-emerald);
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  transition: all 0.2s ease;
+  cursor: pointer;
+}
+
+.btn-cyber-emerald:hover {
+  background: var(--neon-emerald);
+  color: var(--hud-on-accent);
+  box-shadow: 0 0 20px rgba(var(--neon-emerald-rgb), 0.4);
+}
+
+.btn-cyber-rose {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.5rem 1rem;
+  border: 1px solid var(--neon-rose);
+  border-radius: 0.5rem;
+  background: rgba(var(--neon-rose-rgb), 0.1);
+  color: var(--neon-rose);
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  transition: all 0.2s ease;
+  cursor: pointer;
+}
+
+.btn-cyber-rose:hover {
+  background: var(--neon-rose);
+  color: white;
+  box-shadow: 0 0 20px rgba(var(--neon-rose-rgb), 0.4);
+}
+
+.btn-cyber-violet {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.5rem 1rem;
+  border: 1px solid var(--neon-violet);
+  border-radius: 0.5rem;
+  background: rgba(var(--neon-violet-rgb), 0.1);
+  color: var(--neon-violet);
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  transition: all 0.2s ease;
+  cursor: pointer;
+}
+
+.btn-cyber-violet:hover {
+  background: var(--neon-violet);
+  color: white;
+  box-shadow: 0 0 20px rgba(var(--neon-violet-rgb), 0.4);
+}
+
+.btn-cyber-amber {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.5rem 1rem;
+  border: 1px solid var(--neon-amber);
+  border-radius: 0.5rem;
+  background: rgba(var(--neon-amber-rgb), 0.1);
+  color: var(--neon-amber);
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  transition: all 0.2s ease;
+  cursor: pointer;
+}
+
+.btn-cyber-amber:hover {
+  background: var(--neon-amber);
+  color: var(--hud-on-accent);
+  box-shadow: 0 0 20px rgba(var(--neon-amber-rgb), 0.4);
+}
+
+/* Pill Buttons */
+.cyber-loadout-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  padding: 0.375rem 0.875rem;
+  border: 1px solid var(--hud-border);
+  border-radius: 9999px;
+  background: transparent;
+  color: var(--hud-text-dim);
+  font-size: 0.7rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  transition: all 0.2s ease;
+  cursor: pointer;
+}
+
+.cyber-loadout-pill:hover {
+  border-color: var(--neon-cyan);
+  color: var(--neon-cyan);
+  background: rgba(var(--neon-cyan-rgb), 0.05);
+}
+
+.cyber-loadout-pill.active {
+  border-color: var(--neon-emerald);
+  color: var(--neon-emerald);
+  background: rgba(var(--neon-emerald-rgb), 0.15);
+  box-shadow: 0 0 15px rgba(var(--neon-emerald-rgb), 0.2);
+}
+
+/* Radar Reticle */
+.radar-reticle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 2px solid var(--neon-cyan);
+  border-radius: 50%;
+  background: rgba(var(--neon-cyan-rgb), 0.1);
+  animation: radarSpin 4s linear infinite;
+}
+
+@keyframes radarSpin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+/* Form Elements */
+.cyber-input {
+  width: 100%;
+  padding: 0.625rem 0.875rem;
+  border: 1px solid var(--hud-border);
+  border-radius: 0.5rem;
+  background: rgba(var(--hud-bg-rgb), 0.9);
+  color: var(--hud-text);
+  font-family: inherit;
+  font-size: 0.8rem;
+  transition: all 0.2s ease;
+}
+
+.cyber-input:focus {
+  outline: none;
+  border-color: var(--neon-cyan);
+  box-shadow: 0 0 0 3px rgba(var(--neon-cyan-rgb), 0.15);
+}
+
+.cyber-input::placeholder {
+  color: var(--hud-text-dim);
+  opacity: 0.5;
+}
+
+.cyber-select {
+  width: 100%;
+  padding: 0.625rem 0.875rem;
+  border: 1px solid var(--hud-border);
+  border-radius: 0.5rem;
+  background: rgba(var(--hud-bg-rgb), 0.9);
+  color: var(--hud-text);
+  font-family: inherit;
+  font-size: 0.8rem;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%238b9bb8' stroke-width='2'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 0.75rem center;
+  padding-right: 2.5rem;
+}
+
+.cyber-select:focus {
+  outline: none;
+  border-color: var(--neon-cyan);
+  box-shadow: 0 0 0 3px rgba(var(--neon-cyan-rgb), 0.15);
+}
+
+.cyber-textarea {
+  width: 100%;
+  min-height: 120px;
+  padding: 0.875rem;
+  border: 1px solid var(--hud-border);
+  border-radius: 0.5rem;
+  background: rgba(var(--hud-bg-rgb), 0.9);
+  color: var(--hud-text);
+  font-family: inherit;
+  font-size: 0.8rem;
+  line-height: 1.6;
+  resize: vertical;
+  transition: all 0.2s ease;
+}
+
+.cyber-textarea:focus {
+  outline: none;
+  border-color: var(--neon-cyan);
+  box-shadow: 0 0 0 3px rgba(var(--neon-cyan-rgb), 0.15);
+}
+
+/* Labels */
+.cyber-label {
+  display: block;
+  margin-bottom: 0.5rem;
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--hud-text-dim);
+}
+
+/* Tables */
+.cyber-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.75rem;
+}
+
+.cyber-table th {
+  padding: 0.75rem 0.5rem;
+  text-align: left;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--neon-cyan);
+  border-bottom: 1px solid var(--hud-border);
+  background: rgba(var(--neon-cyan-rgb), 0.05);
+}
+
+.cyber-table td {
+  padding: 0.625rem 0.5rem;
+  border-bottom: 1px solid var(--hud-border);
+  color: var(--hud-text);
+  transition: all 0.2s ease;
+}
+
+.cyber-table tbody tr:hover td {
+  background: rgba(var(--neon-cyan-rgb), 0.03);
+}
+
+.cyber-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+/* Calendar Grid */
+.cyber-calendar-table {
+  table-layout: fixed;
+}
+
+.cyber-calendar-table th {
+  padding: 0.5rem 0.25rem;
+  font-size: 0.65rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  color: var(--hud-text-dim);
+  border-bottom: 1px solid var(--hud-border);
+}
+
+.cyber-calendar-table td {
+  padding: 0.25rem;
+  vertical-align: top;
+  min-height: 80px;
+  border: 1px solid var(--hud-border);
+  transition: all 0.2s ease;
+}
+
+.cyber-calendar-table td:hover {
+  background: rgba(var(--neon-cyan-rgb), 0.05);
+}
+
+.cyber-calendar-day {
+  display: flex;
+  flex-direction: column;
+  gap: 0.125rem;
+}
+
+.cyber-calendar-day-number {
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--hud-text);
+}
+
+.cyber-calendar-day-number.other-month {
+  color: var(--hud-text-dim);
+  opacity: 0.3;
+}
+
+.cyber-calendar-event {
+  display: inline-block;
+  padding: 0.125rem 0.375rem;
+  border-radius: 0.25rem;
+  font-size: 0.55rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+}
+
+.cyber-calendar-event.festival {
+  background: rgba(var(--neon-amber-rgb), 0.2);
+  color: var(--neon-amber);
+  border: 1px solid rgba(var(--neon-amber-rgb), 0.3);
+}
+
+.cyber-calendar-event.health {
+  background: rgba(var(--neon-emerald-rgb), 0.2);
+  color: var(--neon-emerald);
+  border: 1px solid rgba(var(--neon-emerald-rgb), 0.3);
+}
+
+.cyber-calendar-event.national {
+  background: rgba(var(--neon-rose-rgb), 0.2);
+  color: var(--neon-rose);
+  border: 1px solid rgba(var(--neon-rose-rgb), 0.3);
+}
+
+.cyber-calendar-event.scheduled {
+  background: rgba(var(--neon-cyan-rgb), 0.2);
+  color: var(--neon-cyan);
+  border: 1px solid rgba(var(--neon-cyan-rgb), 0.3);
+}
+
+/* Stats Cards */
+.stat-card {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 1.25rem;
+  border: 1px solid var(--hud-border);
+  border-radius: 1rem;
+  background: linear-gradient(135deg, rgba(var(--hud-surface-rgb), 0.9), rgba(var(--hud-bg-rgb), 0.95));
+  transition: all 0.3s ease;
+}
+
+.stat-card:hover {
+  border-color: var(--neon-cyan);
+  box-shadow: 0 0 30px rgba(var(--neon-cyan-rgb), 0.08);
+}
+
+.stat-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 1rem;
+  font-size: 1.25rem;
+}
+
+.stat-icon.cyan { background: rgba(var(--neon-cyan-rgb), 0.15); color: var(--neon-cyan); }
+.stat-icon.emerald { background: rgba(var(--neon-emerald-rgb), 0.15); color: var(--neon-emerald); }
+.stat-icon.amber { background: rgba(var(--neon-amber-rgb), 0.15); color: var(--neon-amber); }
+.stat-icon.rose { background: rgba(var(--neon-rose-rgb), 0.15); color: var(--neon-rose); }
+.stat-icon.violet { background: rgba(var(--neon-violet-rgb), 0.15); color: var(--neon-violet); }
+
+.stat-content {
+  flex: 1;
+  min-width: 0;
+}
+
+.stat-value {
+  font-size: 1.5rem;
+  font-weight: 800;
+  color: var(--hud-text);
+  line-height: 1.2;
+}
+
+.stat-label {
+  font-size: 0.7rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--hud-text-dim);
+}
+
+/* Badges */
+.cyber-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.25rem 0.625rem;
+  border-radius: 9999px;
+  font-size: 0.65rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.cyber-badge.success {
+  background: rgba(var(--neon-emerald-rgb), 0.2);
+  color: var(--neon-emerald);
+  border: 1px solid rgba(var(--neon-emerald-rgb), 0.3);
+}
+
+.cyber-badge.warning {
+  background: rgba(var(--neon-amber-rgb), 0.2);
+  color: var(--neon-amber);
+  border: 1px solid rgba(var(--neon-amber-rgb), 0.3);
+}
+
+.cyber-badge.error {
+  background: rgba(var(--neon-rose-rgb), 0.2);
+  color: var(--neon-rose);
+  border: 1px solid rgba(var(--neon-rose-rgb), 0.3);
+}
+
+.cyber-badge.info {
+  background: rgba(var(--neon-cyan-rgb), 0.2);
+  color: var(--neon-cyan);
+  border: 1px solid rgba(var(--neon-cyan-rgb), 0.3);
+}
+
+.cyber-badge.pending {
+  background: rgba(var(--neon-violet-rgb), 0.2);
+  color: var(--neon-violet);
+  border: 1px solid rgba(var(--neon-violet-rgb), 0.3);
+}
+
+/* Progress Bar */
+.cyber-progress {
+  width: 100%;
+  height: 6px;
+  border-radius: 3px;
+  background: var(--hud-border);
+  overflow: hidden;
+}
+
+.cyber-progress-bar {
+  height: 100%;
+  border-radius: 3px;
+  background: linear-gradient(90deg, var(--neon-emerald), var(--neon-cyan));
+  transition: width 0.5s ease;
+}
+
+/* Modal */
+.cyber-modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.8);
+  backdrop-filter: blur(4px);
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+  animation: fadeIn 0.2s ease;
+}
+
+.cyber-modal {
+  position: relative;
+  width: 100%;
+  max-width: 720px;
+  max-height: 90vh;
+  overflow-y: auto;
+  border: 1px solid var(--hud-border);
+  border-radius: 1.5rem;
+  background: linear-gradient(135deg, rgba(var(--hud-surface-rgb), 0.98), rgba(var(--hud-bg-rgb), 0.99));
+  box-shadow: 0 0 60px rgba(var(--neon-cyan-rgb), 0.15);
+  animation: slideUp 0.3s ease;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes slideUp {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.cyber-modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 1.25rem 1.5rem;
+  border-bottom: 1px solid var(--hud-border);
+}
+
+.cyber-modal-title {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  font-size: 1rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: -0.01em;
+  color: var(--hud-text);
+}
+
+.cyber-modal-close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border: 1px solid var(--hud-border);
+  border-radius: 0.5rem;
+  background: transparent;
+  color: var(--hud-text-dim);
+  font-size: 1.25rem;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.cyber-modal-close:hover {
+  border-color: var(--neon-rose);
+  color: var(--neon-rose);
+  background: rgba(var(--neon-rose-rgb), 0.1);
+}
+
+.cyber-modal-body {
+  padding: 1.5rem;
+}
+
+.cyber-modal-footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.75rem;
+  padding: 1rem 1.5rem;
+  border-top: 1px solid var(--hud-border);
+}
+
+/* Toast/Alert */
+.cyber-toast {
+  position: fixed;
+  bottom: 1.5rem;
+  right: 1.5rem;
+  z-index: 1100;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  pointer-events: none;
+}
+
+.cyber-toast-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  padding: 1rem 1.25rem;
+  max-width: 400px;
+  border: 1px solid var(--hud-border);
+  border-radius: 1rem;
+  background: linear-gradient(135deg, rgba(var(--hud-surface-rgb), 0.95), rgba(var(--hud-bg-rgb), 0.98));
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5);
+  pointer-events: auto;
+  animation: slideInRight 0.3s ease;
+}
+
+@keyframes slideInRight {
+  from { opacity: 0; transform: translateX(100%); }
+  to { opacity: 1; transform: translateX(0); }
+}
+
+.cyber-toast-item.success {
+  border-left: 4px solid var(--neon-emerald);
+}
+
+.cyber-toast-item.error {
+  border-left: 4px solid var(--neon-rose);
+}
+
+.cyber-toast-item.warning {
+  border-left: 4px solid var(--neon-amber);
+}
+
+.cyber-toast-item.info {
+  border-left: 4px solid var(--neon-cyan);
+}
+
+.cyber-toast-icon {
+  flex-shrink: 0;
+  width: 24px;
+  height: 24px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1rem;
+}
+
+.cyber-toast-content {
+  flex: 1;
+  min-width: 0;
+}
+
+.cyber-toast-title {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--hud-text);
+  margin-bottom: 0.25rem;
+}
+
+.cyber-toast-message {
+  font-size: 0.75rem;
+  color: var(--hud-text-dim);
+  line-height: 1.4;
+}
+
+.cyber-toast-close {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border: none;
+  background: transparent;
+  color: var(--hud-text-dim);
+  font-size: 1rem;
+  cursor: pointer;
+  transition: color 0.2s ease;
+}
+
+.cyber-toast-close:hover {
+  color: var(--neon-rose);
+}
+
+/* Wizard Steps */
+.cyber-wizard-steps {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 2rem;
+  padding: 0 0.5rem;
+}
+
+.cyber-wizard-step {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+  flex: 1;
+  position: relative;
+}
+
+.cyber-wizard-step:not(:last-child)::after {
+  content: '';
+  position: absolute;
+  top: 18px;
+  left: 50%;
+  right: -50%;
+  height: 2px;
+  border-radius: 1px;
+  background: var(--hud-border);
+  z-index: 0;
+}
+
+.cyber-wizard-step.active:not(:last-child)::after {
+  background: linear-gradient(90deg, var(--neon-emerald), var(--neon-cyan));
+}
+
+.cyber-wizard-step.completed:not(:last-child)::after {
+  background: var(--neon-emerald);
+}
+
+.cyber-wizard-step-circle {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border: 2px solid var(--hud-border);
+  border-radius: 50%;
+  background: var(--hud-panel);
+  color: var(--hud-text-dim);
+  font-size: 0.875rem;
+  font-weight: 700;
+  transition: all 0.3s ease;
+}
+
+.cyber-wizard-step.active .cyber-wizard-step-circle {
+  border-color: var(--neon-emerald);
+  color: var(--neon-emerald);
+  background: rgba(var(--neon-emerald-rgb), 0.15);
+  box-shadow: 0 0 20px rgba(var(--neon-emerald-rgb), 0.3);
+}
+
+.cyber-wizard-step.completed .cyber-wizard-step-circle {
+  border-color: var(--neon-emerald);
+  background: var(--neon-emerald);
+  color: var(--hud-on-accent);
+}
+
+.cyber-wizard-step-label {
+  font-size: 0.65rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--hud-text-dim);
+  text-align: center;
+  white-space: nowrap;
+}
+
+.cyber-wizard-step.active .cyber-wizard-step-label {
+  color: var(--neon-emerald);
+}
+
+.cyber-wizard-step.completed .cyber-wizard-step-label {
+  color: var(--neon-emerald);
+}
+
+/* Grid Layout Helpers */
+.cyber-grid {
+  display: grid;
+  gap: 1rem;
+}
+
+.cyber-grid-2 { grid-template-columns: repeat(2, 1fr); }
+.cyber-grid-3 { grid-template-columns: repeat(3, 1fr); }
+.cyber-grid-4 { grid-template-columns: repeat(4, 1fr); }
+
+@media (max-width: 1024px) {
+  .cyber-grid-4 { grid-template-columns: repeat(2, 1fr); }
+  .cyber-grid-3 { grid-template-columns: repeat(2, 1fr); }
+}
+
+@media (max-width: 640px) {
+  .cyber-grid-4,
+  .cyber-grid-3,
+  .cyber-grid-2 { grid-template-columns: 1fr; }
+}
+
+/* Scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--hud-bg);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--hud-border);
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--neon-cyan);
+}
+
+/* Animations */
+@keyframes shimmer {
+  0% { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+
+.cyber-shimmer {
+  background: linear-gradient(90deg, var(--hud-border) 25%, var(--hud-panel) 50%, var(--hud-border) 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.5s infinite;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .cyber-hud-content {
+    padding: 1rem;
+  }
+  
+  .cyber-title {
+    font-size: 1.25rem;
+  }
+  
+  .hud-nav-tab {
+    padding: 0.5rem 0.875rem;
+    font-size: 0.7rem;
+  }
+  
+  .cyber-wizard-steps {
+    overflow-x: auto;
+    padding-bottom: 0.5rem;
+  }
+  
+  .cyber-wizard-step:not(:last-child)::after {
+    display: none;
+  }
+  
+  .cyber-toast {
+    left: 1rem;
+    right: 1rem;
+    bottom: 1rem;
+  }
+  
+  .cyber-toast-item {
+    max-width: none;
+  }
+}
+
+/* ==========================================================================
+   Broadcast layer
+   --------------------------------------------------------------------------
+   The class names below are the ones the Broadcast screens render. They sit on
+   top of the tokens and primitives above (all colours come from the same
+   `--neon-*` / `--hud-*` variables), so the two layers stay visually identical
+   while the broadcast screens get their own layout rules.
+   ========================================================================== */
+
+/* Legacy broadcast layout (doctor route). Same rules as .cyber-hud-wrapper:
+   transparent, so the shell keeps supplying the page background and padding
+   instead of the screen reading as an inset slab. */
+.cyber-broadcast-root {
+  background: transparent;
+  color: var(--hud-text);
+}
+
+/* --- Top bar ------------------------------------------------------------- */
+.cyber-bc-topbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1.25rem;
+  padding: 1.25rem 1.5rem;
+  border: 1px solid var(--hud-border);
+  border-radius: 1rem;
+  background: linear-gradient(135deg, rgba(var(--hud-surface-rgb), 0.9), rgba(var(--hud-bg-rgb), 0.95));
+}
+
+.cyber-bc-brand {
+  display: flex;
+  align-items: center;
+  gap: 0.875rem;
+  margin-right: auto;
+}
+
+.cyber-bc-brand-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 46px;
+  height: 46px;
+  border: 1px solid var(--neon-cyan);
+  border-radius: 0.875rem;
+  background: rgba(var(--neon-cyan-rgb), 0.1);
+  font-size: 1.4rem;
+}
+
+.cyber-bc-brand-title {
+  font-size: 1.1rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: -0.01em;
+}
+
+.cyber-bc-brand-sub {
+  font-size: 0.72rem;
+  color: var(--hud-text-dim);
+}
+
+.cyber-bc-topbar-stats {
+  display: flex;
+  gap: 1.5rem;
+}
+
+.cyber-bc-stat {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.cyber-bc-stat-val {
+  font-size: 1.4rem;
+  font-weight: 800;
+  color: var(--neon-cyan);
+  line-height: 1.1;
+}
+
+.cyber-bc-stat-label {
+  font-size: 0.6rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--hud-text-dim);
+}
+
+.cyber-bc-user-chip {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  padding-left: 1rem;
+  border-left: 1px solid var(--hud-border);
+}
+
+.cyber-bc-user-name {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--neon-emerald);
+}
+
+/* --- Tabs ---------------------------------------------------------------- */
+.cyber-bc-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin: 1.25rem 0;
+}
+
+.cyber-bc-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.625rem 1.25rem;
+  border: 1px solid var(--hud-border);
+  border-radius: 0.75rem;
+  background: transparent;
+  color: var(--hud-text-dim);
+  font-family: inherit;
+  font-size: 0.72rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.cyber-bc-tab:hover {
+  border-color: var(--neon-cyan);
+  color: var(--neon-cyan);
+  background: rgba(var(--neon-cyan-rgb), 0.06);
+}
+
+.cyber-bc-tab.active {
+  border-color: var(--neon-emerald);
+  color: var(--neon-emerald);
+  background: rgba(var(--neon-emerald-rgb), 0.1);
+  box-shadow: 0 0 15px rgba(var(--neon-emerald-rgb), 0.15);
+}
+
+.cyber-bc-loading {
+  padding: 3rem;
+  text-align: center;
+  color: var(--hud-text-dim);
+  font-size: 0.8rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  animation: pulse 1.6s infinite;
+}
+
+/* --- Panels & grid ------------------------------------------------------- */
+.cyber-bc-grid-2 {
+  display: grid;
+  grid-template-columns: 1.1fr 0.9fr;
+  gap: 1.25rem;
+}
+
+@media (max-width: 1024px) {
+  .cyber-bc-grid-2 {
+    grid-template-columns: 1fr;
+  }
+}
+
+.cyber-bc-panel {
+  position: relative;
+  padding: 1.25rem;
+  border: 1px solid var(--hud-border);
+  border-radius: 1rem;
+  background: linear-gradient(135deg, rgba(var(--hud-surface-rgb), 0.9), rgba(var(--hud-bg-rgb), 0.95));
+}
+
+.cyber-bc-panel::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 1.25rem;
+  right: 1.25rem;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, var(--neon-cyan), transparent);
+  opacity: 0.5;
+}
+
+.cyber-bc-panel-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+}
+
+.cyber-bc-panel-head h3 {
+  margin: 0;
+  font-size: 0.85rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--hud-text);
+}
+
+.cyber-bc-filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.cyber-bc-filters .cyber-bc-input,
+.cyber-bc-filters .cyber-bc-select {
+  width: auto;
+  min-width: 150px;
+}
+
+/* --- Buttons ------------------------------------------------------------- */
+.cyber-bc-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  padding: 0.5rem 1rem;
+  border: 1px solid var(--neon-cyan);
+  border-radius: 0.5rem;
+  background: rgba(var(--neon-cyan-rgb), 0.1);
+  color: var(--neon-cyan);
+  font-family: inherit;
+  font-size: 0.72rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.cyber-bc-btn:hover:not(:disabled) {
+  background: var(--neon-cyan);
+  color: var(--hud-on-accent);
+  box-shadow: 0 0 20px rgba(var(--neon-cyan-rgb), 0.4);
+}
+
+.cyber-bc-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.cyber-bc-btn.ghost {
+  border-color: var(--hud-border);
+  background: rgba(var(--hud-surface-rgb), 0.8);
+  color: var(--hud-text-dim);
+}
+
+.cyber-bc-btn.ghost:hover:not(:disabled) {
+  border-color: var(--neon-cyan);
+  background: rgba(var(--neon-cyan-rgb), 0.1);
+  color: var(--neon-cyan);
+  box-shadow: none;
+}
+
+.cyber-bc-btn.danger {
+  border-color: var(--neon-rose);
+  background: rgba(var(--neon-rose-rgb), 0.1);
+  color: var(--neon-rose);
+}
+
+.cyber-bc-btn.danger:hover:not(:disabled) {
+  background: var(--neon-rose);
+  color: #fff;
+  box-shadow: 0 0 20px rgba(var(--neon-rose-rgb), 0.4);
+}
+
+.cyber-bc-btn.tiny {
+  padding: 0.25rem 0.625rem;
+  font-size: 0.62rem;
+  border-radius: 0.4rem;
+}
+
+/* --- Inputs -------------------------------------------------------------- */
+.cyber-bc-input,
+.cyber-bc-select {
+  width: 100%;
+  padding: 0.625rem 0.875rem;
+  border: 1px solid var(--hud-border);
+  border-radius: 0.5rem;
+  background: rgba(var(--hud-bg-rgb), 0.9);
+  color: var(--hud-text);
+  font-family: inherit;
+  font-size: 0.8rem;
+  transition: all 0.2s ease;
+}
+
+.cyber-bc-select {
+  cursor: pointer;
+}
+
+.cyber-bc-input:focus,
+.cyber-bc-select:focus {
+  outline: none;
+  border-color: var(--neon-cyan);
+  box-shadow: 0 0 0 3px rgba(var(--neon-cyan-rgb), 0.15);
+}
+
+.cyber-bc-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  margin-bottom: 1rem;
+}
+
+.cyber-bc-field label {
+  font-size: 0.66rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--hud-text-dim);
+}
+
+.cyber-bc-field-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+}
+
+@media (max-width: 640px) {
+  .cyber-bc-field-row {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* --- Calendar ------------------------------------------------------------ */
+.cyber-bc-calendar {
+  border: 1px solid var(--hud-border);
+  border-radius: 0.75rem;
+  overflow: hidden;
+}
+
+.cyber-bc-cal-header,
+.cyber-bc-cal-body {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+}
+
+.cyber-bc-cal-header span {
+  padding: 0.5rem 0.25rem;
+  text-align: center;
+  font-size: 0.6rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  color: var(--hud-text-dim);
+  background: rgba(var(--neon-cyan-rgb), 0.04);
+  border-bottom: 1px solid var(--hud-border);
+}
+
+.cyber-bc-cal-cell {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.15rem;
+  min-height: 46px;
+  padding: 0.25rem;
+  border: 1px solid transparent;
+  border-right-color: var(--hud-border);
+  border-bottom-color: var(--hud-border);
+  background: transparent;
+  color: var(--hud-text);
+  font-family: inherit;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.cyber-bc-cal-cell:disabled {
+  cursor: default;
+  opacity: 0.2;
+}
+
+.cyber-bc-cal-cell:hover:not(:disabled) {
+  background: rgba(var(--neon-cyan-rgb), 0.07);
+}
+
+.cyber-bc-cal-cell.today {
+  box-shadow: inset 0 0 0 1px var(--neon-cyan);
+}
+
+.cyber-bc-cal-cell.selected {
+  background: rgba(var(--neon-emerald-rgb), 0.15);
+  box-shadow: inset 0 0 0 1px var(--neon-emerald);
+}
+
+.cyber-bc-cal-cell.has-campaign::after {
+  content: '';
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--neon-cyan);
+}
+
+.cyber-bc-cal-day {
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+
+.cyber-bc-cal-fest {
+  font-size: 0.65rem;
+  line-height: 1;
+}
+
+/* --- Festival list ------------------------------------------------------- */
+.cyber-bc-fest-list {
+  margin-top: 1rem;
+  padding-top: 0.75rem;
+  border-top: 1px dashed var(--hud-border);
+}
+
+.cyber-bc-fest-title {
+  margin-bottom: 0.5rem;
+  font-size: 0.62rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--neon-amber);
+}
+
+.cyber-bc-fest-row {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.3rem 0;
+  font-size: 0.72rem;
+}
+
+.cyber-bc-fest-name {
+  flex: 1;
+  color: var(--hud-text);
+}
+
+.cyber-bc-fest-date {
+  color: var(--hud-text-dim);
+  font-size: 0.65rem;
+}
+
+/* --- Campaign cards ------------------------------------------------------ */
+.cyber-bc-campaign-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.cyber-bc-campaign-card {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.875rem 1rem;
+  border: 1px solid var(--hud-border);
+  border-left: 3px solid var(--neon-cyan);
+  border-radius: 0.75rem;
+  background: rgba(var(--hud-bg-rgb), 0.6);
+}
+
+.cyber-bc-campaign-name {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--hud-text);
+}
+
+.cyber-bc-campaign-meta {
+  margin-top: 0.2rem;
+  font-size: 0.66rem;
+  color: var(--hud-text-dim);
+}
+
+.cyber-bc-campaign-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+/* --- Status badges ------------------------------------------------------- */
+.cyber-bc-status {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.2rem 0.6rem;
+  border: 1px solid var(--hud-border);
+  border-radius: 9999px;
+  font-size: 0.6rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--hud-text-dim);
+}
+
+.cyber-bc-status.ok {
+  border-color: rgba(var(--neon-emerald-rgb), 0.3);
+  background: rgba(var(--neon-emerald-rgb), 0.18);
+  color: var(--neon-emerald);
+}
+
+.cyber-bc-status.warn {
+  border-color: rgba(var(--neon-amber-rgb), 0.3);
+  background: rgba(var(--neon-amber-rgb), 0.18);
+  color: var(--neon-amber);
+}
+
+.cyber-bc-status.err {
+  border-color: rgba(var(--neon-rose-rgb), 0.3);
+  background: rgba(var(--neon-rose-rgb), 0.18);
+  color: var(--neon-rose);
+}
+
+/* --- Empty state --------------------------------------------------------- */
+.cyber-bc-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 1.5rem;
+  color: var(--hud-text-dim);
+  font-size: 0.75rem;
+  text-align: center;
+}
+
+/* --- Table --------------------------------------------------------------- */
+.cyber-bc-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.74rem;
+}
+
+.cyber-bc-table th {
+  padding: 0.7rem 0.5rem;
+  text-align: left;
+  font-size: 0.62rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--neon-cyan);
+  background: rgba(var(--neon-cyan-rgb), 0.05);
+  border-bottom: 1px solid var(--hud-border);
+}
+
+.cyber-bc-table td {
+  padding: 0.6rem 0.5rem;
+  border-bottom: 1px solid var(--hud-border);
+  color: var(--hud-text);
+  vertical-align: middle;
+}
+
+.cyber-bc-table tbody tr:hover td {
+  background: rgba(var(--neon-cyan-rgb), 0.03);
+}
+
+.cyber-bc-table-primary {
+  font-weight: 700;
+}
+
+.cyber-bc-table-sub {
+  font-size: 0.65rem;
+  color: var(--hud-text-dim);
+}
+
+.cyber-bc-table-actions {
+  display: flex;
+  gap: 0.4rem;
+  justify-content: flex-end;
+}
+
+.cyber-bc-pagination {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  margin-top: 1rem;
+  font-size: 0.72rem;
+  color: var(--hud-text-dim);
+}
+
+/* --- Chips --------------------------------------------------------------- */
+.cyber-bc-chip {
+  padding: 0.35rem 0.85rem;
+  border: 1px solid var(--hud-border);
+  border-radius: 9999px;
+  background: transparent;
+  color: var(--hud-text-dim);
+  font-family: inherit;
+  font-size: 0.65rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.cyber-bc-chip:hover {
+  border-color: var(--neon-cyan);
+  color: var(--neon-cyan);
+}
+
+.cyber-bc-chip.active {
+  border-color: var(--neon-emerald);
+  background: rgba(var(--neon-emerald-rgb), 0.15);
+  color: var(--neon-emerald);
+}
+
+/* --- Banner hub ---------------------------------------------------------- */
+.cyber-bc-dropzone {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  padding: 2rem;
+  margin-bottom: 1rem;
+  border: 2px dashed var(--hud-border);
+  border-radius: 1rem;
+  background: rgba(var(--hud-bg-rgb), 0.5);
+  color: var(--hud-text-dim);
+  font-size: 0.75rem;
+  text-align: center;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.cyber-bc-dropzone:hover,
+.cyber-bc-dropzone.drag-over {
+  border-color: var(--neon-cyan);
+  background: rgba(var(--neon-cyan-rgb), 0.06);
+}
+
+.cyber-bc-drop-icon {
+  font-size: 1.75rem;
+}
+
+.cyber-bc-drop-hint {
+  font-size: 0.62rem;
+  opacity: 0.7;
+}
+
+.cyber-bc-drop-preview {
+  max-height: 160px;
+  max-width: 100%;
+  border-radius: 0.5rem;
+}
+
+.cyber-bc-upload-row {
+  display: flex;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+}
+
+.cyber-bc-banner-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  gap: 1rem;
+}
+
+.cyber-bc-banner-card {
+  overflow: hidden;
+  border: 1px solid var(--hud-border);
+  border-radius: 0.75rem;
+  background: rgba(var(--hud-bg-rgb), 0.6);
+  transition: all 0.2s ease;
+}
+
+.cyber-bc-banner-card:hover {
+  border-color: var(--neon-cyan);
+  box-shadow: 0 0 24px rgba(var(--neon-cyan-rgb), 0.1);
+}
+
+.cyber-bc-banner-card img {
+  width: 100%;
+  height: 110px;
+  object-fit: cover;
+  display: block;
+}
+
+.cyber-bc-banner-info {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.6rem 0.75rem;
+}
+
+.cyber-bc-banner-name {
+  font-size: 0.7rem;
+  font-weight: 600;
+  color: var(--hud-text);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* --- Wizard -------------------------------------------------------------- */
+.cyber-bc-wizard {
+  padding: 1.25rem;
+  border: 1px solid var(--hud-border);
+  border-radius: 1rem;
+  background: linear-gradient(135deg, rgba(var(--hud-surface-rgb), 0.9), rgba(var(--hud-bg-rgb), 0.95));
+}
+
+.cyber-bc-step-body h3 {
+  margin: 0 0 1rem;
+  font-size: 0.9rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  color: var(--hud-text);
+}
+
+.cyber-bc-wizard-nav {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.75rem;
+  margin-top: 1.5rem;
+}
+
+.cyber-bc-type-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 0.75rem;
+  margin-bottom: 1.25rem;
+}
+
+.cyber-bc-type-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  padding: 1rem;
+  border: 1px solid var(--hud-border);
+  border-radius: 0.75rem;
+  background: rgba(var(--hud-bg-rgb), 0.6);
+  color: var(--hud-text);
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.cyber-bc-type-card:hover {
+  border-color: var(--neon-cyan);
+}
+
+.cyber-bc-type-card.active {
+  border-color: var(--neon-emerald);
+  background: rgba(var(--neon-emerald-rgb), 0.1);
+  box-shadow: 0 0 20px rgba(var(--neon-emerald-rgb), 0.12);
+}
+
+.cyber-bc-type-icon {
+  font-size: 1.4rem;
+}
+
+.cyber-bc-type-label {
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+.cyber-bc-type-desc {
+  font-size: 0.65rem;
+  color: var(--hud-text-dim);
+}
+
+.cyber-bc-audience-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.cyber-bc-audience-row {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--hud-border);
+  border-radius: 0.75rem;
+  background: rgba(var(--hud-bg-rgb), 0.6);
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.cyber-bc-audience-row:hover {
+  border-color: var(--neon-cyan);
+}
+
+.cyber-bc-audience-row.active {
+  border-color: var(--neon-emerald);
+  background: rgba(var(--neon-emerald-rgb), 0.1);
+}
+
+.cyber-bc-audience-label {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--hud-text);
+}
+
+.cyber-bc-audience-desc {
+  font-size: 0.65rem;
+  color: var(--hud-text-dim);
+}
+
+.cyber-bc-source-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 0.75rem;
+}
+
+.cyber-bc-recipient-summary {
+  margin-top: 1rem;
+  padding: 0.75rem 1rem;
+  border: 1px solid rgba(var(--neon-emerald-rgb), 0.3);
+  border-radius: 0.75rem;
+  background: rgba(var(--neon-emerald-rgb), 0.08);
+  font-size: 0.75rem;
+  color: var(--neon-emerald);
+}
+
+.cyber-bc-template-preview {
+  margin: 0 0 1rem;
+  padding: 0.875rem;
+  border: 1px solid var(--hud-border);
+  border-radius: 0.5rem;
+  background: rgba(var(--hud-bg-rgb), 0.8);
+  color: var(--hud-text-dim);
+  font-family: inherit;
+  font-size: 0.72rem;
+  line-height: 1.6;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.cyber-bc-var-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 0 1rem;
+}
+
+.cyber-bc-review {
+  border: 1px solid var(--hud-border);
+  border-radius: 0.75rem;
+  overflow: hidden;
+}
+
+.cyber-bc-review-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.65rem 1rem;
+  border-bottom: 1px solid var(--hud-border);
+  font-size: 0.75rem;
+}
+
+.cyber-bc-review-row:last-child {
+  border-bottom: none;
+}
+
+.cyber-bc-review-row span {
+  color: var(--hud-text-dim);
+  text-transform: uppercase;
+  font-size: 0.62rem;
+  letter-spacing: 0.06em;
+}
+
+.cyber-bc-notice {
+  margin-top: 1rem;
+  padding: 0.75rem 1rem;
+  border-radius: 0.75rem;
+  font-size: 0.75rem;
+  border: 1px solid var(--hud-border);
+}
+
+.cyber-bc-notice.ok {
+  border-color: rgba(var(--neon-emerald-rgb), 0.3);
+  background: rgba(var(--neon-emerald-rgb), 0.1);
+  color: var(--neon-emerald);
+}
+
+.cyber-bc-notice.err {
+  border-color: rgba(var(--neon-rose-rgb), 0.3);
+  background: rgba(var(--neon-rose-rgb), 0.1);
+  color: var(--neon-rose);
+}
+
+/* --- Modal --------------------------------------------------------------- */
+.cyber-bc-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+  background: rgba(0, 0, 0, 0.8);
+  backdrop-filter: blur(4px);
+  animation: fadeIn 0.2s ease;
+}
+
+.cyber-bc-modal {
+  width: 100%;
+  max-width: 560px;
+  max-height: 90vh;
+  overflow-y: auto;
+  padding: 1.5rem;
+  border: 1px solid var(--hud-border);
+  border-radius: 1.25rem;
+  background: linear-gradient(135deg, rgba(var(--hud-surface-rgb), 0.98), rgba(var(--hud-bg-rgb), 0.99));
+  box-shadow: 0 0 60px rgba(var(--neon-cyan-rgb), 0.15);
+  animation: slideUp 0.3s ease;
+}
+
+.cyber-bc-modal-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 1.25rem;
+}
+
+.cyber-bc-modal-head h3 {
+  margin: 0;
+  font-size: 0.95rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+.cyber-bc-modal-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-top: 1rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--hud-border);
+}
+
+.cyber-bc-modal-hint {
+  font-size: 0.7rem;
+  color: var(--hud-text-dim);
+}
+
+/* ==========================================================================
+ * Light-theme polish
+ * --------------------------------------------------------------------------
+ * Everything above follows the token swap automatically, but a light UI also
+ * expects a couple of surface treatments the dark palette never needed: cards
+ * that actually lift off the shell's slate page, a filled primary button (the
+ * outline version looked weightless on white), and lighter scrims behind
+ * modals. Rules live here rather than in the shared blocks so the token layer
+ * stays a faithful copy of the original file.
+ * ========================================================================== */
+
+/* --- Cards ---------------------------------------------------------------- */
+.cyber-hud-header,
+.cyber-bc-panel,
+.cyber-bc-wizard-main,
+.cyber-bc-rail,
+.cyber-broadcast-root > .cyber-bc-topbar {
+  background: var(--hud-panel);
+  box-shadow: var(--hud-shadow);
+}
+
+.cyber-hud-header,
+.cyber-broadcast-root > .cyber-bc-topbar {
+  background: linear-gradient(135deg, #ffffff 0%, #f8fafc 100%);
+}
+
+/* --- Primary actions match the shell's indigo → cyan buttons --------------- */
+.cyber-bc-btn {
+  border-color: transparent;
+  background: linear-gradient(135deg, #4f46e5, #0891b2);
+  color: #ffffff;
+  box-shadow: 0 10px 22px -14px rgba(79, 70, 229, 0.75);
+}
+
+.cyber-bc-btn:hover:not(:disabled) {
+  background: linear-gradient(135deg, #4338ca, #0e7490);
+  color: #ffffff;
+  box-shadow: 0 12px 24px -14px rgba(79, 70, 229, 0.85);
+}
+
+/* --- Form controls -------------------------------------------------------- */
+.cyber-bc-input,
+.cyber-bc-select {
+  background: var(--hud-panel);
+}
+
+.cyber-bc-input:focus,
+.cyber-bc-select:focus {
+  border-color: var(--neon-cyan);
+  box-shadow: 0 0 0 3px rgba(var(--neon-cyan-rgb), 0.2);
+}
+
+/* ==========================================================================
+ * Schedule-broadcast dialog (quick-schedule from the calendar)
+ * --------------------------------------------------------------------------
+ * This dialog carries far more than the other modals — audience pool, a
+ * recipient preview with exports, and the banner controls — so it gets a wider
+ * shell and a handful of small building blocks: an inset sub-card, inline hint
+ * text, and the banner preview with its caption strip.
+ * ========================================================================== */
+/* --- Sheet shell: fixed hero, scrolling body, pinned footer -------------- */
+.cyber-bc-modal.wide {
+  display: flex;
+  flex-direction: column;
+  max-width: 940px;
+  max-height: 92vh;
+  padding: 0;
+  overflow: hidden;
+}
+
+.cyber-bc-sheet-head {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 0.9rem;
+  padding: 1.15rem 1.5rem;
+  border-bottom: 1px solid var(--hud-border);
+  background: linear-gradient(
+    135deg,
+    rgba(var(--neon-cyan-rgb), 0.12),
+    rgba(var(--neon-violet-rgb), 0.09)
+  );
+}
+
+.cyber-bc-sheet-icon {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 0.85rem;
+  background: linear-gradient(135deg, #4f46e5, #0891b2);
+  box-shadow: 0 12px 24px -14px rgba(79, 70, 229, 0.9);
+  font-size: 1.3rem;
+}
+
+.cyber-bc-sheet-titles {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.cyber-bc-sheet-titles h3 {
+  margin: 0;
+  font-size: 1.02rem;
+  font-weight: 800;
+  color: var(--hud-text);
+}
+
+.cyber-bc-sheet-sub {
+  display: block;
+  margin-top: 0.15rem;
+  font-size: 0.72rem;
+  color: var(--hud-text-dim);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.cyber-bc-sheet-body {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 1rem;
+  min-height: 0;
+  padding: 1.25rem 1.5rem;
+  overflow-y: auto;
+}
+
+.cyber-bc-sheet-foot {
+  display: flex;
+  flex: 0 0 auto;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 1rem 1.5rem;
+  border-top: 1px solid var(--hud-border);
+  background: rgba(var(--hud-bg-rgb), 0.65);
+}
+
+.cyber-bc-sheet-summary {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.74rem;
+  color: var(--hud-text-dim);
+}
+
+.cyber-bc-sheet-summary strong {
+  font-size: 0.92rem;
+  color: var(--neon-emerald);
+}
+
+/* --- Step indicator ------------------------------------------------------ */
+/* Numbered nodes joined by a rail whose fill animates in as the steps are
+ * cleared. Each node is a real button, so any step can be opened directly.
+ * The strip is centred and the rails are capped, so three short labels read as
+ * one deliberate control instead of stretching across the whole dialog. */
+.cyber-bc-stepper {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  gap: 0.7rem;
+  padding: 0.85rem 1.5rem;
+  border-bottom: 1px solid var(--hud-border);
+  background: rgba(var(--hud-bg-rgb), 0.5);
+}
+
+.cyber-bc-step {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.3rem 0.8rem 0.3rem 0.35rem;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--hud-text-dim);
+  font: inherit;
+  cursor: pointer;
+  transition: background 0.25s ease, border-color 0.25s ease, color 0.25s ease;
+}
+
+.cyber-bc-step:hover {
+  background: rgba(var(--neon-cyan-rgb), 0.07);
+  color: var(--hud-text);
+}
+
+.cyber-bc-step:focus-visible {
+  outline: none;
+  border-color: rgba(var(--neon-cyan-rgb), 0.5);
+  box-shadow: 0 0 0 3px rgba(var(--neon-cyan-rgb), 0.16);
+}
+
+.cyber-bc-step-num {
+  box-sizing: border-box;
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  border: 1px solid var(--hud-border);
+  border-radius: 50%;
+  background: var(--hud-panel);
+  color: var(--hud-text-dim);
+  font-size: 0.76rem;
+  font-weight: 800;
+  transition: background 0.25s ease, border-color 0.25s ease, color 0.25s ease,
+    box-shadow 0.25s ease;
+}
+
+.cyber-bc-step-label {
+  font-size: 0.76rem;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+}
+
+.cyber-bc-step.active {
+  background: rgba(var(--neon-cyan-rgb), 0.08);
+  color: var(--hud-text);
+}
+
+.cyber-bc-step.active .cyber-bc-step-num {
+  border-color: transparent;
+  background: linear-gradient(135deg, #4f46e5, #0891b2);
+  color: var(--hud-on-accent);
+  box-shadow: 0 5px 14px -5px rgba(79, 70, 229, 0.6);
+}
+
+.cyber-bc-step.done {
+  color: var(--hud-text);
+}
+
+.cyber-bc-step.done .cyber-bc-step-num {
+  border-color: rgba(var(--neon-emerald-rgb), 0.35);
+  background: rgba(var(--neon-emerald-rgb), 0.12);
+  color: var(--neon-emerald);
+}
+
+/* The connector: a track whose gradient fill grows to full width. It is capped
+ * rather than elastic so the strip stays compact on wide dialogs. */
+.cyber-bc-step-line {
+  position: relative;
+  flex: 0 1 auto;
+  width: clamp(28px, 8vw, 92px);
+  height: 3px;
+  border-radius: 999px;
+  background: var(--hud-border);
+  overflow: hidden;
+}
+
+.cyber-bc-step-line-fill {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 0;
+  border-radius: inherit;
+  background: linear-gradient(90deg, #4f46e5, #0891b2);
+  transition: width 0.45s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.cyber-bc-step-line.done .cyber-bc-step-line-fill {
+  width: 100%;
+}
+
+/* --- Step visibility & panels -------------------------------------------- */
+/* Only the active step's cards are shown, and the body is re-keyed per step so
+ * the enter animation replays (sliding the right way when going back). */
+.cyber-bc-step-hidden {
+  display: none;
+}
+
+.cyber-bc-sheet-body.fwd > .cyber-bc-section {
+  animation: cyber-bc-step-in-fwd 0.32s ease both;
+}
+
+.cyber-bc-sheet-body.back > .cyber-bc-section {
+  animation: cyber-bc-step-in-back 0.32s ease both;
+}
+
+@keyframes cyber-bc-step-in-fwd {
+  from {
+    opacity: 0;
+    transform: translateX(16px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes cyber-bc-step-in-back {
+  from {
+    opacity: 0;
+    transform: translateX(-16px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+/* --- Content cards ------------------------------------------------------- */
+.cyber-bc-section {
+  border: 1px solid var(--hud-border);
+  border-radius: 1rem;
+  background: var(--hud-panel);
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+}
+
+.cyber-bc-section-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0.7rem 1rem;
+  border-bottom: 1px solid var(--hud-border);
+  border-radius: 1rem 1rem 0 0;
+  background: rgba(var(--hud-bg-rgb), 0.55);
+}
+
+.cyber-bc-section-title {
+  margin: 0;
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--hud-text);
+}
+
+.cyber-bc-section-hint {
+  font-size: 0.66rem;
+  color: var(--hud-text-dim);
+}
+
+.cyber-bc-section-right {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+  margin-left: auto;
+}
+
+.cyber-bc-section-body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+  padding: 1rem;
+}
+
+/* Fields are spaced by the body gap, so drop their own margins here. */
+.cyber-bc-section-body .cyber-bc-field,
+.cyber-bc-section-body .cyber-bc-subcard {
+  margin-bottom: 0;
+}
+
+.cyber-bc-template-preview {
+  padding: 0.75rem 0.9rem;
+  border: 1px dashed rgba(var(--neon-emerald-rgb), 0.4);
+  border-radius: 0.7rem;
+  background: rgba(var(--neon-emerald-rgb), 0.06);
+  color: var(--hud-text);
+  font-size: 0.74rem;
+  line-height: 1.5;
+  white-space: pre-wrap;
+}
+
+@media (max-width: 760px) {
+  .cyber-bc-sheet-head,
+  .cyber-bc-sheet-body,
+  .cyber-bc-sheet-foot,
+  .cyber-bc-stepper {
+    padding-right: 1rem;
+    padding-left: 1rem;
+  }
+
+  /* Narrow screens show the numbers only, so the rail keeps its length. */
+  .cyber-bc-stepper {
+    gap: 0.35rem;
+  }
+
+  .cyber-bc-step {
+    padding: 0.25rem;
+  }
+
+  .cyber-bc-step-label {
+    display: none;
+  }
+}
+
+.cyber-bc-subcard {
+  margin-bottom: 1rem;
+  padding: 1rem;
+  border: 1px solid var(--hud-border);
+  border-radius: 0.9rem;
+  background: rgba(var(--hud-bg-rgb), 0.5);
+}
+
+.cyber-bc-subcard-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 0.75rem;
+}
+
+.cyber-bc-hint {
+  font-size: 0.68rem;
+  color: var(--hud-text-dim);
+  letter-spacing: 0.02em;
+}
+
+.cyber-bc-time-presets {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+  margin-top: 0.5rem;
+}
+
+.cyber-bc-subcard .cyber-bc-field-row {
+  margin-top: 0.75rem;
+}
+
+.cyber-bc-list-scroll {
+  max-height: 260px;
+  overflow-y: auto;
+}
+
+.cyber-bc-recipient-summary-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 0.5rem;
+}
+
+.cyber-bc-banner-preview {
+  position: relative;
+  margin-top: 0.75rem;
+  border: 1px solid var(--hud-border);
+  border-radius: 0.75rem;
+  overflow: hidden;
+}
+
+.cyber-bc-banner-preview img {
+  display: block;
+  width: 100%;
+  max-height: 160px;
+  object-fit: cover;
+}
+
+.cyber-bc-banner-caption {
+  position: absolute;
+  inset: auto 0 0 0;
+  padding: 0.35rem 0.6rem;
+  background: rgba(15, 23, 42, 0.72);
+  color: #ffffff;
+  font-size: 0.68rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* --- Modals --------------------------------------------------------------- */
+.cyber-bc-modal-backdrop {
+  background: rgba(15, 23, 42, 0.45);
+}
+
+.cyber-bc-modal {
+  background: var(--hud-panel);
+  box-shadow: 0 30px 70px -25px rgba(15, 23, 42, 0.45);
+}
+
+/* ==========================================================================
+   Section layout expansion
+   --------------------------------------------------------------------------
+   The legacy Vite screen is a HUD header over a stack of white Bootstrap
+   cards. This app has no Bootstrap, so the same sections are rebuilt here on
+   the neon tokens: header band, two-column dashboards, stat strip, gallery
+   hub, and the left-rail campaign wizard.
+   ========================================================================== */
+
+/* --- HUD header band ----------------------------------------------------- */
+.cyber-bc-hud-header {
+  padding: 1.25rem 1.5rem;
+}
+
+.cyber-bc-hud-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1.25rem;
+}
+
+.cyber-bc-hud-left {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  min-width: 0;
+}
+
+.cyber-bc-hud-pills {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.cyber-bc-hud-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.cyber-bc-sys-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.3rem 0.75rem;
+  border: 1px solid var(--hud-border);
+  border-radius: 9999px;
+  background: rgba(var(--hud-bg-rgb), 0.8);
+  color: var(--hud-text-dim);
+  font-size: 0.6rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.cyber-bc-hud-header .cyber-subtitle {
+  max-width: 640px;
+  line-height: 1.6;
+}
+
+/* --- Stack + columns ----------------------------------------------------- */
+.cyber-bc-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  margin-top: 1.25rem;
+}
+
+.cyber-bc-columns {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  gap: 1.25rem;
+  align-items: start;
+}
+
+.cyber-bc-col-main {
+  min-width: 0;
+}
+
+.cyber-bc-col-side {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  min-width: 0;
+}
+
+.cyber-bc-panel > h3 {
+  margin: 0 0 0.35rem;
+  font-size: 0.85rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--hud-text);
+}
+
+.cyber-bc-panel-head > div {
+  min-width: 0;
+}
+
+.cyber-bc-panel-sub {
+  margin: 0.25rem 0 0;
+  font-size: 0.68rem;
+  line-height: 1.5;
+  color: var(--hud-text-dim);
+}
+
+@media (max-width: 1100px) {
+  .cyber-bc-columns {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* --- Calendar controls --------------------------------------------------- */
+.cyber-bc-cal-toolbar {
+  display: flex;
+  gap: 0.4rem;
+}
+
+.cyber-bc-year-pills,
+.cyber-bc-cat-pills {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.75rem;
+}
+
+.cyber-bc-year-pill {
+  padding: 0.3rem 0.75rem;
+  border: 1px solid var(--hud-border);
+  border-radius: 9999px;
+  background: transparent;
+  color: var(--hud-text-dim);
+  font-family: inherit;
+  font-size: 0.65rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.cyber-bc-year-pill:hover {
+  border-color: var(--neon-cyan);
+  color: var(--neon-cyan);
+}
+
+.cyber-bc-year-pill.active {
+  border-color: var(--neon-emerald);
+  background: rgba(var(--neon-emerald-rgb), 0.15);
+  color: var(--neon-emerald);
+}
+
+/* --- Calendar cells (now day + festival + scheduled chips) --------------- */
+.cyber-bc-cal-cell {
+  align-items: stretch;
+  justify-content: flex-start;
+  gap: 0.2rem;
+  min-width: 0;
+  min-height: 84px;
+  padding: 0.35rem;
+  cursor: default;
+  overflow: hidden;
+}
+
+.cyber-bc-cal-cell.festival {
+  background: rgba(var(--neon-amber-rgb), 0.05);
+}
+
+.cyber-bc-cal-cell-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.25rem;
+}
+
+.cyber-bc-cal-day {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--hud-text);
+  font-family: inherit;
+  font-size: 0.72rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.cyber-bc-cal-day:hover:not(:disabled) {
+  background: rgba(var(--neon-cyan-rgb), 0.15);
+}
+
+.cyber-bc-cal-day:disabled {
+  opacity: 0.25;
+  cursor: default;
+}
+
+.cyber-bc-cal-cell.today .cyber-bc-cal-day {
+  background: var(--neon-cyan);
+  color: var(--hud-on-accent);
+}
+
+.cyber-bc-cal-add {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  border: 1px dashed var(--hud-border);
+  border-radius: 50%;
+  background: transparent;
+  color: var(--hud-text-dim);
+  font-family: inherit;
+  font-size: 0.7rem;
+  line-height: 1;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.cyber-bc-cal-add:hover {
+  border-color: var(--neon-emerald);
+  color: var(--neon-emerald);
+}
+
+.cyber-bc-cal-fest {
+  display: block;
+  padding: 0.1rem 0.3rem;
+  border: none;
+  border-radius: 0.3rem;
+  background: rgba(var(--neon-amber-rgb), 0.15);
+  color: var(--neon-amber);
+  font-family: inherit;
+  font-size: 0.58rem;
+  text-align: left;
+  cursor: pointer;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cyber-bc-cal-fest:hover {
+  background: rgba(var(--neon-amber-rgb), 0.3);
+}
+
+.cyber-bc-cal-sched {
+  display: block;
+  padding: 0.1rem 0.3rem;
+  border-radius: 0.3rem;
+  background: rgba(var(--neon-cyan-rgb), 0.12);
+  color: var(--neon-cyan);
+  font-size: 0.56rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cyber-bc-cal-more {
+  font-size: 0.55rem;
+  color: var(--hud-text-dim);
+}
+
+.cyber-bc-cal-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-top: 0.9rem;
+  padding-top: 0.75rem;
+  border-top: 1px dashed var(--hud-border);
+  font-size: 0.65rem;
+  color: var(--hud-text-dim);
+}
+
+/* --- Quick festive scheduler list ---------------------------------------- */
+.cyber-bc-quick-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.cyber-bc-quick-row {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.6rem 0.75rem;
+  border: 1px solid var(--hud-border);
+  border-left: 3px solid var(--neon-amber);
+  border-radius: 0.65rem;
+  background: rgba(var(--hud-bg-rgb), 0.6);
+}
+
+.cyber-bc-quick-emoji {
+  font-size: 1.2rem;
+}
+
+.cyber-bc-quick-info {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 0.1rem;
+  min-width: 0;
+}
+
+.cyber-bc-quick-name {
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--hud-text);
+}
+
+.cyber-bc-quick-date {
+  font-size: 0.62rem;
+  color: var(--hud-text-dim);
+}
+
+/* --- History stat strip -------------------------------------------------- */
+.cyber-bc-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 1rem;
+}
+
+.cyber-bc-stat-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  padding: 1rem 1.25rem;
+  border: 1px solid var(--hud-border);
+  border-left: 4px solid var(--neon-cyan);
+  border-radius: 1rem;
+  background: linear-gradient(135deg, rgba(var(--hud-surface-rgb), 0.9), rgba(var(--hud-bg-rgb), 0.95));
+}
+
+.cyber-bc-stat-card.accent-primary { border-left-color: var(--neon-violet); }
+.cyber-bc-stat-card.accent-cyan { border-left-color: var(--neon-cyan); }
+.cyber-bc-stat-card.accent-emerald { border-left-color: var(--neon-emerald); }
+.cyber-bc-stat-card.accent-amber { border-left-color: var(--neon-amber); }
+
+.cyber-bc-stat-label {
+  font-size: 0.6rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--hud-text-dim);
+}
+
+.cyber-bc-stat-value {
+  font-size: 1.6rem;
+  font-weight: 800;
+  color: var(--hud-text);
+}
+
+.cyber-bc-stat-sub {
+  font-size: 0.62rem;
+  color: var(--hud-text-dim);
+}
+
+.cyber-bc-table-wrap {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.cyber-bc-recipient-table {
+  max-height: 420px;
+  overflow-y: auto;
+  border: 1px solid var(--hud-border);
+  border-radius: 0.75rem;
+}
+
+/* --- Banner hub ---------------------------------------------------------- */
+.cyber-bc-hub-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-bottom: 0.5rem;
+}
+
+.cyber-bc-hub-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.cyber-bc-hidden-input {
+  display: none;
+}
+
+.cyber-bc-search-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+}
+
+.cyber-bc-search-row .cyber-bc-input {
+  max-width: 420px;
+}
+
+.cyber-bc-search-count {
+  font-size: 0.65rem;
+  color: var(--hud-text-dim);
+}
+
+.cyber-bc-hub-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 2.5rem 1.5rem;
+  border: 1px dashed var(--hud-border);
+  border-radius: 1rem;
+  background: rgba(var(--hud-bg-rgb), 0.4);
+  text-align: center;
+}
+
+.cyber-bc-hub-empty-icon {
+  font-size: 2.5rem;
+  opacity: 0.5;
+}
+
+.cyber-bc-hub-empty h4 {
+  margin: 0;
+  font-size: 0.95rem;
+  font-weight: 800;
+  color: var(--hud-text);
+}
+
+.cyber-bc-hub-empty p {
+  margin: 0;
+  max-width: 520px;
+  font-size: 0.7rem;
+  color: var(--hud-text-dim);
+}
+
+.cyber-bc-banner-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  padding: 0 0.75rem 0.75rem;
+}
+
+.cyber-bc-input-row {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.cyber-bc-input-row .cyber-bc-input {
+  flex: 1;
+}
+
+.cyber-bc-global-preview {
+  margin-top: 0.75rem;
+  border: 1px solid var(--hud-border);
+  border-radius: 0.75rem;
+  overflow: hidden;
+}
+
+.cyber-bc-global-preview img {
+  display: block;
+  width: 100%;
+  max-height: 230px;
+  object-fit: cover;
+}
+
+.cyber-bc-preset-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  max-height: 350px;
+  overflow-y: auto;
+  padding-right: 0.25rem;
+}
+
+.cyber-bc-preset-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.5rem;
+  border: 1px solid var(--hud-border);
+  border-radius: 0.6rem;
+  background: rgba(var(--hud-bg-rgb), 0.6);
+}
+
+.cyber-bc-preset-row.active {
+  border-color: var(--neon-emerald);
+  background: rgba(var(--neon-emerald-rgb), 0.08);
+}
+
+.cyber-bc-preset-info {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-width: 0;
+}
+
+.cyber-bc-preset-info img {
+  width: 45px;
+  height: 45px;
+  border-radius: 0.4rem;
+  object-fit: cover;
+}
+
+.cyber-bc-preset-name {
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--hud-text);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* --- Wizard (left rail + body) ------------------------------------------- */
+.cyber-bc-wizard-layout {
+  display: grid;
+  grid-template-columns: minmax(220px, 260px) minmax(0, 1fr);
+  gap: 1.25rem;
+  align-items: start;
+}
+
+.cyber-bc-wizard-main {
+  min-width: 0;
+  padding: 1.25rem;
+  border: 1px solid var(--hud-border);
+  border-radius: 1rem;
+  background: linear-gradient(135deg, rgba(var(--hud-surface-rgb), 0.9), rgba(var(--hud-bg-rgb), 0.95));
+}
+
+.cyber-bc-rail {
+  position: sticky;
+  top: 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding: 1rem;
+  border: 1px solid var(--hud-border);
+  border-radius: 1rem;
+  background: linear-gradient(135deg, rgba(var(--hud-surface-rgb), 0.9), rgba(var(--hud-bg-rgb), 0.95));
+}
+
+.cyber-bc-rail-title {
+  margin: 0 0 0.5rem;
+  font-size: 0.62rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--hud-text-dim);
+}
+
+.cyber-bc-rail-item {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  padding: 0.6rem 0.7rem;
+  border: 1px solid var(--hud-border);
+  border-radius: 0.75rem;
+  background: rgba(var(--hud-bg-rgb), 0.5);
+  color: var(--hud-text-dim);
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.cyber-bc-rail-item:hover {
+  border-color: var(--neon-cyan);
+}
+
+.cyber-bc-rail-item.active {
+  border-color: var(--neon-emerald);
+  background: rgba(var(--neon-emerald-rgb), 0.1);
+}
+
+.cyber-bc-rail-item.done {
+  border-color: rgba(var(--neon-emerald-rgb), 0.4);
+}
+
+.cyber-bc-rail-num {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 26px;
+  height: 26px;
+  border: 2px solid var(--hud-border);
+  border-radius: 50%;
+  font-size: 0.7rem;
+  font-weight: 700;
+}
+
+.cyber-bc-rail-item.active .cyber-bc-rail-num {
+  border-color: var(--neon-emerald);
+  background: rgba(var(--neon-emerald-rgb), 0.15);
+  color: var(--neon-emerald);
+}
+
+.cyber-bc-rail-item.done .cyber-bc-rail-num {
+  border-color: var(--neon-emerald);
+  background: var(--neon-emerald);
+  color: var(--hud-on-accent);
+}
+
+.cyber-bc-rail-text {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+  min-width: 0;
+}
+
+.cyber-bc-rail-name {
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--hud-text);
+}
+
+.cyber-bc-rail-sub {
+  font-size: 0.6rem;
+  color: var(--hud-text-dim);
+}
+
+@media (max-width: 980px) {
+  .cyber-bc-wizard-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .cyber-bc-rail {
+    position: static;
+  }
+}
+
+/* --- Template picker ----------------------------------------------------- */
+.cyber-bc-template-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 0.75rem;
+  margin-bottom: 0.5rem;
+}
+
+.cyber-bc-template-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  padding: 0.9rem;
+  border: 1px solid var(--hud-border);
+  border-radius: 0.75rem;
+  background: rgba(var(--hud-bg-rgb), 0.6);
+  color: var(--hud-text);
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.cyber-bc-template-card:hover {
+  border-color: var(--neon-cyan);
+}
+
+.cyber-bc-template-card.active {
+  border-color: var(--neon-emerald);
+  background: rgba(var(--neon-emerald-rgb), 0.1);
+  box-shadow: 0 0 20px rgba(var(--neon-emerald-rgb), 0.12);
+}
+
+.cyber-bc-template-name {
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+.cyber-bc-template-cat {
+  font-size: 0.58rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--neon-cyan);
+}
+
+.cyber-bc-template-body {
+  font-size: 0.66rem;
+  line-height: 1.5;
+  color: var(--hud-text-dim);
+}
+
+/* --- Image mapping + mockup ---------------------------------------------- */
+.cyber-bc-mode-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.cyber-bc-textarea {
+  min-height: 60px;
+  resize: vertical;
+  font-family: inherit;
+}
+
+.cyber-bc-preset-strip {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(72px, 1fr));
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+}
+
+.cyber-bc-preset-thumb {
+  padding: 0;
+  overflow: hidden;
+  border: 2px solid var(--hud-border);
+  border-radius: 0.6rem;
+  background: rgba(var(--hud-bg-rgb), 0.6);
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.cyber-bc-preset-thumb img {
+  display: block;
+  width: 100%;
+  height: 56px;
+  object-fit: cover;
+}
+
+.cyber-bc-preset-thumb:hover {
+  border-color: var(--neon-cyan);
+}
+
+.cyber-bc-preset-thumb.active {
+  border-color: var(--neon-emerald);
+  box-shadow: 0 0 16px rgba(var(--neon-emerald-rgb), 0.25);
+}
+
+.cyber-bc-mockup {
+  overflow: hidden;
+  border: 1px solid var(--hud-border);
+  border-radius: 1rem;
+  background: rgba(var(--hud-bg-rgb), 0.7);
+}
+
+.cyber-bc-mockup-head {
+  padding: 0.6rem 1rem;
+  border-bottom: 1px solid var(--hud-border);
+  background: rgba(var(--neon-cyan-rgb), 0.06);
+  font-size: 0.62rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--neon-cyan);
+}
+
+.cyber-bc-mockup-body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  padding: 1rem;
+}
+
+.cyber-bc-mockup-banner {
+  width: 100%;
+  max-height: 160px;
+  object-fit: cover;
+  border-radius: 0.6rem;
+}
+
+.cyber-bc-mockup-bubble {
+  padding: 0.7rem 0.9rem;
+  border: 1px solid rgba(var(--neon-emerald-rgb), 0.25);
+  border-radius: 0.9rem 0.9rem 0.9rem 0.2rem;
+  background: rgba(var(--neon-emerald-rgb), 0.1);
+  color: var(--hud-text);
+  font-size: 0.72rem;
+  line-height: 1.6;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+/* --- Audience selection -------------------------------------------------- */
+.cyber-bc-source-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+  padding: 1rem;
+  border: 1px solid var(--hud-border);
+  border-radius: 0.9rem;
+  background: rgba(var(--hud-bg-rgb), 0.5);
+}
+
+.cyber-bc-source-panel .cyber-bc-cat-pills {
+  margin-bottom: 0;
+}
+
+.cyber-bc-date-filter {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.cyber-bc-date-filter .cyber-bc-input {
+  width: auto;
+}
+
+.cyber-bc-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.68rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--hud-text-dim);
+  cursor: pointer;
+}
+
+.cyber-bc-switch input {
+  accent-color: var(--neon-emerald);
+}
+
+.cyber-bc-audience-strip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem;
+  margin-bottom: 0.75rem;
+}
+
+.cyber-bc-export-group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+  margin-left: auto;
+}
+
+.cyber-bc-recipient-table table {
+  min-width: 620px;
+}
+
+/* =========================================================================
+   Doctor Broadcast Hub — queue strip, flagship card, festival cards deck
+   ========================================================================= */
+
+/* --- Scheduled queue banner strip --------------------------------------- */
+.cyber-bc-queue-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+  margin-bottom: 1.25rem;
+  padding: 0.7rem 1rem;
+  border: 1px solid rgba(var(--neon-amber-rgb), 0.35);
+  border-radius: 1rem;
+  background: linear-gradient(120deg, rgba(var(--neon-amber-rgb), 0.12), rgba(var(--hud-surface-rgb), 0.94));
+  box-shadow: var(--hud-shadow);
+}
+
+.cyber-bc-queue-banner-left {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--hud-text);
+}
+
+.cyber-bc-queue-banner-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  min-width: 0;
+}
+
+.cyber-bc-queue-chip {
+  padding: 0.25rem 0.6rem;
+  border: 1px solid var(--hud-border);
+  border-radius: 9999px;
+  background: var(--hud-panel);
+  color: var(--hud-text-dim);
+  font-size: 0.62rem;
+  font-weight: 600;
+  max-width: 280px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cyber-bc-queue-banner > .cyber-bc-btn {
+  margin-left: auto;
+}
+
+/* --- Flagship Doctors' Day card ----------------------------------------- */
+.cyber-bc-flagship {
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  padding: 1.1rem 1.15rem;
+  border: 1px solid rgba(var(--neon-amber-rgb), 0.4);
+  border-radius: 1.1rem;
+  background:
+    radial-gradient(120% 120% at 100% 0%, rgba(var(--neon-amber-rgb), 0.22), transparent 55%),
+    linear-gradient(135deg, rgba(var(--hud-surface-rgb), 0.98), rgba(var(--neon-amber-rgb), 0.09));
+  box-shadow: var(--hud-shadow);
+}
+
+.cyber-bc-flagship::after {
+  content: "";
+  position: absolute;
+  right: -30%;
+  bottom: -60%;
+  width: 180px;
+  height: 180px;
+  border-radius: 50%;
+  background: rgba(var(--neon-amber-rgb), 0.16);
+  filter: blur(6px);
+  pointer-events: none;
+}
+
+.cyber-bc-flagship-badge {
+  align-self: flex-start;
+  padding: 0.2rem 0.55rem;
+  border-radius: 9999px;
+  border: 1px solid rgba(var(--neon-amber-rgb), 0.45);
+  background: rgba(var(--neon-amber-rgb), 0.18);
+  color: var(--neon-amber);
+  font-size: 0.56rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+}
+
+.cyber-bc-flagship h3 {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 800;
+  color: var(--hud-text);
+}
+
+.cyber-bc-flagship p {
+  margin: 0;
+  font-size: 0.7rem;
+  line-height: 1.55;
+  color: var(--hud-text-dim);
+}
+
+.cyber-bc-flagship-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  font-size: 0.65rem;
+  font-weight: 700;
+  color: var(--hud-text);
+}
+
+.cyber-bc-flagship .cyber-bc-btn {
+  align-self: flex-start;
+  position: relative;
+  z-index: 1;
+}
+
+/* --- Festival Cards Deck ------------------------------------------------ */
+.cyber-bc-deck {
+  margin-top: 1.25rem;
+}
+
+.cyber-bc-deck .cyber-bc-panel-head {
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem;
+}
+
+.cyber-bc-deck .cyber-bc-panel-head .cyber-bc-input {
+  max-width: 260px;
+}
+
+.cyber-bc-festival-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+  gap: 0.9rem;
+  margin-top: 0.35rem;
+}
+
+.cyber-bc-festival-card {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid var(--hud-border);
+  border-radius: 0.9rem;
+  background: var(--hud-panel);
+  box-shadow: var(--hud-shadow);
+  transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+}
+
+.cyber-bc-festival-card:hover {
+  transform: translateY(-2px);
+  border-color: rgba(var(--neon-cyan-rgb), 0.4);
+  box-shadow: 0 10px 24px -14px rgba(15, 23, 42, 0.35);
+}
+
+.cyber-bc-festival-img {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  background: var(--hud-bg);
+}
+
+.cyber-bc-festival-img img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.cyber-bc-festival-img::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(15, 23, 42, 0) 45%, rgba(15, 23, 42, 0.5));
+  pointer-events: none;
+}
+
+.cyber-bc-festival-badge,
+.cyber-bc-festival-status {
+  position: absolute;
+  z-index: 1;
+  padding: 0.18rem 0.5rem;
+  border-radius: 9999px;
+  font-size: 0.53rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  backdrop-filter: blur(6px);
+}
+
+.cyber-bc-festival-badge {
+  top: 0.5rem;
+  left: 0.5rem;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  background: rgba(15, 23, 42, 0.55);
+  color: #fff;
+}
+
+.cyber-bc-festival-badge.festival {
+  background: rgba(var(--neon-amber-rgb), 0.88);
+}
+
+.cyber-bc-festival-badge.health {
+  background: rgba(var(--neon-emerald-rgb), 0.88);
+}
+
+.cyber-bc-festival-badge.national {
+  background: rgba(var(--neon-cyan-rgb), 0.88);
+}
+
+.cyber-bc-festival-badge.holiday {
+  background: rgba(var(--neon-violet-rgb), 0.88);
+}
+
+.cyber-bc-festival-status {
+  top: 0.5rem;
+  right: 0.5rem;
+}
+
+.cyber-bc-festival-status.passed {
+  background: rgba(100, 116, 139, 0.82);
+  color: #fff;
+}
+
+.cyber-bc-festival-status.today {
+  background: rgba(var(--neon-rose-rgb), 0.9);
+  color: #fff;
+}
+
+.cyber-bc-festival-status.upcoming {
+  background: rgba(255, 255, 255, 0.88);
+  color: #0f172a;
+}
+
+.cyber-bc-festival-body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  padding: 0.7rem 0.8rem 0.8rem;
+}
+
+.cyber-bc-festival-body h4 {
+  margin: 0;
+  font-size: 0.78rem;
+  font-weight: 800;
+  line-height: 1.3;
+  color: var(--hud-text);
+}
+
+.cyber-bc-festival-date {
+  margin: 0;
+  font-size: 0.62rem;
+  font-weight: 600;
+  color: var(--hud-text-dim);
+}
+
+.cyber-bc-festival-target {
+  margin: 0;
+  font-size: 0.62rem;
+  color: var(--hud-text-dim);
+}
+
+.cyber-bc-festival-target strong {
+  color: var(--neon-emerald);
+}
+
+.cyber-bc-festival-actions {
+  display: flex;
+  gap: 0.4rem;
+  margin-top: 0.45rem;
+}
+
+.cyber-bc-festival-actions .cyber-bc-btn {
+  flex: 1;
+  justify-content: center;
+}
+
+/* --- Loadout pill counts ------------------------------------------------ */
+.cyber-bc-cat-pills .cyber-bc-chip {
+  display: inline-flex;
+  align-items: center;
+}
+
+.cyber-bc-chip-count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 20px;
+  margin-left: 0.4rem;
+  padding: 0.05rem 0.35rem;
+  border-radius: 9999px;
+  background: rgba(15, 23, 42, 0.07);
+  font-size: 0.55rem;
+  font-weight: 800;
+  color: var(--hud-text-dim);
+}
+
+.cyber-bc-chip.active .cyber-bc-chip-count {
+  background: rgba(var(--neon-emerald-rgb), 0.22);
+  color: var(--neon-emerald);
+}
+/* ================= Broadcast rules & stop controls ================= */
+.cyber-bc-hud-divider {
+  width: 1px;
+  height: 22px;
+  margin: 0 6px;
+  background: rgba(148, 163, 184, 0.35);
+}
+
+.hud-nav-tab.rules {
+  border-color: rgba(56, 189, 248, 0.45);
+  color: #38bdf8;
+}
+.hud-nav-tab.rules:hover {
+  background: rgba(56, 189, 248, 0.12);
+}
+
+.hud-nav-tab.stop {
+  border-color: rgba(248, 113, 113, 0.5);
+  color: #f87171;
+}
+.hud-nav-tab.stop:hover {
+  background: rgba(248, 113, 113, 0.14);
+}
+
+.cyber-bc-runbar {
+  margin-top: 8px;
+  padding: 6px 10px;
+  border-radius: 10px;
+  font-size: 0.68rem;
+  font-weight: 700;
+  color: #a5f3fc;
+  background: rgba(8, 145, 178, 0.16);
+  border: 1px solid rgba(34, 211, 238, 0.35);
+}
+
+.cyber-bc-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: rgba(2, 6, 23, 0.68);
+  backdrop-filter: blur(6px);
+}
+
+.cyber-bc-modal {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: 560px;
+  max-height: 88vh;
+  overflow: hidden;
+  border-radius: 18px;
+  background: #ffffff;
+  box-shadow: 0 30px 70px -18px rgba(2, 6, 23, 0.6);
+}
+
+.cyber-bc-modal-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 18px;
+  color: #e2e8f0;
+  background: linear-gradient(135deg, #0f172a, #1e293b 55%, #0e7490);
+}
+.cyber-bc-modal-head h3 {
+  margin: 0;
+  font-size: 0.95rem;
+  font-weight: 800;
+}
+.cyber-bc-modal-head p {
+  margin: 2px 0 0;
+  font-size: 0.68rem;
+  color: #94a3b8;
+}
+.cyber-bc-modal-head button {
+  border: 0;
+  cursor: pointer;
+  padding: 4px 8px;
+  border-radius: 8px;
+  color: #e2e8f0;
+  background: rgba(255, 255, 255, 0.12);
+}
+.cyber-bc-modal-head button:hover {
+  background: rgba(255, 255, 255, 0.24);
+}
+
+.cyber-bc-modal-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: auto;
+  padding: 16px 18px;
+}
+
+.cyber-bc-modal-foot {
+  display: flex;
+  justify-content: flex-end;
+  padding: 10px 18px;
+  background: #f8fafc;
+  border-top: 1px solid #e2e8f0;
+}
+
+.cyber-bc-rule-rate {
+  padding: 12px;
+  border-radius: 12px;
+  border: 1px solid #e2e8f0;
+  background: #f8fafc;
+}
+.cyber-bc-rule-rate label {
+  font-size: 0.7rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: #475569;
+}
+.cyber-bc-rule-rate p {
+  margin: 2px 0 0;
+  font-size: 0.72rem;
+  color: #64748b;
+}
+.cyber-bc-rule-rate-ctl {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 8px;
+}
+.cyber-bc-rule-rate-ctl input[type="range"] {
+  flex: 1 1 auto;
+  accent-color: #0891b2;
+}
+.cyber-bc-rule-rate-ctl input[type="number"] {
+  width: 72px;
+  padding: 5px 8px;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  font-size: 0.8rem;
+  font-weight: 800;
+  text-align: right;
+  color: #0f172a;
+}
+.cyber-bc-rule-rate-ctl span {
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: #64748b;
+}
+.cyber-bc-rule-hint {
+  font-size: 0.68rem !important;
+  color: #0891b2 !important;
+  font-weight: 700;
+}
+
+.cyber-bc-rule-flags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 12px 0;
+}
+
+.cyber-bc-rule-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.cyber-bc-rule-list li {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  border-left: 3px solid #0891b2;
+  background: #f1f5f9;
+}
+.cyber-bc-rule-list li b {
+  font-size: 0.75rem;
+  color: #0f172a;
+}
+.cyber-bc-rule-list li span {
+  font-size: 0.7rem;
+  line-height: 1.45;
+  color: #475569;
+}
+
+.cyber-bc-stop-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.cyber-bc-stop-list li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid #e2e8f0;
+}
+.cyber-bc-stop-list li b {
+  display: block;
+  font-size: 0.78rem;
+  color: #0f172a;
+}
+.cyber-bc-stop-list li span {
+  font-size: 0.68rem;
+  color: #64748b;
+}
+
+.cyber-bc-notice.warn {
+  border-color: rgba(251, 191, 36, 0.4);
+  background: rgba(251, 191, 36, 0.12);
+  color: #fbbf24;
+}
+
+/* ---- test numbers in the rules popup ---- */
+.cyber-bc-rule-tests {
+  margin: 12px 0;
+  padding: 12px;
+  border-radius: 12px;
+  border: 1px solid #e2e8f0;
+  background: #ffffff;
+}
+.cyber-bc-rule-tests-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+}
+.cyber-bc-rule-tests-head label {
+  font-size: 0.7rem;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: #475569;
+}
+.cyber-bc-rule-tests-head p {
+  margin: 2px 0 0;
+  font-size: 0.7rem;
+  line-height: 1.45;
+  color: #64748b;
+}
+.cyber-bc-test-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 10px 0 8px;
+}
+.cyber-bc-test-empty {
+  font-size: 0.7rem;
+  font-weight: 600;
+  color: #94a3b8;
+}
+.cyber-bc-test-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 8px;
+  border-radius: 999px;
+  font-family: Consolas, monospace;
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: #0f766e;
+  background: #ccfbf1;
+  border: 1px solid #99f6e4;
+}
+.cyber-bc-test-chip button {
+  border: 0;
+  cursor: pointer;
+  padding: 0 2px;
+  font-size: 0.7rem;
+  color: #0f766e;
+  background: transparent;
+}
+.cyber-bc-test-chip button:hover {
+  color: #be123c;
+}
+.cyber-bc-test-add {
+  display: flex;
+  gap: 8px;
+}
+.cyber-bc-test-add input {
+  flex: 1 1 auto;
+  min-width: 0;
+  padding: 6px 10px;
+  border: 1px solid #cbd5e1;
+  border-radius: 9px;
+  font-family: Consolas, monospace;
+  font-size: 0.76rem;
+  color: #0f172a;
+  outline: none;
+}
+.cyber-bc-test-add input:focus {
+  border-color: #0891b2;
+  box-shadow: 0 0 0 3px rgba(8, 145, 178, 0.15);
+}
+
+/* ---- approval popup ---- */
+.cyber-bc-approve-box {
+  padding: 12px;
+  border-radius: 12px;
+  border: 1px solid #bbf7d0;
+  background: #f0fdf4;
+}
+.cyber-bc-approve-box p {
+  margin: 0;
+  font-size: 0.78rem;
+  line-height: 1.5;
+  color: #14532d;
+}
+.cyber-bc-approve-numbers {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 10px 0;
+  padding: 0;
+  list-style: none;
+}
+.cyber-bc-approve-numbers li {
+  padding: 3px 8px;
+  border-radius: 999px;
+  font-family: Consolas, monospace;
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: #065f46;
+  background: #ffffff;
+  border: 1px solid #a7f3d0;
+}
+
+/* ---- header safety strip ---- */
+.cyber-bc-safety {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 10px;
+}
+.cyber-bc-safety-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 10px;
+  border-radius: 10px;
+  border: 1px solid rgba(148, 163, 184, 0.35);
+  background: rgba(15, 23, 42, 0.45);
+  color: #e2e8f0;
+  font-size: 0.66rem;
+  font-weight: 700;
+  cursor: default;
+  transition: border-color 0.15s, background 0.15s;
+}
+button.cyber-bc-safety-chip {
+  cursor: pointer;
+  font: inherit;
+}
+button.cyber-bc-safety-chip:hover {
+  border-color: rgba(56, 189, 248, 0.6);
+  background: rgba(8, 145, 178, 0.18);
+}
+.cyber-bc-safety-chip .label {
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: #94a3b8;
+  font-size: 0.58rem;
+}
+.cyber-bc-safety-chip .value {
+  font-family: Consolas, monospace;
+  font-size: 0.74rem;
+  font-weight: 900;
+  color: #a5f3fc;
+}
+.cyber-bc-safety-chip.tests .value { color: #99f6e4; }
+.cyber-bc-safety-chip.rate .value { color: #fde68a; }
+.cyber-bc-safety-chip.live .value { color: #6ee7b7; }
+.cyber-bc-safety-chip.off .value { color: #fca5a5; }
+.cyber-bc-safety-note {
+  font-size: 0.62rem;
+  font-weight: 600;
+  color: #94a3b8;
+}
+
+/* ==========================================================================
+ * Readability + colour pass
+ * --------------------------------------------------------------------------
+ * The HUD was ported from a dark theme; several labels kept 0.6rem dim-grey
+ * type that all but disappeared on the white cards. These overrides darken the
+ * muted token, raise the tiny type a step, and give each tab/section a colour
+ * identity so the screen reads as a colourful dashboard instead of grey panels.
+ * ========================================================================== */
+.cyber-hud-wrapper {
+  --hud-text-dim: #475569;
+  --hud-text: #0b1220;
+}
+
+/* --- type: bigger, darker, never lighter than #475569 on white --- */
+.cyber-subtitle,
+.cyber-bc-panel-sub,
+.cyber-bc-table-sub,
+.cyber-bc-empty,
+.cyber-bc-loading {
+  color: #475569;
+}
+.cyber-subtitle { font-size: 0.84rem; font-weight: 500; }
+.cyber-bc-panel-sub { font-size: 0.74rem; }
+.cyber-bc-table-sub { font-size: 0.7rem; color: #64748b; }
+.cyber-bc-sys-badge {
+  color: #334155;
+  background: #f8fafc;
+  border-color: #cbd5e1;
+  font-size: 0.64rem;
+  font-weight: 800;
+}
+.cyber-bc-loading { color: #334155; font-size: 0.82rem; }
+
+/* --- mode pills --- */
+.cyber-mode-pill {
+  color: #334155;
+  background: #ffffff;
+  border-color: #cbd5e1;
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+.cyber-mode-pill:hover { border-color: #0891b2; color: #0e7490; }
+.cyber-mode-pill.active {
+  color: #ffffff;
+  background: linear-gradient(135deg, #0e7490, #0891b2);
+  border-color: transparent;
+  box-shadow: 0 8px 18px -10px rgba(8, 145, 178, 0.8);
+}
+
+/* --- tabs: one colour per view --- */
+.hud-nav-tab {
+  color: #334155;
+  border-color: #cbd5e1;
+  background: #ffffff;
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+.hud-nav-tab:hover { background: #f1f5f9; color: #0f172a; }
+
+.hud-nav-tab.active-scheduler {
+  background: linear-gradient(135deg, #047857, #059669);
+  border-color: transparent;
+  color: #ffffff;
+  box-shadow: 0 10px 22px -14px rgba(5, 150, 105, 0.9);
+}
+.hud-nav-tab.active-wizard {
+  background: linear-gradient(135deg, #6d28d9, #7c3aed);
+  border-color: transparent;
+  color: #ffffff;
+  box-shadow: 0 10px 22px -14px rgba(124, 58, 237, 0.9);
+}
+.hud-nav-tab.active-history {
+  background: linear-gradient(135deg, #0369a1, #0ea5e9);
+  border-color: transparent;
+  color: #ffffff;
+  box-shadow: 0 10px 22px -14px rgba(14, 165, 233, 0.9);
+}
+.hud-nav-tab.active-banner {
+  background: linear-gradient(135deg, #b45309, #f59e0b);
+  border-color: transparent;
+  color: #ffffff;
+  box-shadow: 0 10px 22px -14px rgba(245, 158, 11, 0.9);
+}
+
+.hud-nav-tab.rules {
+  color: #0e7490;
+  border-color: #67e8f9;
+  background: #ecfeff;
+}
+.hud-nav-tab.rules:hover { background: #cffafe; }
+.hud-nav-tab.stop {
+  color: #be123c;
+  border-color: #fecdd3;
+  background: #fff1f2;
+}
+.hud-nav-tab.stop:hover { background: #ffe4e6; }
+
+/* --- panels get a coloured spine + readable headings --- */
+.cyber-bc-panel {
+  border-color: #e2e8f0;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05), 0 10px 24px -18px rgba(15, 23, 42, 0.35);
+}
+.cyber-bc-panel-head {
+  border-bottom: 1px solid #e2e8f0;
+  background: linear-gradient(135deg, #f8fafc, #ffffff);
+}
+.cyber-bc-panel-head h3 {
+  color: #0f172a;
+  font-size: 0.9rem;
+}
+
+/* --- chips / badges --- */
+.cyber-bc-chip {
+  color: #334155;
+  border-color: #cbd5e1;
+  background: #ffffff;
+  font-size: 0.7rem;
+  font-weight: 700;
+}
+.cyber-bc-chip:hover { border-color: #0891b2; color: #0e7490; }
+.cyber-bc-chip.active {
+  background: linear-gradient(135deg, #0e7490, #0891b2);
+  border-color: transparent;
+  color: #ffffff;
+}
+.cyber-bc-chip.active .cyber-bc-chip-count {
+  background: rgba(255, 255, 255, 0.22);
+  color: #ffffff;
+}
+.cyber-bc-chip-count {
+  font-size: 0.62rem;
+  font-weight: 900;
+}
+
+/* --- status pills: saturated, high contrast --- */
+.cyber-bc-status {
+  font-size: 0.66rem;
+  font-weight: 800;
+  padding: 0.18rem 0.55rem;
+  border-radius: 9999px;
+  border: 1px solid #cbd5e1;
+  background: #f8fafc;
+  color: #334155;
+}
+.cyber-bc-status.ok {
+  background: #dcfce7;
+  border-color: #86efac;
+  color: #166534;
+}
+.cyber-bc-status.warn {
+  background: #fef3c7;
+  border-color: #fcd34d;
+  color: #92400e;
+}
+.cyber-bc-status.err {
+  background: #ffe4e6;
+  border-color: #fda4af;
+  color: #9f1239;
+}
+
+/* --- tables --- */
+.cyber-bc-table thead th,
+.cyber-bc-table th {
+  color: #1e293b !important;
+  background: #eef2ff !important;
+  font-size: 0.66rem !important;
+  font-weight: 900 !important;
+  letter-spacing: 0.05em;
+}
+.cyber-bc-table td { color: #1e293b; }
+.cyber-bc-table-primary { color: #0b1220; }
+.cyber-bc-table tbody tr:hover { background: #f8fafc; }
+
+/* --- buttons --- */
+.cyber-bc-btn.tiny {
+  font-size: 0.68rem;
+  font-weight: 800;
+  padding: 0.3rem 0.6rem;
+}
+.cyber-bc-btn.ghost {
+  background: #ffffff;
+  border: 1px solid #cbd5e1;
+  color: #334155;
+}
+.cyber-bc-btn.ghost:hover:not(:disabled) {
+  background: #f1f5f9;
+  border-color: #94a3b8;
+  color: #0f172a;
+}
+
+/* --- misc small text that used to be near-invisible --- */
+.cyber-bc-festival-meta,
+.cyber-bc-hub-badges,
+.cyber-bc-pagination {
+  color: #334155;
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+
+/* --- hero + stat colour accents --- */
+.cyber-hud-header::after {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 4px;
+  background: linear-gradient(90deg, #0891b2, #7c3aed 35%, #e11d48 70%, #f59e0b);
+}
+.cyber-title {
+  font-size: 1.55rem;
+  letter-spacing: -0.015em;
+  background: linear-gradient(120deg, #0b1220 20%, #0e7490 55%, #6d28d9 90%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.cyber-bc-sys-badge { letter-spacing: 0.04em; }
+.cyber-bc-stat-val {
+  font-size: 1.5rem;
+  font-weight: 900;
+  background: linear-gradient(135deg, #0e7490, #059669);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.cyber-bc-stat-label {
+  color: #475569;
+  font-size: 0.66rem;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+}
+
+/* ==========================================================================
+ * Header layout - compact 3 rows
+ * --------------------------------------------------------------------------
+ * Row 1: identity pills + system badges
+ * Row 2: title/subtitle on the left, the three safety numbers on the right
+ * Row 3: view tabs (horizontally scrollable when narrow)
+ * The old layout nested everything in one column, which stacked into six rows
+ * and pushed the safety chips out of view.
+ * ========================================================================== */
+.cyber-bc-hud-header {
+  padding: 12px 16px 10px;
+}
+.cyber-bc-hud-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 0 0 8px;
+}
+.cyber-bc-hud-pills,
+.cyber-bc-hud-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+.cyber-bc-hud-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin: 0 0 8px;
+}
+.cyber-bc-hud-titlewrap {
+  min-width: 0;
+  flex: 1 1 320px;
+}
+.cyber-bc-hud-titlewrap .cyber-title {
+  margin: 0;
+  font-size: 1.3rem;
+  line-height: 1.15;
+}
+.cyber-bc-hud-titlewrap .cyber-subtitle {
+  margin: 2px 0 0;
+  font-size: 0.76rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Row 3: one scrollable line of tabs */
+.cyber-bc-hud-tabs {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  padding-top: 8px;
+  border-top: 1px solid #e2e8f0;
+  overflow-x: auto;
+  scrollbar-width: thin;
+}
+.cyber-bc-hud-tabs::-webkit-scrollbar { height: 4px; }
+.cyber-bc-hud-tabs::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 999px; }
+.cyber-bc-hud-tabs .hud-nav-tab {
+  flex: 0 0 auto;
+  padding: 0.45rem 0.8rem;
+  font-size: 0.74rem;
+  white-space: nowrap;
+}
+
+/* Safety numbers: light, high-contrast chips (were dark on a light header) */
+.cyber-bc-safety {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+}
+.cyber-bc-safety-chip {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+  padding: 6px 10px;
+  border-radius: 10px;
+  background: #ffffff;
+  border: 1px solid #cbd5e1;
+  color: #0f172a;
+  font-size: 0.72rem;
+  font-weight: 800;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05);
+}
+.cyber-bc-safety-chip .label {
+  font-size: 0.6rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #64748b;
+}
+.cyber-bc-safety-chip .value {
+  font-family: Consolas, monospace;
+  font-size: 0.86rem;
+  font-weight: 900;
+}
+.cyber-bc-safety-chip.tests { border-color: #99f6e4; background: #f0fdfa; }
+.cyber-bc-safety-chip.tests .value { color: #0f766e; }
+.cyber-bc-safety-chip.rate { border-color: #fde68a; background: #fffbeb; }
+.cyber-bc-safety-chip.rate .value { color: #b45309; }
+.cyber-bc-safety-chip.live { border-color: #86efac; background: #f0fdf4; }
+.cyber-bc-safety-chip.live .value { color: #15803d; }
+.cyber-bc-safety-chip.off { border-color: #fda4af; background: #fff1f2; }
+.cyber-bc-safety-chip.off .value { color: #be123c; }
+
+button.cyber-bc-safety-chip {
+  cursor: pointer;
+  font-family: inherit;
+}
+button.cyber-bc-safety-chip:hover {
+  border-color: #0891b2;
+  box-shadow: 0 4px 12px -6px rgba(8, 145, 178, 0.65);
+  transform: translateY(-1px);
+}
+
+.cyber-bc-safety-rules {
+  cursor: pointer;
+  padding: 6px 10px;
+  border-radius: 10px;
+  font: inherit;
+  font-size: 0.72rem;
+  font-weight: 800;
+  color: #ffffff;
+  background: linear-gradient(135deg, #0e7490, #0891b2);
+  border: 0;
+  box-shadow: 0 6px 14px -10px rgba(8, 145, 178, 0.9);
+}
+.cyber-bc-safety-rules:hover { filter: brightness(1.08); }
+
+/* Drop the now-unused long note if any older markup still renders it */
+.cyber-bc-safety-note { display: none; }

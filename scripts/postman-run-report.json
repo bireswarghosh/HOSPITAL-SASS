@@ -1,0 +1,583 @@
+{
+  "total": 64,
+  "passed": 63,
+  "failed": 1,
+  "results": [
+    {
+      "folder": "01. Multi-Tenant & Branding",
+      "name": "GET - Lookup Hospital Branding by Mobile",
+      "method": "GET",
+      "url": "/api/v1/patient/hospitals?mobileNo=9876543210",
+      "status": 200,
+      "ok": true,
+      "responsePreview": "{\"success\":true,\"data\":{\"hospitals\":[{\"id\":2,\"code\":\"LORDS\",\"name\":\"LORDS HEALTH CARE (NURSING HOME)\",\"logo\":\"/assets/lords.png?t=1782839128742\",\"image\":\"/assets/lords.png?t=178283"
+    },
+    {
+      "folder": "02. Staff Admin Auth (Sets Session Cookie)",
+      "name": "POST - Staff Admin Login (bireswar / bireswar)",
+      "method": "POST",
+      "url": "/api/auth/login",
+      "status": 200,
+      "ok": true,
+      "responsePreview": "{\"message\":\"Login successful\",\"userId\":48,\"userName\":\"bireswar\",\"adminLevel\":1,\"hospital\":{\"id\":2,\"slug\":\"lords-health-care\",\"name\":\"LORDS HEALTH CARE (NURSING HOME)\"}}"
+    },
+    {
+      "folder": "02. Staff Admin Auth (Sets Session Cookie)",
+      "name": "GET - Verify Staff Admin Session (/api/auth/me)",
+      "method": "GET",
+      "url": "/api/auth/me",
+      "status": 200,
+      "ok": true,
+      "responsePreview": "{\"user\":{\"userId\":48,\"userName\":\"bireswar\",\"adminLevel\":1,\"userRoleId\":0,\"active\":\"Y\",\"twoFactorEnabled\":\"N\",\"allowedIP\":null,\"blockedIP\":null,\"displayName\":null,\"phone\":null,\"bio\""
+    },
+    {
+      "folder": "03. Patient Authentication (Sets Bearer Token)",
+      "name": "POST - Patient Signup / Registration (User Create)",
+      "method": "POST",
+      "url": "/api/v1/patient-auth/signup",
+      "status": 201,
+      "ok": true,
+      "responsePreview": "{\"success\":true,\"message\":\"Signup successful. You are signed in.\",\"token\":\"eyJhbGciOiJIUzI1NiJ9.eyJwYXRpZW50SWQiOjE3NSwia2luZCI6ImJvb2tpbmctcGF0aWVudCIsImhvc3BpdGFsSWQiOjIsImlhdCI6"
+    },
+    {
+      "folder": "03. Patient Authentication (Sets Bearer Token)",
+      "name": "POST - Patient Signin / Login",
+      "method": "POST",
+      "url": "/api/v1/patient-auth/signin",
+      "status": 200,
+      "ok": true,
+      "responsePreview": "{\"message\":\"Signin successful\",\"token\":\"eyJhbGciOiJIUzI1NiJ9.eyJwYXRpZW50SWQiOjk3LCJraW5kIjoiYm9va2luZy1wYXRpZW50IiwiaG9zcGl0YWxJZCI6MiwiaWF0IjoxNzk2MDY1MjE0LCJleHAiOjE3OTYwNjg4MTR"
+    },
+    {
+      "folder": "03. Patient Authentication (Sets Bearer Token)",
+      "name": "GET - Current Patient Session & Profile",
+      "method": "GET",
+      "url": "/api/v1/patient/session",
+      "status": 200,
+      "ok": true,
+      "responsePreview": "{\"success\":true,\"patient\":{\"id\":97,\"fullName\":\"Akash Kumar\",\"email\":\"akash.new@example.com\",\"mobileNo\":\"9876543210\",\"gender\":\"Male\",\"bloodGroup\":\"O+\",\"age\":null,\"weight\":null,\"imag"
+    },
+    {
+      "folder": "03. Patient Authentication (Sets Bearer Token)",
+      "name": "PUT - Update Patient Profile Details",
+      "method": "PUT",
+      "url": "/api/v1/patient-auth/profile/97",
+      "status": 200,
+      "ok": true,
+      "responsePreview": "{\"message\":\"Profile updated successfully\",\"patient\":{\"id\":97,\"fullName\":\"Akash Kumar Roy\",\"email\":\"akash.new@example.com\",\"countryCode\":\"+91\",\"mobileNo\":\"9876543210\",\"gender\":\"Male"
+    },
+    {
+      "folder": "03. Patient Authentication (Sets Bearer Token)",
+      "name": "POST - Forgot Password (Send OTP)",
+      "method": "POST",
+      "url": "/api/v1/patient-auth/forgot-password",
+      "status": 200,
+      "ok": true,
+      "responsePreview": "{\"success\":true,\"message\":\"If an account matches, a 6-digit verification code has been sent. It expires in 10 minutes.\",\"channel\":\"email\"}"
+    },
+    {
+      "folder": "04. All Patient List (/Patient-list)",
+      "name": "GET - All Patients List (Paginated & Search)",
+      "method": "GET",
+      "url": "/api/booking-patients?page=1&limit=25",
+      "status": 200,
+      "ok": true,
+      "responsePreview": "{\"success\":true,\"data\":[{\"id\":175,\"fullName\":\"Rohan Das\",\"email\":\"user.1796065210838@example.com\",\"countryCode\":\"+91\",\"mobileNo\":\"9865210838\",\"gender\":\"Male\",\"bloodGroup\":null,\"age"
+    },
+    {
+      "folder": "04. All Patient List (/Patient-list)",
+      "name": "GET - Single Patient Details by ID",
+      "method": "GET",
+      "url": "/api/booking-patients/97",
+      "status": 200,
+      "ok": true,
+      "responsePreview": "{\"success\":true,\"tab\":\"profile\",\"patient\":{\"id\":97,\"fullName\":\"Akash Kumar Roy\",\"email\":\"akash.new@example.com\",\"mobileNo\":\"9876543210\",\"gender\":\"Male\",\"bloodGroup\":\"O+\",\"age\":null"
+    },
+    {
+      "folder": "04. All Patient List (/Patient-list)",
+      "name": "PUT - Update Patient Details by ID",
+      "method": "PUT",
+      "url": "/api/booking-patients/97",
+      "status": 200,
+      "ok": true,
+      "responsePreview": "{\"success\":true,\"message\":\"Patient updated successfully\",\"patient\":{\"id\":97,\"fullName\":\"Akash Kumar\",\"email\":\"akash.new@example.com\",\"mobileNo\":\"9876543210\",\"gender\":\"Male\",\"bloodG"
+    },
+    {
+      "folder": "04. All Patient List (/Patient-list)",
+      "name": "PATCH - Toggle Patient Active Status",
+      "method": "PATCH",
+      "url": "/api/booking-patients/97/status",
+      "status": 200,
+      "ok": true,
+      "responsePreview": "{\"success\":true,\"data\":{\"id\":97,\"fullName\":\"Akash Kumar\",\"status\":\"ACTIVE\"},\"message\":\"Patient activated successfully\"}"
+    },
+    {
+      "folder": "05. Ambulance Category (/ambulance-list)",
+      "name": "GET - List All Ambulances",
+      "method": "GET",
+      "url": "/api/ambulances",
+      "status": 200,
+      "ok": true,
+      "responsePreview": "{\"success\":true,\"ambulances\":[]}"
+    },
+    {
+      "folder": "05. Ambulance Category (/ambulance-list)",
+      "name": "POST - Create New Ambulance Category",
+      "method": "POST",
+      "url": "/api/ambulances",
+      "status": 201,
+      "ok": true,
+      "responsePreview": "{\"success\":true,\"message\":\"Ambulance added successfully\",\"ambulance\":{\"id\":53,\"name\":\"Test Cardiac Mobile ICU\",\"logo\":null,\"hospital_id\":2,\"createdAt\":\"2026-11-30T19:00:24.000Z\",\"u"
+    },
+    {
+      "folder": "05. Ambulance Category (/ambulance-list)",
+      "name": "GET - Single Ambulance by ID",
+      "method": "GET",
+      "url": "/api/ambulances/53",
+      "status": 200,
+      "ok": true,
+      "responsePreview": "{\"success\":true,\"ambulance\":{\"id\":53,\"name\":\"Test Cardiac Mobile ICU\",\"logo\":null,\"hospital_id\":2,\"createdAt\":\"2026-11-30T19:00:24.000Z\",\"updatedAt\":\"2026-11-30T19:00:24.000Z\"}}"
+    },
+    {
+      "folder": "05. Ambulance Category (/ambulance-list)",
+      "name": "PUT - Update Ambulance Category by ID",
+      "method": "PUT",
+      "url": "/api/ambulances/53",
+      "status": 200,
+      "ok": true,
+      "responsePreview": "{\"success\":true,\"message\":\"Ambulance updated successfully\",\"ambulance\":{\"id\":53,\"name\":\"Updated Cardiac Mobile ICU\",\"logo\":null,\"hospital_id\":2,\"createdAt\":\"2026-11-30T19:00:24.000"
+    },
+    {
+      "folder": "06. Ambulance Booking Requests (/pickup-requests)",
+      "name": "GET - List Pickup Requests",
+      "method": "GET",
+      "url": "/api/pickup-requests?page=1&limit=25",
+      "status": 200,
+      "ok": true,
+      "responsePreview": "{\"success\":true,\"pickupRequests\":[]}"
+    },
+    {
+      "folder": "06. Ambulance Booking Requests (/pickup-requests)",
+      "name": "POST - Create Emergency Pickup Request",
+      "method": "POST",
+      "url": "/api/pickup-requests",
+      "status": 201,
+      "ok": true,
+      "responsePreview": "{\"success\":true,\"message\":\"Pickup request added successfully\",\"pickupRequest\":{\"id\":81,\"ambulance_id\":53,\"pickup_area\":\"Howrah Station\",\"pickup_address\":\"Gate 2\",\"destination_area\""
+    },
+    {
+      "folder": "06. Ambulance Booking Requests (/pickup-requests)",
+      "name": "GET - Single Pickup Request by ID",
+      "method": "GET",
+      "url": "/api/pickup-requests/81",
+      "status": 200,
+      "ok": true,
+      "responsePreview": "{\"success\":true,\"pickupRequest\":{\"id\":81,\"ambulance_id\":53,\"pickup_area\":\"Howrah Station\",\"pickup_address\":\"Gate 2\",\"destination_area\":\"LORDS Hospital\",\"destination_address\":\"Emerg"
+    },
+    {
+      "folder": "06. Ambulance Booking Requests (/pickup-requests)",
+      "name": "PUT - Update Pickup Request by ID",
+      "method": "PUT",
+      "url": "/api/pickup-requests/81",
+      "status": 200,
+      "ok": true,
+      "responsePreview": "{\"success\":true,\"message\":\"Saved successfully\",\"pickupRequest\":{\"id\":81,\"ambulance_id\":53,\"pickup_area\":\"Howrah Maidan\",\"pickup_address\":\"Gate 2\",\"destination_area\":\"LORDS Hospital"
+    },
+    {
+      "folder": "06. Ambulance Booking Requests (/pickup-requests)",
+      "name": "DELETE - Delete Pickup Request by ID",
+      "method": "DELETE",
+      "url": "/api/pickup-requests/81",
+      "status": 200,
+      "ok": true,
+      "responsePreview": "{\"success\":true,\"message\":\"Deleted\"}"
+    },
+    {
+      "folder": "06. Ambulance Booking Requests (/pickup-requests)",
+      "name": "DELETE - Cleanup Created Ambulance Category",
+      "method": "DELETE",
+      "url": "/api/ambulances/53",
+      "status": 200,
+      "ok": true,
+      "responsePreview": "{\"success\":true,\"message\":\"Deleted successfully\"}"
+    },
+    {
+      "folder": "07. Blood Availability (/blood-availability)",
+      "name": "GET - Search Blood Stock by State, District & Group",
+      "method": "GET",
+      "url": "/api/blood-availability?stateCode=19&districtCode=338&bloodGroup=all",
+      "status": 200,
+      "ok": true,
+      "responsePreview": "{\"success\":true,\"data\":[{\"id\":\"1\",\"name\":\"IMAMBARA SADAR HOSPITAL\",\"address\":\"ISH, , CHINSURAH, Hooghly, West Bengal\",\"phone\":null,\"email\":null,\"type\":\"Unknown\",\"available\":false,\""
+    },
+    {
+      "folder": "07. Blood Availability (/blood-availability)",
+      "name": "GET - State Districts for Blood Search",
+      "method": "GET",
+      "url": "/api/blood-availability/districts?stateCode=19",
+      "status": 200,
+      "ok": true,
+      "responsePreview": "{\"success\":true,\"data\":[{\"id\":\"738\",\"name\":\"Alipurduar\"},{\"id\":\"339\",\"name\":\"Bankura\"},{\"id\":\"334\",\"name\":\"Birbhum\"},{\"id\":\"741\",\"name\":\"Cooch Behar\"},{\"id\":\"331\",\"name\":\"Dakshin D"
+    },
+    {
+      "folder": "08. Nursing Care Category (/nurshing_care)",
+      "name": "GET - List Nursing Care Categories",
+      "method": "GET",
+      "url": "/api/nursing",
+      "status": 200,
+      "ok": true,
+      "responsePreview": "{\"success\":true,\"categories\":[]}"
+    },
+    {
+      "folder": "08. Nursing Care Category (/nurshing_care)",
+      "name": "POST - Create Nursing Care Category",
+      "method": "POST",
+      "url": "/api/nursing",
+      "status": 201,
+      "ok": true,
+      "responsePreview": "{\"success\":true,\"message\":\"Category added successfully\",\"category\":{\"id\":43,\"name\":\"Test Physiotherapy Care\",\"logo\":null,\"hospital_id\":2,\"createdAt\":\"2026-11-30T19:00:37.000Z\",\"upd"
+    },
+    {
+      "folder": "08. Nursing Care Category (/nurshing_care)",
+      "name": "PUT - Update Nursing Care Category by ID",
+      "method": "PUT",
+      "url": "/api/nursing/43",
+      "status": 200,
+      "ok": true,
+      "responsePreview": "{\"success\":true,\"message\":\"Category updated successfully\",\"category\":{\"id\":43,\"name\":\"Updated Physiotherapy Care\",\"logo\":null,\"hospital_id\":2,\"createdAt\":\"2026-11-30T19:00:37.000Z\""
+    },
+    {
+      "folder": "08. Nursing Care Category (/nurshing_care)",
+      "name": "POST - Create Nursing Package under Category",
+      "method": "POST",
+      "url": "/api/nursing/packages",
+      "status": 201,
+      "ok": true,
+      "responsePreview": "{\"success\":true,\"message\":\"Package added successfully\",\"package\":{\"id\":39,\"nursing_category_id\":43,\"package_name\":\"Test 7-Day Home Care Package\",\"duration\":\"7 Days\",\"price\":\"5500\","
+    },
+    {
+      "folder": "09. Nursing Booking (/nursing-bookings)",
+      "name": "GET - List Nursing Packages (Gets Package ID)",
+      "method": "GET",
+      "url": "/api/nursing/packages",
+      "status": 200,
+      "ok": true,
+      "responsePreview": "{\"success\":true,\"packages\":[{\"id\":39,\"nursing_category_id\":43,\"package_name\":\"Test 7-Day Home Care Package\",\"duration\":\"7 Days\",\"price\":\"5500\",\"description\":\"Comprehensive post-sur"
+    },
+    {
+      "folder": "09. Nursing Booking (/nursing-bookings)",
+      "name": "GET - List Nursing Bookings",
+      "method": "GET",
+      "url": "/api/nursing-bookings?page=1&limit=25",
+      "status": 200,
+      "ok": true,
+      "responsePreview": "{\"success\":true,\"bookings\":[]}"
+    },
+    {
+      "folder": "09. Nursing Booking (/nursing-bookings)",
+      "name": "POST - Create Nursing Booking",
+      "method": "POST",
+      "url": "/api/nursing-bookings",
+      "status": 201,
+      "ok": true,
+      "responsePreview": "{\"success\":true,\"message\":\"Nursing booking added successfully\",\"booking\":{\"id\":86,\"patient_id\":null,\"nursing_package_id\":39,\"patient_name\":\"Akash Kumar\",\"phone_number\":\"9876543210\""
+    },
+    {
+      "folder": "09. Nursing Booking (/nursing-bookings)",
+      "name": "PUT - Update Nursing Booking Details by ID",
+      "method": "PUT",
+      "url": "/api/nursing-bookings/86",
+      "status": 200,
+      "ok": true,
+      "responsePreview": "{\"success\":true,\"message\":\"Saved successfully\",\"booking\":{\"id\":86,\"nursing_package_id\":39,\"patient_id\":null,\"admition_id\":null,\"start_date\":\"2026-12-04T00:00:00.000Z\",\"end_date\":\"2"
+    },
+    {
+      "folder": "09. Nursing Booking (/nursing-bookings)",
+      "name": "DELETE - Cancel Nursing Booking by ID",
+      "method": "DELETE",
+      "url": "/api/nursing-bookings/86",
+      "status": 200,
+      "ok": true,
+      "responsePreview": "{\"success\":true,\"message\":\"Deleted\"}"
+    },
+    {
+      "folder": "09. Nursing Booking (/nursing-bookings)",
+      "name": "DELETE - Cleanup Nursing Package",
+      "method": "DELETE",
+      "url": "/api/nursing/packages/39",
+      "status": 200,
+      "ok": true,
+      "responsePreview": "{\"success\":true,\"message\":\"Deleted successfully\"}"
+    },
+    {
+      "folder": "09. Nursing Booking (/nursing-bookings)",
+      "name": "DELETE - Cleanup Nursing Category",
+      "method": "DELETE",
+      "url": "/api/nursing/43",
+      "status": 200,
+      "ok": true,
+      "responsePreview": "{\"success\":true,\"message\":\"Deleted successfully\"}"
+    },
+    {
+      "folder": "10. Diagnostic Bookings (/DiagnosticBookingList)",
+      "name": "GET - List Diagnostic Bookings",
+      "method": "GET",
+      "url": "/api/v1/diagnostic-bookings?page=1&limit=25",
+      "status": 200,
+      "ok": true,
+      "responsePreview": "{\"success\":true,\"bookings\":[{\"id\":201,\"name\":\"Akash\",\"email\":\"akashkumar6758new@gmail.com\",\"phone\":\"+919570325649\",\"test_id\":12,\"patient_id\":95,\"booking_date\":\"2026-10-15T11:38:03."
+    },
+    {
+      "folder": "11. Medicine Reminders (/medicine-reminders)",
+      "name": "GET - List Medicine Reminders",
+      "method": "GET",
+      "url": "/api/medicine-reminders",
+      "status": 200,
+      "ok": true,
+      "responsePreview": "{\"success\":true,\"total\":0,\"activeCount\":0,\"pagination\":{\"page\":1,\"limit\":50,\"total\":0,\"totalPages\":0},\"reminders\":[]}"
+    },
+    {
+      "folder": "11. Medicine Reminders (/medicine-reminders)",
+      "name": "POST - Create Medicine Reminder",
+      "method": "POST",
+      "url": "/api/medicine-reminders",
+      "status": 201,
+      "ok": true,
+      "responsePreview": "{\"success\":true,\"message\":\"Medicine reminder added\",\"reminder\":{\"id\":2,\"patient_id\":97,\"medicine_name\":\"Pantoprazole 40mg\",\"dosage\":\"1 Capsule\",\"frequency\":\"daily\",\"days\":[],\"times"
+    },
+    {
+      "folder": "11. Medicine Reminders (/medicine-reminders)",
+      "name": "PATCH - Toggle Reminder Active/Inactive",
+      "method": "PATCH",
+      "url": "/api/medicine-reminders/2",
+      "status": 200,
+      "ok": true,
+      "responsePreview": "{\"success\":true,\"message\":\"Reminder updated\",\"reminder\":{\"id\":2,\"patient_id\":97,\"medicine_name\":\"Pantoprazole 40mg\",\"dosage\":\"1 Capsule\",\"frequency\":\"daily\",\"days\":[],\"times\":[\"07:"
+    },
+    {
+      "folder": "11. Medicine Reminders (/medicine-reminders)",
+      "name": "DELETE - Delete Medicine Reminder",
+      "method": "DELETE",
+      "url": "/api/medicine-reminders/2",
+      "status": 200,
+      "ok": true,
+      "responsePreview": "{\"success\":true,\"message\":\"Reminder deleted\"}"
+    },
+    {
+      "folder": "12. Package Booking List (/PackageManagement)",
+      "name": "GET - List Health Packages",
+      "method": "GET",
+      "url": "/api/health-packages",
+      "status": 200,
+      "ok": true,
+      "responsePreview": "{\"success\":true,\"packages\":[]}"
+    },
+    {
+      "folder": "12. Package Booking List (/PackageManagement)",
+      "name": "POST - Create Health Package (FormData)",
+      "method": "POST",
+      "url": "/api/health-packages",
+      "status": 201,
+      "ok": true,
+      "responsePreview": "{\"success\":true,\"message\":\"Package created successfully\",\"packageId\":37}"
+    },
+    {
+      "folder": "12. Package Booking List (/PackageManagement)",
+      "name": "PUT - Update Health Package by ID",
+      "method": "PUT",
+      "url": "/api/health-packages/37",
+      "status": 200,
+      "ok": true,
+      "responsePreview": "{\"success\":true,\"message\":\"Package updated successfully\",\"package\":{\"id\":37,\"packageName\":\"Updated Cardiac Wellness Package\",\"packagePrice\":\"3299\",\"packageDescription\":\"Complete He"
+    },
+    {
+      "folder": "12. Package Booking List (/PackageManagement)",
+      "name": "PATCH - Toggle Health Package Active Status",
+      "method": "PATCH",
+      "url": "/api/health-packages/37/toggle-status",
+      "status": 200,
+      "ok": true,
+      "responsePreview": "{\"success\":true,\"message\":\"Package deactivated\",\"isActive\":0}"
+    },
+    {
+      "folder": "12. Package Booking List (/PackageManagement)",
+      "name": "DELETE - Delete Health Package by ID",
+      "method": "DELETE",
+      "url": "/api/health-packages/37",
+      "status": 200,
+      "ok": true,
+      "responsePreview": "{\"success\":true,\"message\":\"Package deleted successfully\"}"
+    },
+    {
+      "folder": "13. Prescription Delivery (/prescription-delivery)",
+      "name": "GET - List Prescription Deliveries",
+      "method": "GET",
+      "url": "/api/prescription-deliveries?page=1&limit=25",
+      "status": 200,
+      "ok": true,
+      "responsePreview": "{\"success\":true,\"deliveries\":[{\"id\":41,\"patient_id\":116,\"name\":\"Akash\",\"phone_number\":\"9570325649\",\"prescription_image\":\"prescription_1783582062920-442068530.png\",\"delivery_type\":\""
+    },
+    {
+      "folder": "13. Prescription Delivery (/prescription-delivery)",
+      "name": "POST - Create Prescription Delivery",
+      "method": "POST",
+      "url": "/api/prescription-deliveries",
+      "status": 201,
+      "ok": true,
+      "responsePreview": "{\"success\":true,\"message\":\"Prescription delivery created successfully\",\"delivery\":{\"id\":44,\"patient_id\":97,\"name\":\"Akash Kumar\",\"phone_number\":\"9876543210\",\"prescription_image\":nul"
+    },
+    {
+      "folder": "13. Prescription Delivery (/prescription-delivery)",
+      "name": "PUT - Update Prescription Delivery Status",
+      "method": "PUT",
+      "url": "/api/prescription-deliveries/44/status",
+      "status": 200,
+      "ok": true,
+      "responsePreview": "{\"success\":true,\"message\":\"Status updated\",\"delivery\":{\"id\":44,\"patient_id\":97,\"name\":\"Akash Kumar\",\"phone_number\":\"9876543210\",\"prescription_image\":null,\"delivery_type\":\"home_deli"
+    },
+    {
+      "folder": "13. Prescription Delivery (/prescription-delivery)",
+      "name": "DELETE - Delete Prescription Delivery by ID",
+      "method": "DELETE",
+      "url": "/api/prescription-deliveries/44",
+      "status": 200,
+      "ok": true,
+      "responsePreview": "{\"success\":true,\"message\":\"Deleted successfully\"}"
+    },
+    {
+      "folder": "14. Doctor Wise Appointments (/doctor-wise-appointments)",
+      "name": "GET - List All Doctor Appointments",
+      "method": "GET",
+      "url": "/api/appointments?page=1&limit=25",
+      "status": 200,
+      "ok": true,
+      "responsePreview": "{\"success\":true,\"count\":0,\"appointments\":[]}"
+    },
+    {
+      "folder": "14. Doctor Wise Appointments (/doctor-wise-appointments)",
+      "name": "GET - List Active Doctors (Mobile App)",
+      "method": "GET",
+      "url": "/api/v1/patient/doctors",
+      "status": 200,
+      "ok": true,
+      "responsePreview": "{\"success\":true,\"doctors\":[],\"total\":0,\"onlineVideoCount\":0}"
+    },
+    {
+      "folder": "15. Generic Medicine Management (/GenericMedicineManagement)",
+      "name": "GET - Search Generic Medicines",
+      "method": "GET",
+      "url": "/api/generic-medicines?search=Paracetamol&page=1&limit=25",
+      "status": 200,
+      "ok": true,
+      "responsePreview": "{\"success\":true,\"data\":[],\"pagination\":{\"currentPage\":1,\"itemsPerPage\":25,\"totalItems\":0,\"totalPages\":1}}"
+    },
+    {
+      "folder": "15. Generic Medicine Management (/GenericMedicineManagement)",
+      "name": "POST - Create Generic Medicine Record",
+      "method": "POST",
+      "url": "/api/generic-medicines",
+      "status": 201,
+      "ok": true,
+      "responsePreview": "{\"success\":true,\"message\":\"Medicine created successfully\",\"data\":{\"id\":3,\"name\":\"Test Atorva 10mg\",\"generic_name\":\"Atorvastatin 10mg\",\"manufacturer\":\"Cipla Ltd\",\"strength\":\"10mg\",\""
+    },
+    {
+      "folder": "15. Generic Medicine Management (/GenericMedicineManagement)",
+      "name": "PUT - Update Generic Medicine by ID",
+      "method": "PUT",
+      "url": "/api/generic-medicines/3",
+      "status": 200,
+      "ok": true,
+      "responsePreview": "{\"success\":true,\"message\":\"Medicine updated successfully\",\"data\":{\"id\":3,\"name\":\"Test Atorva 10mg\",\"generic_name\":\"Atorvastatin 10mg\",\"manufacturer\":\"Cipla Ltd\",\"strength\":\"10mg\",\""
+    },
+    {
+      "folder": "15. Generic Medicine Management (/GenericMedicineManagement)",
+      "name": "PATCH - Toggle Generic Medicine Active Status",
+      "method": "PATCH",
+      "url": "/api/generic-medicines/3/status",
+      "status": 200,
+      "ok": true,
+      "responsePreview": "{\"success\":true,\"message\":\"Medicine marked Inactive\",\"data\":{\"id\":3,\"name\":\"Test Atorva 10mg\",\"generic_name\":\"Atorvastatin 10mg\",\"manufacturer\":\"Cipla Ltd\",\"strength\":\"10mg\",\"dosag"
+    },
+    {
+      "folder": "15. Generic Medicine Management (/GenericMedicineManagement)",
+      "name": "DELETE - Delete Generic Medicine by ID",
+      "method": "DELETE",
+      "url": "/api/generic-medicines/3",
+      "status": 200,
+      "ok": true,
+      "responsePreview": "{\"success\":true,\"message\":\"Medicine deleted successfully\"}"
+    },
+    {
+      "folder": "16. App Settings & Video / WhatsApp (/app-settings)",
+      "name": "GET - Telemedicine Video Providers Settings",
+      "method": "GET",
+      "url": "/api/video-providers",
+      "status": 500,
+      "ok": false,
+      "responsePreview": "{\"success\":false,\"message\":\"\\nInvalid `prisma.$queryRawUnsafe()` invocation:\\n\\n\\nRaw query failed. Code: `42703`. Message: `column \\\"priority\\\" does not exist`\"}"
+    },
+    {
+      "folder": "16. App Settings & Video / WhatsApp (/app-settings)",
+      "name": "GET - WhatsApp Notification Settings",
+      "method": "GET",
+      "url": "/api/whatsapp-settings",
+      "status": 200,
+      "ok": true,
+      "responsePreview": "{\"success\":true,\"data\":{\"id\":1,\"connectionType\":\"qr_code\",\"baseUrl\":\"http://72.61.225.7:5051\",\"phoneId\":\"6a50d46abd9f8c392f6e11be\",\"wabaPhoneNumberId\":\"\",\"wabaWhatsappBusinessId\":\""
+    },
+    {
+      "folder": "17. Mobile App Patient APIs (Bearer Token)",
+      "name": "GET - Mobile App Ambulances",
+      "method": "GET",
+      "url": "/api/v1/patient/ambulances",
+      "status": 200,
+      "ok": true,
+      "responsePreview": "{\"success\":true,\"ambulances\":[{\"id\":50,\"name\":\"Naban BLS Ambulance\",\"logo\":null,\"image\":null},{\"id\":46,\"name\":\"Ambulance \",\"logo\":\"/uploads/ambulance/ambulance-1783579491307-530153"
+    },
+    {
+      "folder": "17. Mobile App Patient APIs (Bearer Token)",
+      "name": "GET - Mobile App Health Packages",
+      "method": "GET",
+      "url": "/api/v1/patient/health-packages",
+      "status": 200,
+      "ok": true,
+      "responsePreview": "{\"success\":true,\"packages\":[{\"id\":16,\"packageName\":\"Health Checkup Basic\",\"packagePrice\":\"499\",\"packageDescription\":\"A health checkup is a preventive medical examination performed "
+    },
+    {
+      "folder": "17. Mobile App Patient APIs (Bearer Token)",
+      "name": "GET - Mobile App Diagnostic Tests",
+      "method": "GET",
+      "url": "/api/v1/patient/diagnostic-tests",
+      "status": 200,
+      "ok": true,
+      "responsePreview": "{\"success\":true,\"tests\":[{\"id\":1768,\"name\":\"\\tERYTHROPOIETIN; EPO\",\"code\":\"R018\",\"rate\":2500,\"delivery\":\"\",\"deliveryAfter\":null,\"subDepartmentId\":5},{\"id\":1717,\"name\":\" AUTOIMMUNE "
+    },
+    {
+      "folder": "17. Mobile App Patient APIs (Bearer Token)",
+      "name": "GET - Mobile App Nursing Packages",
+      "method": "GET",
+      "url": "/api/v1/patient/nursing-packages",
+      "status": 200,
+      "ok": true,
+      "responsePreview": "{\"success\":true,\"packages\":[{\"id\":19,\"package_name\":\"1 day\",\"category\":\"HOURLY NUSRE\",\"duration\":\"24\",\"price\":\"500\",\"description\":\"Jhjhjhjh\",\"service_type\":\"[\\\"Home\\\"]\"},{\"id\":35,\""
+    },
+    {
+      "folder": "17. Mobile App Patient APIs (Bearer Token)",
+      "name": "GET - Mobile App Patient Notifications",
+      "method": "GET",
+      "url": "/api/v1/patient/notifications",
+      "status": 200,
+      "ok": true,
+      "responsePreview": "{\"success\":true,\"data\":[{\"id\":6,\"hospital_id\":null,\"title\":\"🚑 Driver Assigned for Pickup #80\",\"description\":\"Driver Dipak Kumar (9832778899) assigned. Vehicle: WB 12 CD 9012.\",\"re"
+    },
+    {
+      "folder": "17. Mobile App Patient APIs (Bearer Token)",
+      "name": "POST - Patient Signout (Final Step)",
+      "method": "POST",
+      "url": "/api/v1/patient-auth/signout",
+      "status": 200,
+      "ok": true,
+      "responsePreview": "{\"success\":true,\"message\":\"Signed out.\",\"scope\":\"token\"}"
+    }
+  ]
+}

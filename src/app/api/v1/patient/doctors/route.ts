@@ -1,0 +1,121 @@
+import { NextResponse } from 'next/server'
+import { prisma } from '@/lib/prisma'
+import { getPatientSession } from '@/lib/patient-session'
+import { legacyCatalogBelongsTo } from '@/lib/patient-auth'
+import { resolveCatalogHospital } from '@/lib/patient-auth'
+
+export const dynamic = 'force-dynamic'
+
+/**
+ * `GET /api/v1/patient/doctors` - doctors available for booking in the patient
+ * portal (`/patient` "Book Visit" tab). Same source as the staff
+ * `/doctor-wise-appointments` directory (`telemedicine_doctors`, status `on`):
+ * all doctors plus the `⚡ Online Video` subset, with public fields only (no
+ * emails, phone numbers or usernames). Hospital-scoped via `?hospital_id`
+ * (defaults to the patient's home hospital): this hospital's doctors plus
+ * platform-shared entries. Public route (portal session only, no
+ * hospital login).
+ */
+export async function GET(request: Request) {
+  const session = await getPatientSession()
+  if (!session) {
+    return NextResponse.json({ success: false, message: 'Not signed in' }, { status: 401 })
+  }
+
+  const authHeader = request.headers.get('authorization') ?? ''
+  const accessToken = authHeader.toLowerCase().startsWith('bearer ')
+    ? authHeader.slice(7).trim()
+    : ''
+
+  const requested = Number(new URL(request.url).searchParams.get('hospital_id'))
+  const hospitalId = await resolveCatalogHospital(
+    session,
+    Number.isInteger(requested) && requested > 0 ? requested : null
+  )
+
+  const includeLegacy = await legacyCatalogBelongsTo(hospitalId)
+
+  try {
+    const rows = await prisma.$queryRawUnsafe<
+      Array<{
+        id: number
+        doctor_name: string
+        qualification: string | null
+        department_name: string | null
+        online_rate: number
+        offline_rate: number
+        on_call: string | null
+        experience: string | null
+        area_of_expertise: string | null
+        legacy_doctor_id: number | null
+        photo: string | null
+        photo_url: string | null
+        profile_pic_status: string | null
+      }>
+    >(
+      `SELECT
+        id,
+        doctor_name,
+        qualification,
+        department_name,
+        COALESCE(online_rate, 0)::float8 AS online_rate,
+        COALESCE(offline_rate, 0)::float8 AS offline_rate,
+        on_call,
+        experience,
+        area_of_expertise,
+        legacy_doctor_id,
+        photo,
+        photo_url,
+        profile_pic_status
+      FROM telemedicine_doctors
+      WHERE status = 'on'
+      ${hospitalId === null ? '' : `AND (hospital_id = $1${includeLegacy ? ' OR hospital_id IS NULL' : ''})`}
+      ORDER BY sl_no ASC, id ASC`,
+      ...(hospitalId === null ? [] : [hospitalId])
+    )
+    const ONLINE_VIDEO_LEGACY = new Set([2742, 252, 7448, 8477])
+    const ONLINE_VIDEO_IDS = new Set([1, 37, 60, 68])
+    const doctors = rows.map((d) => {
+      const onlineRate = Number(d.online_rate ?? 0)
+      const onCall = String(d.on_call ?? '')
+      const isOnlineVideo =
+        onlineRate > 0 ||
+        onCall === 'On Call' ||
+        onCall === 'Yes' ||
+        ONLINE_VIDEO_LEGACY.has(Number(d.legacy_doctor_id)) ||
+        ONLINE_VIDEO_IDS.has(Number(d.id))
+      const hasPhoto =
+        d.profile_pic_status === 'Yes' ||
+        Boolean(d.photo_url && d.photo_url.trim()) ||
+        Boolean(d.photo && String(d.photo).trim())
+      const photoPath = hasPhoto
+        ? `/api/v1/patient/doctors/${d.id}/photo${accessToken ? `?token=${encodeURIComponent(accessToken)}` : ''}`
+        : null
+      return {
+        id: d.id,
+        doctor_name: d.doctor_name,
+        qualification: d.qualification ?? '',
+        speciality: d.department_name ?? '',
+        online_rate: onlineRate,
+        offline_rate: Number(d.offline_rate ?? 0),
+        on_call: d.on_call ?? 'No',
+        experience: d.experience ?? '',
+        area_of_expertise: d.area_of_expertise ?? '',
+        legacy_doctor_id: d.legacy_doctor_id,
+        photo: photoPath,
+        photo_url: photoPath,
+        image: photoPath,
+        hasPhoto,
+        isOnlineVideo,
+      }
+    })
+    return NextResponse.json({
+      success: true,
+      doctors,
+      total: doctors.length,
+      onlineVideoCount: doctors.filter((d) => d.isOnlineVideo).length,
+    })
+  } catch {
+    return NextResponse.json({ success: false, message: 'Could not load doctors' }, { status: 500 })
+  }
+}

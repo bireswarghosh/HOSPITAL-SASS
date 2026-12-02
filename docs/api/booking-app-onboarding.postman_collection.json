@@ -1,0 +1,357 @@
+{
+  "info": {
+    "name": "Hospital Booking App — Patient Onboarding",
+    "description": "Patient registration flow:\nStep 1 → Resolve Hospital\nStep 2 → Signup\nStep 3 → Signin\n\nAccess token auto-saves after signup/signin.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://127.0.0.1:3000",
+      "type": "string"
+    },
+    {
+      "key": "access_token",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "hospital_code",
+      "value": "LORDS",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "Step 1 — Resolve Hospital",
+      "item": [
+        {
+          "name": "GET Resolve Hospital (LORDS)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/hospitals/resolve?code={{hospital_code}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "hospitals", "resolve"],
+              "query": [
+                {
+                  "key": "code",
+                  "value": "{{hospital_code}}",
+                  "description": "হসপিটাল কোড (বিলে বা কার্ডে পাওয়া যাবে)"
+                }
+              ]
+            },
+            "description": "হসপিটাল কোড দিয়ে হসপিটালের নাম ও details পাও।\n\nPublic route — কোনো token লাগবে না।\nRate limit: 30 req / IP / 15 min"
+          },
+          "response": [
+            {
+              "name": "200 — Hospital Found",
+              "status": "OK",
+              "code": 200,
+              "header": [{ "key": "Content-Type", "value": "application/json" }],
+              "body": "{\n  \"success\": true,\n  \"data\": {\n    \"id\": 2,\n    \"code\": \"LORDS\",\n    \"name\": \"LORDS HEALTH CARE (NURSING HOME)\",\n    \"logo\": \"/assets/lords.png?t=1782839128742\",\n    \"image\": \"/assets/lords.png?t=1782839128742\",\n    \"logoUrl\": \"/assets/lords.png?t=1782839128742\",\n    \"city\": \"Howrah\"\n  }\n}"
+            },
+            {
+              "name": "404 — Hospital Not Found",
+              "status": "Not Found",
+              "code": 404,
+              "header": [{ "key": "Content-Type", "value": "application/json" }],
+              "body": "{\n  \"success\": false,\n  \"message\": \"Hospital ID not recognised. Check the ID printed on your bill and try again.\"\n}"
+            },
+            {
+              "name": "429 — Rate Limited",
+              "status": "Too Many Requests",
+              "code": 429,
+              "header": [
+                { "key": "Content-Type", "value": "application/json" },
+                { "key": "Retry-After", "value": "900" }
+              ],
+              "body": "{\n  \"success\": false,\n  \"message\": \"Too many attempts. Please try again later.\"\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Step 2 — Patient Signup",
+      "item": [
+        {
+          "name": "POST Signup (with hospital code)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const res = pm.response.json();",
+                  "if (res.access_token) {",
+                  "    pm.collectionVariables.set('access_token', res.access_token);",
+                  "    console.log('✅ access_token saved:', res.access_token.slice(0, 30) + '...');",
+                  "}",
+                  "",
+                  "pm.test('Status 201', () => pm.response.to.have.status(201));",
+                  "pm.test('Has access_token', () => pm.expect(res.access_token).to.be.a('string'));",
+                  "pm.test('Has patient.id', () => pm.expect(res.patient.id).to.be.a('number'));",
+                  "pm.test('Hospital linked', () => pm.expect(res.hospital).to.not.be.null);"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"fullName\": \"Rahul Das\",\n  \"email\": \"rahul.das@example.com\",\n  \"countryCode\": \"+91\",\n  \"mobileNo\": \"9999999999\",\n  \"gender\": \"Male\",\n  \"password\": \"patient123\",\n  \"confirmPassword\": \"patient123\",\n  \"hospital_code\": \"{{hospital_code}}\",\n  \"fcm_token\": \"fcm-device-token-here\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/patient-auth/signup",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "patient-auth", "signup"]
+            },
+            "description": "হসপিটাল কোড সহ নতুন patient registration।\n\nSuccessful signup-এ access_token automatically collection variable-এ save হয়ে যাবে।\n\nPublic route — কোনো token লাগবে না।"
+          },
+          "response": [
+            {
+              "name": "201 — Signup Successful",
+              "status": "Created",
+              "code": 201,
+              "header": [{ "key": "Content-Type", "value": "application/json" }],
+              "body": "{\n  \"success\": true,\n  \"message\": \"Signup successful. You are signed in.\",\n  \"token\": \"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...\",\n  \"access_token\": \"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...\",\n  \"refresh_token\": \"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...\",\n  \"token_type\": \"Bearer\",\n  \"expires_in\": 3600,\n  \"refresh_expires_in\": 604800,\n  \"patient\": {\n    \"id\": 139,\n    \"fullName\": \"Rahul Das\",\n    \"email\": \"rahul.das@example.com\",\n    \"countryCode\": \"+91\",\n    \"mobileNo\": \"9999999999\",\n    \"gender\": \"Male\",\n    \"fcm_token\": \"fcm-device-token-here\"\n  },\n  \"hospital\": {\n    \"id\": 2,\n    \"code\": \"LORDS\",\n    \"name\": \"LORDS HEALTH CARE (NURSING HOME)\",\n    \"logo\": \"/assets/lords.png?t=1782839128742\",\n    \"image\": \"/assets/lords.png?t=1782839128742\",\n    \"logoUrl\": \"/assets/lords.png?t=1782839128742\",\n    \"city\": \"Howrah\"\n  }\n}"
+            },
+            {
+              "name": "409 — Email Already Registered",
+              "status": "Conflict",
+              "code": 409,
+              "header": [{ "key": "Content-Type", "value": "application/json" }],
+              "body": "{\n  \"message\": \"Email already registered\"\n}"
+            },
+            {
+              "name": "400 — Invalid Hospital Code",
+              "status": "Bad Request",
+              "code": 400,
+              "header": [{ "key": "Content-Type", "value": "application/json" }],
+              "body": "{\n  \"message\": \"Hospital ID \\\"XXXX\\\" is not recognised. Check the ID and try again.\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "POST Signup (without hospital code)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const res = pm.response.json();",
+                  "if (res.access_token) {",
+                  "    pm.collectionVariables.set('access_token', res.access_token);",
+                  "    console.log('✅ access_token saved');",
+                  "}",
+                  "pm.test('Status 201', () => pm.response.to.have.status(201));",
+                  "pm.test('Hospital is null', () => pm.expect(res.hospital).to.be.null);"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"fullName\": \"Priya Sharma\",\n  \"email\": \"priya.sharma@example.com\",\n  \"countryCode\": \"+91\",\n  \"mobileNo\": \"8888888888\",\n  \"gender\": \"Female\",\n  \"password\": \"mypassword123\",\n  \"confirmPassword\": \"mypassword123\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/patient-auth/signup",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "patient-auth", "signup"]
+            },
+            "description": "হসপিটাল কোড ছাড়া registration — unlinked account তৈরি হবে।\nপরে হসপিটাল receptionist mobile number দিয়ে link করে দেবে।"
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Step 3 — Patient Signin",
+      "item": [
+        {
+          "name": "POST Signin (with hospital code)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const res = pm.response.json();",
+                  "if (res.access_token) {",
+                  "    pm.collectionVariables.set('access_token', res.access_token);",
+                  "    console.log('✅ access_token saved:', res.access_token.slice(0, 30) + '...');",
+                  "}",
+                  "",
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Signin successful', () => pm.expect(res.message).to.equal('Signin successful'));",
+                  "pm.test('Has access_token', () => pm.expect(res.access_token).to.be.a('string'));",
+                  "pm.test('Has refresh_token', () => pm.expect(res.refresh_token).to.be.a('string'));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"mobileNo\": \"9999999999\",\n  \"password\": \"patient123\",\n  \"hospital_code\": \"{{hospital_code}}\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/patient-auth/signin",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "patient-auth", "signin"]
+            },
+            "description": "হসপিটাল কোড সহ login।\n\nSuccessful signin-এ access_token automatically collection variable-এ save হয়ে যাবে।\n\nRate limit: 5 attempts / IP+mobile / 15 min"
+          },
+          "response": [
+            {
+              "name": "200 — Signin Successful",
+              "status": "OK",
+              "code": 200,
+              "header": [{ "key": "Content-Type", "value": "application/json" }],
+              "body": "{\n  \"message\": \"Signin successful\",\n  \"token\": \"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...\",\n  \"access_token\": \"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...\",\n  \"refresh_token\": \"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...\",\n  \"token_type\": \"Bearer\",\n  \"expires_in\": 3600,\n  \"refresh_expires_in\": 604800,\n  \"patient\": {\n    \"id\": 139,\n    \"fullName\": \"Rahul Das\",\n    \"email\": \"rahul.das@example.com\",\n    \"countryCode\": \"+91\",\n    \"mobileNo\": \"9999999999\",\n    \"gender\": \"Male\",\n    \"bloodGroup\": \"B+\",\n    \"age\": 32,\n    \"weight\": 70,\n    \"image\": null,\n    \"fcm_token\": \"fcm-device-token-here\",\n    \"hospitalId\": 2,\n    \"hospitalCode\": \"LORDS\",\n    \"hospital\": {\n      \"id\": 2,\n      \"code\": \"LORDS\",\n      \"name\": \"LORDS HEALTH CARE (NURSING HOME)\",\n      \"logo\": \"/assets/lords.png?t=1782839128742\",\n      \"image\": \"/assets/lords.png?t=1782839128742\",\n      \"logoUrl\": \"/assets/lords.png?t=1782839128742\",\n      \"city\": \"Howrah\"\n    }\n  }\n}"
+            },
+            {
+              "name": "401 — Invalid Credentials",
+              "status": "Unauthorized",
+              "code": 401,
+              "header": [{ "key": "Content-Type", "value": "application/json" }],
+              "body": "{\n  \"message\": \"Invalid credentials\"\n}"
+            },
+            {
+              "name": "403 — Account Deactivated",
+              "status": "Forbidden",
+              "code": 403,
+              "header": [{ "key": "Content-Type", "value": "application/json" }],
+              "body": "{\n  \"message\": \"Account is deactivated. Please contact support.\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "POST Signin (without hospital code)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const res = pm.response.json();",
+                  "if (res.access_token) {",
+                  "    pm.collectionVariables.set('access_token', res.access_token);",
+                  "}",
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"mobileNo\": \"9999999999\",\n  \"password\": \"patient123\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/patient-auth/signin",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "patient-auth", "signin"]
+            },
+            "description": "হসপিটাল কোড ছাড়া login।"
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Password Reset",
+      "item": [
+        {
+          "name": "POST Forgot Password",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"rahul.das@example.com\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/patient-auth/forgot-password",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "patient-auth", "forgot-password"]
+            },
+            "description": "Password reset link email-এ পাঠাবে।\nEmail exist করুক বা না করুক — response সবসময় same (security).\nRate limit: 5 req / IP / 15 min"
+          },
+          "response": [
+            {
+              "name": "200 — Link Sent",
+              "status": "OK",
+              "code": 200,
+              "header": [{ "key": "Content-Type", "value": "application/json" }],
+              "body": "{\n  \"success\": true,\n  \"message\": \"If that email is registered, a patient password reset link is on its way. The link expires in 30 minutes.\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "POST Reset Password",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"token\": \"paste-token-from-email-here\",\n  \"password\": \"newpassword123\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/patient-auth/reset-password",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "patient-auth", "reset-password"]
+            },
+            "description": "Email-এ পাওয়া token দিয়ে নতুন password set করো।\nToken একবারই use করা যাবে।"
+          },
+          "response": [
+            {
+              "name": "200 — Password Updated",
+              "status": "OK",
+              "code": 200,
+              "header": [{ "key": "Content-Type", "value": "application/json" }],
+              "body": "{\n  \"success\": true,\n  \"message\": \"Password updated. You can sign in with your new password.\",\n  \"patient\": {\n    \"id\": 139,\n    \"fullName\": \"Rahul Das\",\n    \"email\": \"rahul.das@example.com\"\n  }\n}"
+            },
+            {
+              "name": "400 — Invalid Token",
+              "status": "Bad Request",
+              "code": 400,
+              "header": [{ "key": "Content-Type", "value": "application/json" }],
+              "body": "{\n  \"success\": false,\n  \"message\": \"Reset link is invalid or has expired.\"\n}"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

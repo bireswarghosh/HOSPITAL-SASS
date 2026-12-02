@@ -1,0 +1,10 @@
+import { PrismaClient } from '@prisma/client';
+const prisma = new PrismaClient();
+const auth = await prisma.authentication.count();
+const cases = await prisma.case01.count();
+const sample = await prisma.authentication.findFirst({ select: { UserId: true, UserName: true, Admin: true } });
+console.log('PG CONNECT OK');
+console.log('authentication rows :', auth);
+console.log('case01 rows         :', cases);
+console.log('sample user         :', JSON.stringify(sample));
+await prisma.$disconnect();

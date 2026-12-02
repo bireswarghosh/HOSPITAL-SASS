@@ -1,0 +1,60 @@
+-- The legacy loyalty_settings table carries the full Paribar configuration
+-- (tier benefits, campaigns, follow-up/birthday bonuses). The PostgreSQL mirror
+-- only had the core earn/redeem columns. Add the missing fields so the loyalty
+-- settings screen can round-trip them.
+ALTER TABLE loyalty_settings
+  ADD COLUMN IF NOT EXISTS silver_tier_max_points integer DEFAULT 2000,
+  ADD COLUMN IF NOT EXISTS silver_discount_pct numeric(5,2) DEFAULT 5.00,
+  ADD COLUMN IF NOT EXISTS silver_benefits text,
+  ADD COLUMN IF NOT EXISTS gold_tier_max_points integer DEFAULT 7000,
+  ADD COLUMN IF NOT EXISTS gold_discount_pct numeric(5,2) DEFAULT 10.00,
+  ADD COLUMN IF NOT EXISTS gold_benefits text,
+  ADD COLUMN IF NOT EXISTS platinum_family_min_points integer DEFAULT 15000,
+  ADD COLUMN IF NOT EXISTS platinum_discount_pct numeric(5,2) DEFAULT 15.00,
+  ADD COLUMN IF NOT EXISTS platinum_benefits text,
+  ADD COLUMN IF NOT EXISTS tier_downgrade_months integer DEFAULT 12,
+  ADD COLUMN IF NOT EXISTS diagnostics_max_point_discount_pct numeric(5,2) DEFAULT 15.00,
+  ADD COLUMN IF NOT EXISTS followup_bonus_points integer DEFAULT 100,
+  ADD COLUMN IF NOT EXISTS followup_days_threshold integer DEFAULT 10,
+  ADD COLUMN IF NOT EXISTS followup_message text,
+  ADD COLUMN IF NOT EXISTS birthday_bonus_points integer DEFAULT 100,
+  ADD COLUMN IF NOT EXISTS expiry_reminder_days integer DEFAULT 30,
+  ADD COLUMN IF NOT EXISTS campaign_dept character varying(100) DEFAULT 'Cardiology',
+  ADD COLUMN IF NOT EXISTS campaign_multiplier numeric(5,2) DEFAULT 2.00,
+  ADD COLUMN IF NOT EXISTS campaign_is_active smallint DEFAULT 1,
+  ADD COLUMN IF NOT EXISTS campaign_text text,
+  ADD COLUMN IF NOT EXISTS bill_footer_message text,
+  ADD COLUMN IF NOT EXISTS senior_corporate_annual_fee numeric(10,2) DEFAULT 199.00,
+  ADD COLUMN IF NOT EXISTS senior_corporate_welcome_points integer DEFAULT 100,
+  ADD COLUMN IF NOT EXISTS family_floater_max_members integer DEFAULT 5;
+
+-- Bring existing rows in line with the live MySQL configuration.
+UPDATE loyalty_settings
+SET
+  redeem_point_value_inr = 0.25,
+  gold_tier_min_points = 2001,
+  platinum_tier_min_points = 7001,
+  silver_tier_max_points = 2000,
+  silver_discount_pct = 5.00,
+  silver_benefits = COALESCE(silver_benefits, '5% off on Lab, Pharmacy. Free BP/Weight/BMI on every visit.'),
+  gold_tier_max_points = 7000,
+  gold_discount_pct = 10.00,
+  gold_benefits = COALESCE(gold_benefits, '10% off on Lab/Pharmacy, 1 Free Specialist Tele-consult / year, Priority billing queue.'),
+  platinum_family_min_points = 15000,
+  platinum_discount_pct = 15.00,
+  platinum_benefits = COALESCE(platinum_benefits, 'Free annual basic screening worth Rs.1500, 15% off on all diagnostics, Free Diet / Physio assessment, Room upgrade (if available) on IPD.'),
+  tier_downgrade_months = 12,
+  diagnostics_max_point_discount_pct = 15.00,
+  followup_bonus_points = 100,
+  followup_days_threshold = 10,
+  followup_message = COALESCE(followup_message, 'Please come for follow-up within 10 days to earn 100 points and maintain Gold status.'),
+  birthday_bonus_points = 100,
+  expiry_reminder_days = 30,
+  campaign_dept = COALESCE(campaign_dept, 'Cardiology'),
+  campaign_multiplier = 2.00,
+  campaign_is_active = 1,
+  campaign_text = COALESCE(campaign_text, 'Earn 2X points for Cardiology screening this week.'),
+  bill_footer_message = COALESCE(bill_footer_message, 'Points printed on bill + WhatsApp auto-sent.'),
+  senior_corporate_annual_fee = 199.00,
+  senior_corporate_welcome_points = 100,
+  family_floater_max_members = 5;

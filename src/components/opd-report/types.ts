@@ -1,0 +1,128 @@
+export type ChargeItem = {
+  OtherChId?: number | null
+  ChargeName?: string | null
+  OtherCharge?: string | null
+  Qty?: number | null
+  Amount?: number | null
+  Rate?: number | null
+  UNIT?: string | null
+}
+
+/**
+ * Flat, permissive row shape shared by all three OPD report tabs. The legacy
+ * page treated every response as a loosely typed object, so a single type keeps
+ * the ported filtering/grouping logic identical.
+ */
+export type ReportRow = {
+  // --- Visit Entry (patientvisit) ---
+  PVisitId?: number | null
+  PVisitDate?: string | null
+  Rate?: number | null
+  VisitTypeId?: number | null
+  UserId?: number | null
+  Discount?: number | null
+  TotAmount?: number | null
+  AdvAmt?: number | null
+  ServiceCh?: number | null
+  RegCh?: number | null
+  SpecialityId?: number | null
+  DoctorId?: number | null
+  PaymentType?: number | string | null
+  Cheque?: string | null
+  RecAmt?: number | null
+  DueAmt?: number | null
+  FinalRecAmt?: number | null
+  Narration?: string | null
+  DoctorName?: string | null
+  SpecialityName?: string | null
+  VisitTypeName?: string | null
+  UserName?: string | null
+
+  // --- OPD Other Charges (outdoorbillmst / outdoorbilldtl) ---
+  OutBillId?: string | null
+  OutBillNo?: string | null
+  OutBillDate?: string | null
+  Amount?: number | null
+  DiscAmt?: number | null
+  GTotal?: number | null
+  paidamt?: number | null
+  dueamt?: number | null
+  department?: number | null
+  items?: ChargeItem[]
+
+  // --- Patient registration (patientregistration) ---
+  RegistrationId?: string | null
+  RegistrationNo?: string | null
+  RegistrationDate?: string | null
+  RegDate?: string | null
+  PatientName?: string | null
+  PhoneNo?: string | null
+  Age?: number | string | null
+  Sex?: string | null
+  Add1?: string | null
+  Add2?: string | null
+  Add3?: string | null
+  GurdianName?: string | null
+  billCount?: number | null
+
+  // --- Cards & Loyalty privilege usage (health_card_usage_logs ∪ loyalty_ledger) ---
+  type?: 'HEALTH_CARD' | 'LOYALTY_POINTS' | null
+  date?: string | null
+  bill_no?: string | null
+  patient_name?: string | null
+  phone_no?: string | null
+  card_number?: string | null
+  plan_name?: string | null
+  original_amount?: number | null
+  discount_amount?: number | null
+  payable_amount?: number | null
+  benefit_details?: string | null
+  served_by?: string | null
+}
+
+export type Speciality = { SpecialityId: number; Speciality: string | null }
+export type Doctor = { DoctorId: number; Doctor: string | null }
+export type OtherCharge = { OtherChId: number; OtherCharge: string | null }
+
+export type TabId = 'visit' | 'otherCharges' | 'tableData' | 'cardReport'
+
+export type ReportSummary = {
+  totalRecords: number
+  totalAmount?: number
+  totalRegCh?: number
+  totalServiceCh?: number
+  totalDiscount?: number
+  totalRecAmt?: number
+  totalDue?: number
+  totalGTotal?: number
+  totalPaid?: number
+  totalDisc?: number
+  /** Cards & Loyalty tab extras. */
+  totalOriginal?: number
+  totalHealthCardDisc?: number
+  totalLoyaltyDisc?: number
+  uniquePatients?: number
+}
+
+export type PaymentBreakdown = {
+  cash: number
+  cheque: number
+  card: number
+  upi: number
+  online: number
+}
+
+export const PAYMENT_LABELS: Record<string, string> = {
+  '0': 'Cash',
+  '1': 'Cheque',
+  '2': 'Card',
+  '3': 'UPI',
+  '4': 'Online',
+}
+
+export const TABS: { id: TabId; label: string; icon: string }[] = [
+  { id: 'visit', label: 'Visit Entry', icon: '🏥' },
+  { id: 'otherCharges', label: 'OPD Other Charges', icon: '💰' },
+  { id: 'tableData', label: 'Patient Table', icon: '📋' },
+  { id: 'cardReport', label: 'Cards & Loyalty Privileges', icon: '💳' },
+]

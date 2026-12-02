@@ -1,0 +1,3386 @@
+/* Scoped theme glue for the ported PackageManagement page. */
+
+/* ---------- Page hero ---------- */
+.legacy-pm .pm-hero {
+  position: relative;
+  overflow: hidden;
+  border-radius: 22px;
+  padding: 26px 28px;
+  color: #fff;
+  background:
+    radial-gradient(120% 160% at 100% 0%, rgba(217, 70, 239, 0.45) 0%, transparent 55%),
+    radial-gradient(100% 140% at 0% 100%, rgba(34, 211, 238, 0.32) 0%, transparent 55%),
+    linear-gradient(135deg, #1e1b4b 0%, #4c1d95 55%, #6d28d9 100%);
+  box-shadow: 0 28px 65px -30px rgba(76, 29, 149, 0.85);
+}
+
+.legacy-pm .pm-hero::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.07) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.07) 1px, transparent 1px);
+  background-size: 34px 34px;
+  mask-image: radial-gradient(ellipse 80% 100% at 50% 0%, #000 30%, transparent 100%);
+  pointer-events: none;
+}
+
+.legacy-pm .pm-hero-orb {
+  position: absolute;
+  border-radius: 999px;
+  filter: blur(60px);
+  opacity: 0.6;
+  pointer-events: none;
+  animation: pm-float 9s ease-in-out infinite;
+}
+
+.legacy-pm .pm-hero-orb-1 {
+  width: 260px;
+  height: 260px;
+  top: -130px;
+  right: -60px;
+  background: rgba(168, 85, 247, 0.65);
+}
+
+.legacy-pm .pm-hero-orb-2 {
+  width: 220px;
+  height: 220px;
+  bottom: -140px;
+  left: 35%;
+  background: rgba(34, 211, 238, 0.4);
+  animation-delay: -3s;
+}
+
+.legacy-pm .pm-hero-content {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 18px;
+}
+
+.legacy-pm .pm-hero-copy {
+  min-width: 240px;
+  flex: 1 1 420px;
+}
+
+.legacy-pm .pm-hero-eyebrow {
+  display: inline-block;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: #c4b5fd;
+}
+
+.legacy-pm .pm-hero-title {
+  margin: 6px 0 4px;
+  font-size: 30px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: #fff;
+}
+
+.legacy-pm .pm-hero-title span {
+  background: linear-gradient(90deg, #c4b5fd, #67e8f9);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.legacy-pm .pm-hero-sub {
+  margin: 0;
+  max-width: 620px;
+  font-size: 13px;
+  line-height: 1.55;
+  color: rgba(226, 232, 240, 0.85);
+}
+
+.legacy-pm .pm-hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-left: auto;
+}
+
+.legacy-pm .pm-hero-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border-radius: 12px;
+  padding: 10px 16px;
+  font-size: 12px;
+  font-weight: 800;
+  border: 1px solid transparent;
+  transition: transform 0.16s ease, box-shadow 0.16s ease, background 0.16s ease;
+  white-space: nowrap;
+}
+
+.legacy-pm .pm-hero-btn:active {
+  transform: scale(0.97);
+}
+
+.legacy-pm .pm-hero-btn-ghost {
+  color: #e2e8f0;
+  border-color: rgba(255, 255, 255, 0.24);
+  background: rgba(255, 255, 255, 0.08);
+  backdrop-filter: blur(8px);
+}
+
+.legacy-pm .pm-hero-btn-ghost:hover {
+  background: rgba(255, 255, 255, 0.16);
+  color: #fff;
+}
+
+.legacy-pm .pm-hero-btn-primary {
+  color: #4c1d95;
+  background: linear-gradient(135deg, #ffffff 0%, #ede9fe 100%);
+  box-shadow: 0 12px 26px -12px rgba(0, 0, 0, 0.65);
+}
+
+.legacy-pm .pm-hero-btn-primary:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 18px 34px -14px rgba(0, 0, 0, 0.7);
+}
+
+@keyframes pm-float {
+  0%,
+  100% {
+    transform: translate(0, 0) scale(1);
+  }
+  50% {
+    transform: translate(18px, -26px) scale(1.06);
+  }
+}
+
+/* ---------- General polish ---------- */
+.legacy-pm .panel {
+  box-shadow: 0 20px 55px -32px rgba(15, 23, 42, 0.5);
+}
+
+.legacy-pm .panel .panel-header {
+  background: linear-gradient(180deg, #ffffff 0%, #fbfaff 100%);
+}
+
+.legacy-pm .card {
+  transition: transform 0.18s ease, box-shadow 0.18s ease;
+}
+
+.legacy-pm .row.mb-4.g-3 > [class*="col-"] > .card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 18px 34px -18px rgba(15, 23, 42, 0.45) !important;
+}
+
+.legacy-pm .nav-pills .nav-link {
+  border-radius: 999px;
+}
+
+.legacy-pm .nav-pills .nav-link.active {
+  background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%) !important;
+  box-shadow: 0 10px 20px -10px rgba(79, 70, 229, 0.9);
+}
+
+.legacy-pm .btn {
+  transition: transform 0.15s ease, box-shadow 0.15s ease, filter 0.15s ease;
+}
+
+.legacy-pm .btn:active {
+  transform: scale(0.98);
+}
+
+.legacy-pm .btn-primary {
+  border: 0;
+  background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%);
+  box-shadow: 0 8px 18px -8px rgba(79, 70, 229, 0.8);
+}
+
+.legacy-pm .btn-primary:hover,
+.legacy-pm .btn-primary:focus {
+  filter: brightness(1.08);
+  background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%);
+}
+
+.legacy-pm .table thead th {
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #64748b;
+  background: #f8fafc;
+}
+
+.legacy-pm .table-hover tbody tr:hover > * {
+  background-color: #f5f3ff;
+}
+
+.legacy-pm .modal-backdrop {
+  backdrop-filter: blur(3px);
+}
+
+/* ---------- Add/Edit package popup ---------- */
+.legacy-pm .pm-modal-card {
+  position: fixed;
+  z-index: 9999;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  display: flex;
+  flex-direction: column;
+  width: min(760px, calc(100vw - 32px));
+  max-height: 90vh;
+  overflow: hidden;
+  background: #fff;
+  border-radius: 22px;
+  box-shadow:
+    0 40px 90px -30px rgba(2, 6, 23, 0.55),
+    0 0 0 1px rgba(15, 23, 42, 0.06);
+  animation: pm-pop 0.22s ease-out;
+}
+
+@keyframes pm-pop {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -47%) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1);
+  }
+}
+
+.legacy-pm .pm-modal-head {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 18px 22px;
+  color: #fff;
+  background:
+    radial-gradient(120% 180% at 100% 0%, rgba(217, 70, 239, 0.5) 0%, transparent 60%),
+    linear-gradient(135deg, #312e81 0%, #6d28d9 60%, #a21caf 100%);
+}
+
+.legacy-pm .pm-modal-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 14px;
+  font-size: 18px;
+  color: #fff;
+  background: rgba(255, 255, 255, 0.16);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.25);
+}
+
+.legacy-pm .pm-modal-title-wrap {
+  min-width: 0;
+  flex: 1;
+}
+
+.legacy-pm .pm-modal-title-wrap h5 {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  color: #fff;
+}
+
+.legacy-pm .pm-modal-title-wrap small {
+  display: block;
+  margin-top: 2px;
+  font-size: 11px;
+  color: rgba(226, 232, 240, 0.8);
+}
+
+.legacy-pm .pm-modal-close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.12);
+  color: #fff;
+  transition: background 0.15s ease, transform 0.15s ease;
+}
+
+.legacy-pm .pm-modal-close:hover {
+  background: rgba(255, 255, 255, 0.28);
+  transform: rotate(90deg);
+}
+
+.legacy-pm .pm-modal-body {
+  min-height: 0;
+  overflow-y: auto;
+  padding: 22px;
+  background: #fff;
+}
+
+.legacy-pm .pm-modal-body .form-control {
+  border-radius: 10px;
+  border-color: #e2e8f0;
+  background: #f8fafc;
+  font-size: 13px;
+}
+
+.legacy-pm .pm-modal-body .form-control:focus {
+  background: #fff;
+  border-color: #a78bfa;
+  box-shadow: 0 0 0 4px rgba(139, 92, 246, 0.14);
+}
+
+.legacy-pm .pm-modal-actions {
+  position: sticky;
+  bottom: -22px;
+  z-index: 2;
+  margin: 10px -22px -22px;
+  padding: 16px 22px;
+  background: #fff;
+  border-top: 1px solid #eef2f7;
+}
+
+.legacy-pm.main-content {
+  width: 100%;
+  position: relative;
+  padding: 0;
+  background: transparent;
+  color: var(--bs-body-color);
+  font-family: var(--bs-body-font-family);
+  font-size: var(--bs-body-font-size);
+  line-height: var(--bs-body-line-height);
+}
+
+.legacy-pm .panel {
+  background: #fff;
+  border-radius: 16px;
+}
+
+.legacy-pm .panel .panel-header {
+  padding: 0 20px;
+  border-bottom: 1px dashed rgba(15, 23, 42, 0.12);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  transition: 0.3s;
+}
+
+.legacy-pm .panel .panel-header h5 {
+  font-size: 20px;
+  line-height: 60px;
+  font-weight: 500;
+  color: #1e293b;
+  margin-bottom: 0;
+}
+
+.legacy-pm .panel .panel-body {
+  padding: 20px;
+}
+
+/* Right-side drawer used for Add/Edit package. */
+.legacy-pm .profile-right-sidebar {
+  position: fixed;
+  background: #fff;
+  box-shadow: -18px 0 45px rgba(15, 23, 42, 0.22);
+  transition: right 0.3s ease;
+  overflow: hidden;
+}
+
+.legacy-pm .profile-right-sidebar .top-panel {
+  height: 100%;
+  overflow: hidden;
+}
+
+.legacy-pm .profile-right-sidebar .right-bar-close {
+  position: absolute;
+  top: 10px;
+  right: 14px;
+  z-index: 30;
+  border: 0;
+  background: rgba(255, 255, 255, 0.2);
+  color: #fff;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.legacy-pm .profile-right-sidebar .right-bar-close:hover {
+  background: rgba(255, 255, 255, 0.35);
+}
+
+.legacy-pm .modal-backdrop {
+  background-color: #0f172a;
+  opacity: 0.55;
+}
+
+.legacy-pm .table > :not(caption) > * > * {
+  padding: 0.7rem 0.75rem;
+}
+
+.legacy-pm .spinner-border {
+  display: inline-block;
+  width: 2rem;
+  height: 2rem;
+  vertical-align: -0.125em;
+  border: 0.25em solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: pm-spinner 0.75s linear infinite;
+}
+
+.legacy-pm .spinner-border-sm {
+  width: 1rem;
+  height: 1rem;
+  border-width: 0.2em;
+}
+
+@keyframes pm-spinner {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* ---------- Date-range report: animated KPI cards ---------- */
+.legacy-pm .pm-report-kpi {
+  animation: pm-rise 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
+  isolation: isolate;
+}
+
+.legacy-pm .row.g-3.mb-4 > [class*="col-"]:nth-child(2) .pm-report-kpi { animation-delay: 0.05s; }
+.legacy-pm .row.g-3.mb-4 > [class*="col-"]:nth-child(3) .pm-report-kpi { animation-delay: 0.1s; }
+.legacy-pm .row.g-3.mb-4 > [class*="col-"]:nth-child(4) .pm-report-kpi { animation-delay: 0.15s; }
+.legacy-pm .row.g-3.mb-4 > [class*="col-"]:nth-child(5) .pm-report-kpi { animation-delay: 0.2s; }
+
+.legacy-pm .pm-report-kpi::before {
+  content: "";
+  position: absolute;
+  inset: -60% -30%;
+  background: linear-gradient(115deg, transparent 40%, rgba(255, 255, 255, 0.18) 50%, transparent 60%);
+  transform: translateX(-70%) rotate(6deg);
+  transition: transform 0.7s ease;
+  z-index: 0;
+  pointer-events: none;
+}
+
+.legacy-pm .pm-report-kpi:hover::before {
+  transform: translateX(70%) rotate(6deg);
+}
+
+.legacy-pm .pm-report-kpi:hover {
+  transform: translateY(-6px);
+  box-shadow: 0 22px 42px -18px rgba(15, 23, 42, 0.6);
+}
+
+@keyframes pm-rise {
+  from {
+    opacity: 0;
+    transform: translateY(16px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* ---------- Report tables: compact + nicer ---------- */
+.legacy-pm .pm-report-table {
+  font-size: 12px;
+}
+
+.legacy-pm .pm-report-table thead th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  padding: 8px 10px;
+  font-size: 10px;
+  letter-spacing: 0.07em;
+  border-bottom: 1px solid #e2e8f0;
+  white-space: nowrap;
+}
+
+.legacy-pm .pm-report-table tbody td {
+  padding: 7px 10px;
+  vertical-align: middle;
+}
+
+.legacy-pm .pm-report-table tbody tr {
+  transition: background 0.15s ease, transform 0.15s ease;
+}
+
+.legacy-pm .pm-report-table tbody tr:hover {
+  background: #f5f3ff;
+}
+
+.legacy-pm .pm-report-table .badge {
+  font-size: 10px;
+}
+
+/* ---------- Clickable image thumbs ---------- */
+.legacy-pm .pm-thumb-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  border-radius: 12px;
+  overflow: hidden;
+  cursor: zoom-in;
+  transition: transform 0.16s ease, box-shadow 0.16s ease;
+}
+
+.legacy-pm .pm-thumb-btn:hover {
+  transform: scale(1.06);
+  box-shadow: 0 10px 20px -10px rgba(124, 58, 237, 0.65);
+}
+
+.legacy-pm .pm-thumb-zoom {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(49, 46, 129, 0.55);
+  color: #fff;
+  font-size: 12px;
+  opacity: 0;
+  transition: opacity 0.16s ease;
+}
+
+.legacy-pm .pm-thumb-btn:hover .pm-thumb-zoom {
+  opacity: 1;
+}
+
+/* ---------- Image preview popup ---------- */
+.legacy-pm .pm-img-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 10010;
+  background: rgba(2, 6, 23, 0.72);
+  backdrop-filter: blur(8px);
+  animation: pm-fade 0.18s ease both;
+}
+
+.legacy-pm .pm-img-popup {
+  position: fixed;
+  z-index: 10011;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: min(680px, calc(100vw - 32px));
+  max-height: 88vh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border-radius: 22px;
+  background: #0f172a;
+  box-shadow: 0 40px 100px -24px rgba(0, 0, 0, 0.8), 0 0 0 1px rgba(255, 255, 255, 0.08);
+  animation: pm-zoom-in 0.22s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.legacy-pm .pm-img-popup-media {
+  min-height: 0;
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: radial-gradient(circle at 50% 0%, #1e293b 0%, #020617 80%);
+  padding: 14px;
+}
+
+.legacy-pm .pm-img-popup-media img {
+  max-width: 100%;
+  max-height: 66vh;
+  object-fit: contain;
+  border-radius: 12px;
+  box-shadow: 0 18px 40px -18px rgba(0, 0, 0, 0.85);
+}
+
+.legacy-pm .pm-img-popup-caption {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 20px;
+  color: #e2e8f0;
+  background: linear-gradient(180deg, rgba(30, 41, 59, 0.7), rgba(2, 6, 23, 0.95));
+}
+
+.legacy-pm .pm-img-popup-caption strong {
+  display: block;
+  font-size: 14px;
+  color: #fff;
+}
+
+.legacy-pm .pm-img-popup-caption span {
+  display: block;
+  font-size: 11px;
+  color: #94a3b8;
+}
+
+.legacy-pm .pm-img-popup-price {
+  flex-shrink: 0;
+  padding: 6px 12px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 800;
+  color: #5eead4;
+  background: rgba(20, 184, 166, 0.16);
+  border: 1px solid rgba(45, 212, 191, 0.3);
+}
+
+.legacy-pm .pm-img-popup-close {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  z-index: 2;
+  width: 34px;
+  height: 34px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  background: rgba(15, 23, 42, 0.6);
+  color: #fff;
+  backdrop-filter: blur(8px);
+  transition: transform 0.15s ease, background 0.15s ease;
+}
+
+.legacy-pm .pm-img-popup-close:hover {
+  background: rgba(239, 68, 68, 0.85);
+  transform: rotate(90deg);
+}
+
+@keyframes pm-zoom-in {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -47%) scale(0.92);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1);
+  }
+}
+
+@keyframes pm-fade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+/* ---------- Report entrance + striped progress ---------- */
+.legacy-pm .report-tab-content > .card {
+  animation: pm-rise 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.legacy-pm .report-tab-content .progress-bar {
+  background-image: linear-gradient(
+    45deg,
+    rgba(255, 255, 255, 0.18) 25%,
+    transparent 25%,
+    transparent 50%,
+    rgba(255, 255, 255, 0.18) 50%,
+    rgba(255, 255, 255, 0.18) 75%,
+    transparent 75%
+  );
+  background-size: 18px 18px;
+  animation: pm-stripes 1s linear infinite;
+}
+
+@keyframes pm-stripes {
+  to {
+    background-position: 18px 0;
+  }
+}
+
+/* Gradient outline on the report filter panel */
+.legacy-pm .report-tab-content > .card:first-of-type {
+  border: 1px solid transparent !important;
+  background:
+    linear-gradient(135deg, #ffffff 0%, #fbfaff 100%) padding-box,
+    linear-gradient(135deg, #6366f1 0%, #a855f7 50%, #22d3ee 100%) border-box !important;
+}
+
+/* Professional print action button */
+.legacy-pm .pm-print-btn {
+  color: #fff;
+  border: 0;
+  background: linear-gradient(135deg, #0f172a 0%, #4c1d95 100%);
+  box-shadow: 0 10px 22px -12px rgba(76, 29, 149, 0.9);
+}
+
+.legacy-pm .pm-print-btn:hover,
+.legacy-pm .pm-print-btn:focus {
+  color: #fff;
+  filter: brightness(1.12);
+  background: linear-gradient(135deg, #0f172a 0%, #4c1d95 100%);
+}
+
+/* Modern report card headers */
+.legacy-pm .report-tab-content .card-header {
+  background: linear-gradient(135deg, #f8fafc 0%, #eef2ff 100%) !important;
+  border-bottom: 1px solid #e2e8f0 !important;
+}
+
+/* ---------- Compact single-row neon KPI cards ---------- */
+.legacy-pm .pm-kpi-row {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  margin-left: 0;
+  margin-right: 0;
+}
+
+.legacy-pm .pm-kpi-col {
+  min-width: 0;
+}
+
+.legacy-pm .pm-kpi-card {
+  border-radius: 14px !important;
+  animation: pm-neon-pulse 3.6s ease-in-out infinite;
+}
+
+.legacy-pm .pm-kpi-card.pm-kpi-blue { --neon-rgb: 59, 130, 246; }
+.legacy-pm .pm-kpi-card.pm-kpi-violet { --neon-rgb: 139, 92, 246; }
+.legacy-pm .pm-kpi-card.pm-kpi-cyan { --neon-rgb: 2, 132, 199; }
+.legacy-pm .pm-kpi-card.pm-kpi-emerald { --neon-rgb: 16, 185, 129; }
+
+.legacy-pm .pm-kpi-col:nth-child(2) .pm-kpi-card { animation-delay: 0.45s; }
+.legacy-pm .pm-kpi-col:nth-child(3) .pm-kpi-card { animation-delay: 0.9s; }
+.legacy-pm .pm-kpi-col:nth-child(4) .pm-kpi-card { animation-delay: 1.35s; }
+
+.legacy-pm .pm-kpi-card::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.9), transparent);
+  transform: translateX(-100%);
+  animation: pm-neon-scan 2.8s linear infinite;
+  z-index: 2;
+  pointer-events: none;
+}
+
+.legacy-pm .pm-kpi-card .card-body {
+  padding: 0.85rem 0.95rem !important;
+}
+
+.legacy-pm .pm-kpi-card .display-6 {
+  font-size: 1.65rem;
+  line-height: 1;
+  letter-spacing: -0.03em;
+}
+
+.legacy-pm .pm-kpi-card .badge {
+  font-size: 8.5px !important;
+  padding: 4px 7px !important;
+  letter-spacing: 0.04em;
+}
+
+.legacy-pm .pm-kpi-card .small {
+  font-size: 9.5px !important;
+}
+
+.legacy-pm .pm-kpi-card .fs-6 {
+  font-size: 11.5px !important;
+}
+
+.legacy-pm .pm-kpi-card .rounded-circle {
+  width: 38px !important;
+  height: 38px !important;
+  flex-shrink: 0;
+}
+
+.legacy-pm .pm-kpi-card .rounded-circle i {
+  font-size: 0.9rem !important;
+}
+
+.legacy-pm .pm-kpi-card .mt-3 {
+  margin-top: 0.45rem !important;
+}
+
+.legacy-pm .pm-kpi-card .pt-3 {
+  padding-top: 0.45rem !important;
+}
+
+@keyframes pm-neon-pulse {
+  0%,
+  100% {
+    box-shadow:
+      0 0 0 1px rgba(var(--neon-rgb), 0.35),
+      0 0 12px rgba(var(--neon-rgb), 0.4),
+      0 8px 20px -12px rgba(var(--neon-rgb), 0.8);
+  }
+  50% {
+    box-shadow:
+      0 0 0 1px rgba(var(--neon-rgb), 0.7),
+      0 0 26px rgba(var(--neon-rgb), 0.75),
+      0 14px 30px -14px rgba(var(--neon-rgb), 1);
+  }
+}
+
+@keyframes pm-neon-scan {
+  0% { transform: translateX(-100%); }
+  100% { transform: translateX(100%); }
+}
+
+@media (max-width: 767.98px) {
+  .legacy-pm .pm-kpi-row {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* ---------- Quick presets ---------- */
+.legacy-pm .pm-preset-group {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  padding: 4px;
+  border-radius: 999px;
+  background: rgba(99, 102, 241, 0.08);
+  border: 1px solid rgba(99, 102, 241, 0.16);
+}
+
+.legacy-pm .pm-preset-group .btn {
+  border-radius: 999px !important;
+  border: 1px solid transparent;
+  background: transparent;
+  color: #475569;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 5px 11px;
+  box-shadow: none !important;
+  transition: background 0.15s ease, color 0.15s ease, transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.legacy-pm .pm-preset-group .btn:hover {
+  background: #eef2ff;
+  color: #4338ca;
+  transform: translateY(-1px);
+}
+
+.legacy-pm .pm-preset-group .btn-primary,
+.legacy-pm .pm-preset-group .btn-primary:hover {
+  color: #fff;
+  border-color: transparent;
+  background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%);
+  box-shadow: 0 8px 18px -10px rgba(79, 70, 229, 0.95) !important;
+}
+
+/* ---------- Glass active-period banner ---------- */
+.legacy-pm .pm-glass-period {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.18) !important;
+  background:
+    linear-gradient(135deg, rgba(15, 23, 42, 0.86) 0%, rgba(49, 46, 129, 0.55) 55%, rgba(109, 40, 217, 0.42) 100%) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.24),
+    0 24px 50px -26px rgba(2, 6, 23, 0.9),
+    0 0 28px rgba(56, 189, 248, 0.16) !important;
+  backdrop-filter: blur(16px) saturate(150%);
+  -webkit-backdrop-filter: blur(16px) saturate(150%);
+}
+
+.legacy-pm .pm-glass-period::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(circle at 12% 15%, rgba(56, 189, 248, 0.3), transparent 36%),
+    radial-gradient(circle at 88% 0%, rgba(168, 85, 247, 0.32), transparent 42%);
+  pointer-events: none;
+}
+
+.legacy-pm .pm-glass-period::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.8), transparent);
+  animation: pm-glass-scan 4s linear infinite;
+  pointer-events: none;
+}
+
+.legacy-pm .pm-glass-period > * {
+  position: relative;
+  z-index: 1;
+}
+
+.legacy-pm .pm-glass-period .badge {
+  backdrop-filter: blur(8px);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+}
+
+@keyframes pm-glass-scan {
+  0% { transform: translateX(-100%); }
+  100% { transform: translateX(100%); }
+}
+
+/* ---------- Itemized ledger table ---------- */
+.legacy-pm .pm-ledger-table {
+  font-size: 11.5px;
+}
+
+.legacy-pm .pm-ledger-table thead th {
+  background: linear-gradient(180deg, #111827 0%, #1e1b4b 100%);
+  color: #e0e7ff;
+  border-bottom: 2px solid #4f46e5;
+  font-size: 9.5px;
+  letter-spacing: 0.06em;
+  padding: 7px 8px;
+}
+
+.legacy-pm .pm-ledger-table tbody td {
+  padding: 6px 8px;
+}
+
+.legacy-pm .pm-ledger-table tbody tr:nth-child(even) {
+  background: #fafaff;
+}
+
+.legacy-pm .pm-ledger-table tbody tr:hover {
+  background: #eef2ff;
+}
+
+.legacy-pm .pm-ledger-table .rounded-circle {
+  width: 30px !important;
+  height: 30px !important;
+  font-size: 10px !important;
+  background: linear-gradient(135deg, #eef2ff 0%, #e0e7ff 100%) !important;
+  color: #4338ca !important;
+  border-color: #c7d2fe !important;
+}
+
+.legacy-pm .pm-ledger-table code {
+  font-size: 9.5px;
+  padding: 3px 6px !important;
+  background: #f1f5f9 !important;
+  border: 1px solid #e2e8f0;
+}
+
+.legacy-pm .pm-ledger-table .badge {
+  font-size: 9.5px;
+  font-weight: 700;
+}
+
+/* ---------- Compact action buttons ---------- */
+.legacy-pm .pm-mini-btn {
+  padding: 4px 10px;
+  font-size: 10.5px;
+  font-weight: 800;
+  line-height: 1.25;
+  border-width: 1px;
+  transition: transform 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
+}
+
+.legacy-pm .pm-mini-btn:hover {
+  transform: translateY(-1px);
+}
+
+.legacy-pm .pm-mini-success {
+  color: #047857;
+  border-color: #6ee7b7;
+  background: #ecfdf5;
+}
+
+.legacy-pm .pm-mini-success:hover {
+  color: #065f46;
+  border-color: #34d399;
+  background: #d1fae5;
+  box-shadow: 0 8px 16px -10px rgba(5, 150, 105, 0.75);
+}
+
+.legacy-pm .pm-mini-primary {
+  color: #4338ca;
+  border-color: #c7d2fe;
+  background: #eef2ff;
+}
+
+.legacy-pm .pm-mini-primary:hover {
+  color: #3730a3;
+  border-color: #a5b4fc;
+  background: #e0e7ff;
+  box-shadow: 0 8px 16px -10px rgba(79, 70, 229, 0.75);
+}
+
+/* ---------- Diagnostic test-master picker ---------- */
+.legacy-pm .pm-test-picker {
+  position: relative;
+}
+
+.legacy-pm .pm-test-picker-input {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 10px;
+  border: 1px solid #ddd6fe;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #faf5ff 0%, #eef2ff 100%);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.7);
+}
+
+.legacy-pm .pm-test-picker-input > i {
+  color: #7c3aed;
+  font-size: 13px;
+}
+
+.legacy-pm .pm-test-picker-input .form-control {
+  flex: 1;
+  border: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  padding-left: 0;
+  font-size: 12px;
+}
+
+.legacy-pm .pm-test-picker-input .spinner-border {
+  width: 14px;
+  height: 14px;
+  border-width: 2px;
+}
+
+.legacy-pm .pm-test-picker-dropdown {
+  position: absolute;
+  z-index: 30;
+  left: 0;
+  right: 0;
+  top: calc(100% + 4px);
+  max-height: 240px;
+  overflow-y: auto;
+  padding: 4px;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  background: #fff;
+  box-shadow: 0 22px 44px -20px rgba(15, 23, 42, 0.4);
+}
+
+.legacy-pm .pm-test-picker-item {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 8px 9px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  text-align: left;
+  transition: background 0.14s ease, transform 0.14s ease;
+}
+
+.legacy-pm .pm-test-picker-item:hover {
+  background: #f5f3ff;
+  transform: translateX(2px);
+}
+
+.legacy-pm .pm-test-picker-name {
+  font-size: 12px;
+  font-weight: 700;
+  color: #1e293b;
+}
+
+.legacy-pm .pm-test-picker-meta {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+  font-size: 10px;
+  color: #64748b;
+}
+
+.legacy-pm .pm-test-picker-meta em {
+  font-style: normal;
+  padding: 2px 5px;
+  border-radius: 4px;
+  background: #f1f5f9;
+  font-family: "Consolas", monospace;
+}
+
+.legacy-pm .pm-test-picker-meta b {
+  color: #059669;
+}
+
+.legacy-pm .pm-test-picker-meta i {
+  color: #7c3aed;
+  font-size: 10px;
+}
+
+.legacy-pm .pm-test-picker-empty {
+  padding: 12px;
+  text-align: center;
+  font-size: 11px;
+  color: #94a3b8;
+}
+
+/* ---------- Loyalty / Paribar page glue ---------- */
+.legacy-pm .mb-25 {
+  margin-bottom: 1.5rem !important;
+}
+
+.legacy-pm .dashboard-breadcrumb h2 {
+  font-size: 24px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: #1e293b;
+}
+
+.legacy-pm .dashboard-breadcrumb {
+  padding-bottom: 4px;
+}
+
+.legacy-pm .font-monospace {
+  font-family: "Consolas", "Courier New", monospace !important;
+}
+
+.legacy-pm .nav-pills .nav-link {
+  color: #475569;
+  font-size: 12px;
+  transition: background 0.15s ease, color 0.15s ease, transform 0.15s ease;
+}
+
+.legacy-pm .nav-pills .nav-link:hover {
+  background: #eef2ff;
+  color: #4338ca;
+  transform: translateY(-1px);
+}
+
+.legacy-pm .nav-pills .nav-link.active {
+  color: #fff;
+}
+
+/* ============================================================
+   LORDS PARIBAR / LOYALTY PAGE
+   ============================================================ */
+
+/* ---------- Hero header ---------- */
+.legacy-pm.loyalty-page .dashboard-breadcrumb {
+  position: relative;
+  overflow: hidden;
+  padding: 22px 24px;
+  border-radius: 20px;
+  color: #fff;
+  background:
+    radial-gradient(120% 160% at 100% 0%, rgba(217, 70, 239, 0.45) 0%, transparent 55%),
+    radial-gradient(100% 140% at 0% 100%, rgba(34, 211, 238, 0.32) 0%, transparent 55%),
+    linear-gradient(135deg, #1e1b4b 0%, #4c1d95 55%, #0f172a 100%);
+  box-shadow: 0 28px 65px -32px rgba(76, 29, 149, 0.9);
+}
+
+.legacy-pm.loyalty-page .dashboard-breadcrumb::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.07) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.07) 1px, transparent 1px);
+  background-size: 32px 32px;
+  mask-image: radial-gradient(ellipse 85% 110% at 15% 0%, #000 30%, transparent 100%);
+  pointer-events: none;
+}
+
+.legacy-pm.loyalty-page .dashboard-breadcrumb > * {
+  position: relative;
+  z-index: 1;
+}
+
+.legacy-pm.loyalty-page .dashboard-breadcrumb h2 {
+  font-size: 27px;
+  font-weight: 900;
+  letter-spacing: -0.02em;
+  color: #fff;
+  text-shadow: 0 2px 20px rgba(0, 0, 0, 0.25);
+}
+
+.legacy-pm.loyalty-page .dashboard-breadcrumb p {
+  color: rgba(224, 231, 255, 0.82) !important;
+  font-size: 12px;
+}
+
+.legacy-pm.loyalty-page .dashboard-breadcrumb .badge.bg-success-subtle {
+  background: rgba(16, 185, 129, 0.16) !important;
+  border-color: rgba(52, 211, 153, 0.45) !important;
+  color: #a7f3d0 !important;
+  backdrop-filter: blur(8px);
+}
+
+.legacy-pm.loyalty-page .dashboard-breadcrumb .btn-primary {
+  border: 0;
+  border-radius: 12px;
+  color: #4c1d95;
+  font-weight: 800;
+  background: linear-gradient(135deg, #ffffff 0%, #ede9fe 100%);
+  box-shadow: 0 14px 28px -14px rgba(0, 0, 0, 0.7);
+}
+
+.legacy-pm.loyalty-page .dashboard-breadcrumb .btn-primary:hover {
+  filter: brightness(1.05);
+  transform: translateY(-1px);
+}
+
+/* ---------- Campaign banner ---------- */
+.legacy-pm.loyalty-page .alert-warning {
+  border-radius: 16px !important;
+  border: 1px solid #fcd34d !important;
+  background: linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%);
+  box-shadow: 0 18px 38px -26px rgba(245, 158, 11, 0.7);
+}
+
+/* ---------- Top stat cards ---------- */
+.legacy-pm.loyalty-page .row.g-3.mb-25 > [class*="col-"] .card {
+  position: relative;
+  overflow: hidden;
+  border-radius: 16px !important;
+  border: 1px solid #e2e8f0 !important;
+  background: #fff;
+  transition: transform 0.18s ease, box-shadow 0.18s ease;
+}
+
+.legacy-pm.loyalty-page .row.g-3.mb-25 > [class*="col-"] .card::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: var(--loy-accent, #4f46e5);
+}
+
+.legacy-pm.loyalty-page .row.g-3.mb-25 > [class*="col-"]:nth-child(1) .card { --loy-accent: linear-gradient(90deg, #3b82f6, #60a5fa); }
+.legacy-pm.loyalty-page .row.g-3.mb-25 > [class*="col-"]:nth-child(2) .card { --loy-accent: linear-gradient(90deg, #059669, #34d399); }
+.legacy-pm.loyalty-page .row.g-3.mb-25 > [class*="col-"]:nth-child(3) .card { --loy-accent: linear-gradient(90deg, #4f46e5, #818cf8); }
+.legacy-pm.loyalty-page .row.g-3.mb-25 > [class*="col-"]:nth-child(4) .card { --loy-accent: linear-gradient(90deg, #0891b2, #22d3ee); }
+.legacy-pm.loyalty-page .row.g-3.mb-25 > [class*="col-"]:nth-child(5) .card { --loy-accent: linear-gradient(90deg, #d97706, #fbbf24); }
+.legacy-pm.loyalty-page .row.g-3.mb-25 > [class*="col-"]:nth-child(6) .card { --loy-accent: linear-gradient(90deg, #dc2626, #fb7185); }
+
+.legacy-pm.loyalty-page .row.g-3.mb-25 > [class*="col-"] .card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 20px 38px -22px rgba(15, 23, 42, 0.45) !important;
+}
+
+.legacy-pm.loyalty-page .row.g-3.mb-25 > [class*="col-"] .card h6 {
+  font-size: 9.5px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.legacy-pm.loyalty-page .row.g-3.mb-25 > [class*="col-"] .card h3,
+.legacy-pm.loyalty-page .row.g-3.mb-25 > [class*="col-"] .card h4,
+.legacy-pm.loyalty-page .row.g-3.mb-25 > [class*="col-"] .card h5 {
+  letter-spacing: -0.02em;
+}
+
+/* ---------- Tabs ---------- */
+.legacy-pm.loyalty-page ul.nav.nav-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px !important;
+  padding: 6px !important;
+  border: 1px solid #e2e8f0 !important;
+  border-radius: 16px !important;
+  background: linear-gradient(135deg, #ffffff 0%, #f8fafc 100%) !important;
+  box-shadow: 0 16px 36px -26px rgba(15, 23, 42, 0.4) !important;
+}
+
+.legacy-pm.loyalty-page ul.nav.nav-pills .nav-link {
+  border-radius: 12px !important;
+  padding: 10px 16px !important;
+  font-size: 12px;
+  font-weight: 700;
+  color: #475569;
+  transition: background 0.16s ease, color 0.16s ease, transform 0.16s ease;
+}
+
+.legacy-pm.loyalty-page ul.nav.nav-pills .nav-link:hover {
+  background: #eef2ff;
+  color: #4338ca;
+  transform: translateY(-1px);
+}
+
+.legacy-pm.loyalty-page ul.nav.nav-pills .nav-link.active {
+  color: #fff !important;
+  background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%) !important;
+  box-shadow: 0 12px 24px -12px rgba(79, 70, 229, 0.95);
+}
+
+/* ---------- General cards / headers ---------- */
+.legacy-pm.loyalty-page .card {
+  border-radius: 18px !important;
+}
+
+.legacy-pm.loyalty-page .card-header.bg-white {
+  background: linear-gradient(135deg, #ffffff 0%, #f8fafc 55%, #eef2ff 100%) !important;
+  border-bottom: 1px solid #e2e8f0 !important;
+}
+
+/* ---------- Member directory table ---------- */
+.legacy-pm.loyalty-page .table-responsive .table thead th {
+  padding: 10px 12px;
+  border-bottom: 2px solid #4f46e5;
+  background: linear-gradient(180deg, #111827 0%, #1e1b4b 100%) !important;
+  color: #e0e7ff !important;
+  font-size: 9.5px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.legacy-pm.loyalty-page .table-responsive .table tbody td {
+  padding: 10px 12px;
+  vertical-align: middle;
+}
+
+.legacy-pm.loyalty-page .table-responsive .table tbody tr {
+  transition: background 0.15s ease;
+}
+
+.legacy-pm.loyalty-page .table-responsive .table-hover tbody tr:hover > * {
+  background: #eef2ff !important;
+}
+
+.legacy-pm.loyalty-page .table-responsive .table tbody tr.table-primary > * {
+  background: #e0e7ff !important;
+}
+
+.legacy-pm.loyalty-page .table-responsive .table .badge.font-monospace {
+  font-size: 9.5px;
+  font-weight: 700;
+  border: 1px solid #c7d2fe !important;
+  background: #eef2ff !important;
+  color: #4338ca !important;
+}
+
+.legacy-pm.loyalty-page .table-responsive .table .btn-outline-primary {
+  border-radius: 999px;
+  font-size: 10.5px;
+  font-weight: 800;
+  padding: 3px 10px;
+}
+
+/* ---------- Member detail card ---------- */
+.legacy-pm.loyalty-page .col-lg-5 > .card .bg-light.rounded-3.text-center {
+  border: 1px solid #a7f3d0 !important;
+  border-radius: 16px !important;
+  background: linear-gradient(135deg, #ecfdf5 0%, #d1fae5 100%) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9);
+}
+
+.legacy-pm.loyalty-page .col-lg-5 > .card .bg-light.rounded-3.text-center h1 {
+  color: #047857 !important;
+  text-shadow: 0 1px 0 #fff;
+}
+
+.legacy-pm.loyalty-page .col-lg-5 > .card .list-group-item {
+  border-color: #eef2f7;
+  transition: background 0.15s ease;
+}
+
+.legacy-pm.loyalty-page .col-lg-5 > .card .list-group-item:hover {
+  background: #f8fafc;
+}
+
+.legacy-pm.loyalty-page .col-lg-5 > .card .border.rounded.p-2 {
+  border-radius: 12px !important;
+  border-color: #e2e8f0 !important;
+  background: #fff;
+}
+
+/* ---------- Buttons ---------- */
+.legacy-pm.loyalty-page .btn-success {
+  border: 0;
+  background: linear-gradient(135deg, #059669 0%, #10b981 100%);
+  box-shadow: 0 10px 22px -14px rgba(5, 150, 105, 0.9);
+}
+
+.legacy-pm.loyalty-page .btn-warning {
+  border: 0;
+  background: linear-gradient(135deg, #f59e0b 0%, #fbbf24 100%);
+  box-shadow: 0 10px 22px -14px rgba(245, 158, 11, 0.9);
+}
+
+.legacy-pm.loyalty-page .btn-outline-info:hover,
+.legacy-pm.loyalty-page .btn-outline-primary:hover {
+  color: #fff;
+}
+
+/* ---------- Analytics cards ---------- */
+.legacy-pm.loyalty-page .row.g-4.mb-4 > [class*="col-"] .card,
+.legacy-pm.loyalty-page .row.g-4 > [class*="col-"] .card {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid #e2e8f0 !important;
+  transition: transform 0.18s ease, box-shadow 0.18s ease;
+}
+
+.legacy-pm.loyalty-page .row.g-4.mb-4 > [class*="col-"]:nth-child(1) .card { border-top: 3px solid #4f46e5 !important; }
+.legacy-pm.loyalty-page .row.g-4.mb-4 > [class*="col-"]:nth-child(2) .card { border-top: 3px solid #f59e0b !important; }
+.legacy-pm.loyalty-page .row.g-4.mb-4 > [class*="col-"]:nth-child(3) .card { border-top: 3px solid #059669 !important; }
+.legacy-pm.loyalty-page .row.g-4.mb-4 > [class*="col-"]:nth-child(4) .card { border-top: 3px solid #0891b2 !important; }
+
+.legacy-pm.loyalty-page .row.g-4.mb-4 > [class*="col-"] .card:hover,
+.legacy-pm.loyalty-page .row.g-4 > [class*="col-"] .card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 22px 44px -26px rgba(15, 23, 42, 0.5) !important;
+}
+
+/* ---------- Settings sections ---------- */
+.legacy-pm.loyalty-page .card.border.mb-4 {
+  border: 1px solid #e2e8f0 !important;
+  border-radius: 16px !important;
+  overflow: hidden;
+}
+
+.legacy-pm.loyalty-page .card.border.mb-4 > .card-header {
+  background: linear-gradient(135deg, #f8fafc 0%, #eef2ff 100%) !important;
+  border-bottom: 1px solid #e2e8f0 !important;
+}
+
+.legacy-pm.loyalty-page .form-control,
+.legacy-pm.loyalty-page .form-select {
+  border-radius: 10px;
+  border-color: #e2e8f0;
+  background: #f8fafc;
+}
+
+.legacy-pm.loyalty-page .form-control:focus,
+.legacy-pm.loyalty-page .form-select:focus {
+  background: #fff;
+  border-color: #a78bfa;
+  box-shadow: 0 0 0 4px rgba(139, 92, 246, 0.14);
+}
+
+.legacy-pm.loyalty-page .p-3.bg-light.rounded.mb-4.border {
+  border-radius: 16px !important;
+  background: linear-gradient(135deg, #f8fafc 0%, #eef2ff 100%) !important;
+  border-color: #e2e8f0 !important;
+}
+
+/* ---------- Modals ---------- */
+.legacy-pm.loyalty-page .modal-content {
+  border-radius: 18px !important;
+  overflow: hidden;
+  box-shadow: 0 40px 90px -30px rgba(2, 6, 23, 0.7) !important;
+}
+
+.legacy-pm.loyalty-page .modal-header {
+  border-bottom: 0;
+}
+
+.legacy-pm.loyalty-page .modal-footer {
+  border-top: 1px solid #e2e8f0;
+}
+
+/* ---------- Empty / detail placeholder ---------- */
+.legacy-pm.loyalty-page .col-lg-5 > .card.p-4.text-center.text-muted {
+  background:
+    radial-gradient(circle at 50% 0%, rgba(99, 102, 241, 0.09), transparent 60%),
+    #fff;
+  border: 1px dashed #c7d2fe !important;
+}
+
+.legacy-pm.loyalty-page .col-lg-5 > .card.p-4.text-center.text-muted i {
+  color: #818cf8 !important;
+}
+
+/* ---------- Loyalty tier distribution ---------- */
+.legacy-pm.loyalty-page .loyalty-tier-distribution {
+  background:
+    radial-gradient(circle at 100% 0%, rgba(99, 102, 241, 0.06), transparent 45%),
+    #fff;
+}
+
+.legacy-pm.loyalty-page .loyalty-tier-row {
+  position: relative;
+  overflow: hidden;
+  border-radius: 14px !important;
+  transition: transform 0.16s ease, box-shadow 0.16s ease;
+}
+
+.legacy-pm.loyalty-page .loyalty-tier-row:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 16px 30px -20px rgba(15, 23, 42, 0.45);
+}
+
+.legacy-pm.loyalty-page .loyalty-tier-row h6 {
+  letter-spacing: -0.01em;
+}
+
+.legacy-pm.loyalty-page .loyalty-tier-row small {
+  font-size: 10.5px;
+  line-height: 1.35;
+}
+
+.legacy-pm.loyalty-page .loyalty-tier-emblem {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  flex-shrink: 0;
+  border-radius: 12px;
+  font-size: 18px;
+  background: rgba(255, 255, 255, 0.75);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.8), 0 4px 10px -6px rgba(15, 23, 42, 0.4);
+}
+
+.legacy-pm.loyalty-page .loyalty-tier-range {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 2px 7px;
+  border-radius: 999px;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  vertical-align: middle;
+  background: rgba(15, 23, 42, 0.07);
+  color: inherit;
+}
+
+.legacy-pm.loyalty-page .loyalty-tier-count {
+  flex-shrink: 0;
+  padding: 6px 12px !important;
+  border-radius: 999px !important;
+  font-size: 10.5px !important;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+}
+
+.legacy-pm.loyalty-page .loyalty-tier-row-silver {
+  border: 1px solid #cbd5e1 !important;
+  background: linear-gradient(135deg, #ffffff 0%, #e2e8f0 60%, #f8fafc 100%);
+  color: #334155;
+}
+
+.legacy-pm.loyalty-page .loyalty-tier-row-silver .loyalty-tier-count {
+  background: linear-gradient(135deg, #64748b, #94a3b8);
+  color: #fff;
+}
+
+.legacy-pm.loyalty-page .loyalty-tier-row-gold {
+  border: 1px solid #fcd34d !important;
+  background: linear-gradient(135deg, #fffbeb 0%, #fef3c7 55%, #fde68a 100%);
+  color: #78350f;
+}
+
+.legacy-pm.loyalty-page .loyalty-tier-row-gold .loyalty-tier-count {
+  background: linear-gradient(135deg, #d97706, #f59e0b);
+  color: #fff;
+}
+
+.legacy-pm.loyalty-page .loyalty-tier-row-platinum {
+  border: 1px solid rgba(255, 255, 255, 0.15) !important;
+  background:
+    radial-gradient(circle at 100% 0%, rgba(34, 211, 238, 0.22), transparent 45%),
+    linear-gradient(135deg, #0f172a 0%, #1e1b4b 55%, #312e81 100%);
+  color: #e0e7ff;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.15);
+}
+
+.legacy-pm.loyalty-page .loyalty-tier-row-platinum .loyalty-tier-count {
+  background: linear-gradient(135deg, #ffffff, #e0e7ff);
+  color: #312e81;
+}
+
+.legacy-pm.loyalty-page .loyalty-tier-row-platinum .loyalty-tier-range {
+  background: rgba(255, 255, 255, 0.14);
+}
+
+/* ---------- Inactive / retention card ---------- */
+.legacy-pm.loyalty-page .loyalty-retention-card {
+  background:
+    radial-gradient(circle at 100% 0%, rgba(239, 68, 68, 0.06), transparent 42%),
+    #fff;
+}
+
+.legacy-pm.loyalty-page .loyalty-retention-block {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  border-radius: 14px !important;
+  transition: transform 0.16s ease, box-shadow 0.16s ease;
+}
+
+.legacy-pm.loyalty-page .loyalty-retention-block:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 16px 30px -22px rgba(15, 23, 42, 0.4);
+}
+
+.legacy-pm.loyalty-page .loyalty-retention-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  flex-shrink: 0;
+  border-radius: 12px;
+  font-size: 15px;
+  background: #fff;
+  box-shadow: 0 6px 14px -8px rgba(15, 23, 42, 0.45);
+}
+
+.legacy-pm.loyalty-page .loyalty-retention-rule {
+  border: 1px solid #c7d2fe !important;
+  background: linear-gradient(135deg, #eef2ff 0%, #e0e7ff 100%);
+}
+
+.legacy-pm.loyalty-page .loyalty-retention-rule .loyalty-retention-icon {
+  color: #4f46e5;
+}
+
+.legacy-pm.loyalty-page .loyalty-retention-alert {
+  border: 1px solid #fecaca !important;
+  background: linear-gradient(135deg, #fef2f2 0%, #fee2e2 100%);
+}
+
+.legacy-pm.loyalty-page .loyalty-retention-alert .loyalty-retention-icon {
+  color: #dc2626;
+}
+
+.legacy-pm.loyalty-page .loyalty-retention-alert h4 {
+  font-size: 26px;
+  letter-spacing: -0.03em;
+}
+
+.legacy-pm.loyalty-page .loyalty-retention-whatsapp {
+  border: 1px solid #bbf7d0 !important;
+  background: linear-gradient(135deg, #f0fdf4 0%, #dcfce7 100%);
+}
+
+.legacy-pm.loyalty-page .loyalty-retention-whatsapp .loyalty-retention-icon {
+  color: #16a34a;
+}
+
+/* ---------- Settings tier cards ---------- */
+.legacy-pm.loyalty-page .loyalty-settings-tier {
+  position: relative;
+  overflow: hidden;
+  border-radius: 16px !important;
+  transition: transform 0.16s ease, box-shadow 0.16s ease;
+}
+
+.legacy-pm.loyalty-page .loyalty-settings-tier:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 18px 34px -24px rgba(15, 23, 42, 0.45);
+}
+
+.legacy-pm.loyalty-page .loyalty-settings-tier-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  letter-spacing: -0.01em;
+}
+
+.legacy-pm.loyalty-page .loyalty-settings-tier-emblem {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 10px;
+  font-size: 15px;
+  background: rgba(255, 255, 255, 0.75);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.85);
+}
+
+.legacy-pm.loyalty-page .loyalty-settings-tier-sub {
+  margin-left: auto;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 0.03em;
+  background: rgba(15, 23, 42, 0.08);
+  color: inherit;
+}
+
+.legacy-pm.loyalty-page .loyalty-settings-tier .form-label {
+  font-size: 10px;
+  font-weight: 700;
+  color: #475569;
+}
+
+.legacy-pm.loyalty-page .loyalty-tier-silver {
+  border: 1px solid #cbd5e1 !important;
+  background:
+    radial-gradient(circle at 0% 0%, rgba(255, 255, 255, 0.95), transparent 50%),
+    linear-gradient(135deg, #f8fafc 0%, #e2e8f0 60%, #f1f5f9 100%);
+  color: #334155;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.95), 0 10px 24px -20px rgba(15, 23, 42, 0.5);
+}
+
+.legacy-pm.loyalty-page .loyalty-tier-silver .loyalty-settings-tier-title {
+  color: #1e293b;
+}
+
+.legacy-pm.loyalty-page .loyalty-tier-gold {
+  border: 1px solid #fcd34d !important;
+  background:
+    radial-gradient(circle at 0% 0%, rgba(255, 255, 255, 0.9), transparent 50%),
+    linear-gradient(135deg, #fffbeb 0%, #fef3c7 55%, #fde68a 100%);
+  color: #78350f;
+}
+
+.legacy-pm.loyalty-page .loyalty-tier-gold .loyalty-settings-tier-title {
+  color: #78350f;
+}
+
+.legacy-pm.loyalty-page .loyalty-tier-platinum {
+  border: 1px solid rgba(255, 255, 255, 0.16) !important;
+  background:
+    radial-gradient(circle at 100% 0%, rgba(34, 211, 238, 0.22), transparent 45%),
+    linear-gradient(135deg, #0f172a 0%, #1e1b4b 60%, #312e81 100%);
+  color: #e0e7ff;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14);
+}
+
+.legacy-pm.loyalty-page .loyalty-tier-platinum .loyalty-settings-tier-title {
+  color: #fff;
+}
+
+.legacy-pm.loyalty-page .loyalty-tier-platinum .loyalty-settings-tier-sub {
+  background: rgba(255, 255, 255, 0.14);
+  color: #e0e7ff;
+}
+
+.legacy-pm.loyalty-page .loyalty-tier-platinum .form-label {
+  color: #c7d2fe;
+}
+
+.legacy-pm.loyalty-page .loyalty-tier-platinum .form-control {
+  border-color: rgba(255, 255, 255, 0.2);
+  background: rgba(255, 255, 255, 0.94);
+}
+
+/* ============================================================
+   Loyalty analytics — full-colour treatment
+   ============================================================ */
+
+/* Four KPI cards at the top of the Analytics tab */
+.legacy-pm.loyalty-page .row.g-4.mb-4 > [class*="col-"] .card {
+  position: relative;
+  overflow: hidden;
+  color: #fff;
+  border: 0 !important;
+  box-shadow: 0 20px 40px -24px rgba(15, 23, 42, 0.55) !important;
+}
+
+.legacy-pm.loyalty-page .row.g-4.mb-4 > [class*="col-"] .card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at 100% 0%, rgba(255, 255, 255, 0.18), transparent 45%);
+  pointer-events: none;
+}
+
+.legacy-pm.loyalty-page .row.g-4.mb-4 > [class*="col-"]:nth-child(1) .card {
+  background: linear-gradient(135deg, #1e40af 0%, #3b82f6 55%, #60a5fa 100%);
+}
+.legacy-pm.loyalty-page .row.g-4.mb-4 > [class*="col-"]:nth-child(2) .card {
+  background: linear-gradient(135deg, #b45309 0%, #f59e0b 55%, #fbbf24 100%);
+}
+.legacy-pm.loyalty-page .row.g-4.mb-4 > [class*="col-"]:nth-child(3) .card {
+  background: linear-gradient(135deg, #047857 0%, #10b981 55%, #34d399 100%);
+}
+.legacy-pm.loyalty-page .row.g-4.mb-4 > [class*="col-"]:nth-child(4) .card {
+  background: linear-gradient(135deg, #0369a1 0%, #0891b2 55%, #22d3ee 100%);
+}
+
+.legacy-pm.loyalty-page .row.g-4.mb-4 > [class*="col-"] .card h2,
+.legacy-pm.loyalty-page .row.g-4.mb-4 > [class*="col-"] .card h6,
+.legacy-pm.loyalty-page .row.g-4.mb-4 > [class*="col-"] .card small {
+  color: #fff !important;
+}
+
+.legacy-pm.loyalty-page .row.g-4.mb-4 > [class*="col-"] .card small {
+  opacity: 0.78;
+}
+
+.legacy-pm.loyalty-page .row.g-4.mb-4 > [class*="col-"] .card .badge {
+  color: #fff !important;
+  background: rgba(255, 255, 255, 0.18) !important;
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  backdrop-filter: blur(6px);
+}
+
+.legacy-pm.loyalty-page .row.g-4.mb-4 > [class*="col-"] .card i {
+  color: #fff !important;
+  opacity: 0.9;
+}
+
+/* Tier distribution card — colourful shell */
+.legacy-pm.loyalty-page .loyalty-tier-distribution {
+  border: 1px solid #dbeafe !important;
+  background:
+    radial-gradient(circle at 0% 0%, rgba(96, 165, 250, 0.16), transparent 42%),
+    radial-gradient(circle at 100% 100%, rgba(217, 70, 239, 0.12), transparent 45%),
+    linear-gradient(135deg, #f8fafc 0%, #eef2ff 50%, #fdf4ff 100%);
+}
+
+.legacy-pm.loyalty-page .loyalty-tier-distribution .card-header {
+  background: linear-gradient(135deg, #eef2ff 0%, #fdf4ff 55%, #ecfeff 100%) !important;
+  border-bottom: 1px solid #dbeafe !important;
+}
+
+.legacy-pm.loyalty-page .loyalty-tier-distribution .card-header h5 {
+  color: #1e1b4b;
+}
+
+/* Fully coloured tier rows */
+.legacy-pm.loyalty-page .loyalty-tier-row-silver {
+  color: #fff !important;
+  border: 0 !important;
+  background: linear-gradient(135deg, #334155 0%, #64748b 55%, #94a3b8 100%) !important;
+  box-shadow: 0 16px 32px -22px rgba(51, 65, 85, 0.85);
+}
+
+.legacy-pm.loyalty-page .loyalty-tier-row-silver h6,
+.legacy-pm.loyalty-page .loyalty-tier-row-silver small {
+  color: #fff !important;
+}
+
+.legacy-pm.loyalty-page .loyalty-tier-row-silver small {
+  opacity: 0.8;
+}
+
+.legacy-pm.loyalty-page .loyalty-tier-row-gold {
+  color: #fff !important;
+  border: 0 !important;
+  background: linear-gradient(135deg, #92400e 0%, #d97706 50%, #fbbf24 100%) !important;
+  box-shadow: 0 16px 32px -22px rgba(180, 83, 9, 0.9);
+}
+
+.legacy-pm.loyalty-page .loyalty-tier-row-gold h6,
+.legacy-pm.loyalty-page .loyalty-tier-row-gold small {
+  color: #fff !important;
+}
+
+.legacy-pm.loyalty-page .loyalty-tier-row-gold small {
+  opacity: 0.85;
+}
+
+.legacy-pm.loyalty-page .loyalty-tier-row-platinum {
+  color: #fff !important;
+  border: 0 !important;
+  background:
+    radial-gradient(circle at 100% 0%, rgba(34, 211, 238, 0.35), transparent 45%),
+    radial-gradient(circle at 0% 100%, rgba(168, 85, 247, 0.35), transparent 45%),
+    linear-gradient(135deg, #0f172a 0%, #1e1b4b 55%, #4c1d95 100%) !important;
+  box-shadow: 0 18px 36px -22px rgba(76, 29, 149, 0.9);
+}
+
+.legacy-pm.loyalty-page .loyalty-tier-row .loyalty-tier-emblem {
+  background: rgba(255, 255, 255, 0.18);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.35);
+}
+
+.legacy-pm.loyalty-page .loyalty-tier-row .loyalty-tier-range {
+  background: rgba(255, 255, 255, 0.18);
+  color: #fff;
+}
+
+.legacy-pm.loyalty-page .loyalty-tier-row .loyalty-tier-count {
+  color: #1e293b !important;
+  background: #fff !important;
+  border: 1px solid rgba(255, 255, 255, 0.6);
+  box-shadow: 0 6px 16px -8px rgba(15, 23, 42, 0.6);
+}
+
+.legacy-pm.loyalty-page .loyalty-tier-row-gold .loyalty-tier-count {
+  color: #92400e !important;
+}
+
+.legacy-pm.loyalty-page .loyalty-tier-row-platinum .loyalty-tier-count {
+  color: #312e81 !important;
+}
+
+/* Retention card — colourful shell */
+.legacy-pm.loyalty-page .loyalty-retention-card {
+  border: 1px solid #fee2e2 !important;
+  background:
+    radial-gradient(circle at 0% 0%, rgba(248, 113, 113, 0.1), transparent 42%),
+    radial-gradient(circle at 100% 100%, rgba(34, 197, 94, 0.1), transparent 45%),
+    linear-gradient(135deg, #fff7f7 0%, #f8fafc 50%, #f0fdf4 100%);
+}
+
+.legacy-pm.loyalty-page .loyalty-retention-card .card-header {
+  background: linear-gradient(135deg, #fef2f2 0%, #f8fafc 50%, #f0fdf4 100%) !important;
+  border-bottom: 1px solid #fecaca !important;
+}
+
+/* ============================================================
+   Loyalty settings — floating help + guide
+   ============================================================ */
+.legacy-pm.loyalty-page .loyalty-help-fab {
+  position: fixed;
+  right: 24px;
+  bottom: 24px;
+  z-index: 1055;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 16px;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  border-radius: 999px;
+  color: #fff;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  background:
+    radial-gradient(circle at 30% 20%, rgba(255, 255, 255, 0.28), transparent 40%),
+    linear-gradient(135deg, #4f46e5 0%, #7c3aed 55%, #a21caf 100%);
+  box-shadow:
+    0 18px 38px -16px rgba(79, 70, 229, 0.85),
+    0 0 0 1px rgba(255, 255, 255, 0.12) inset;
+  transition: transform 0.18s ease, box-shadow 0.18s ease;
+}
+
+.legacy-pm.loyalty-page .loyalty-help-fab:hover {
+  transform: translateY(-2px) scale(1.02);
+  box-shadow:
+    0 24px 46px -18px rgba(79, 70, 229, 0.95),
+    0 0 0 1px rgba(255, 255, 255, 0.2) inset;
+}
+
+.legacy-pm.loyalty-page .loyalty-help-fab i {
+  font-size: 18px;
+}
+
+.legacy-pm.loyalty-page .loyalty-help-fab-ring {
+  position: absolute;
+  inset: -4px;
+  border-radius: 999px;
+  border: 2px solid rgba(139, 92, 246, 0.55);
+  animation: loyalty-help-pulse 2.4s ease-out infinite;
+  pointer-events: none;
+}
+
+@keyframes loyalty-help-pulse {
+  0% {
+    transform: scale(0.96);
+    opacity: 0.85;
+  }
+  70% {
+    transform: scale(1.18);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(1.18);
+    opacity: 0;
+  }
+}
+
+.legacy-pm.loyalty-page .loyalty-help-header {
+  background:
+    radial-gradient(circle at 100% 0%, rgba(34, 211, 238, 0.35), transparent 45%),
+    linear-gradient(135deg, #312e81 0%, #6d28d9 55%, #a21caf 100%);
+  border-bottom: 0;
+}
+
+.legacy-pm.loyalty-page .loyalty-help-header-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 46px;
+  height: 46px;
+  flex-shrink: 0;
+  border-radius: 14px;
+  font-size: 22px;
+  background: rgba(255, 255, 255, 0.16);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.28);
+}
+
+.legacy-pm.loyalty-page .loyalty-help-intro {
+  display: flex;
+  gap: 12px;
+  padding: 14px 16px;
+  border-radius: 14px;
+  border: 1px solid #c7d2fe;
+  background: linear-gradient(135deg, #eef2ff 0%, #f5f3ff 55%, #ecfeff 100%);
+  color: #3730a3;
+}
+
+.legacy-pm.loyalty-page .loyalty-help-intro-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  flex-shrink: 0;
+  border-radius: 10px;
+  background: #fff;
+  color: #7c3aed;
+  box-shadow: 0 6px 14px -8px rgba(79, 70, 229, 0.7);
+}
+
+.legacy-pm.loyalty-page .loyalty-help-intro p {
+  font-size: 12px;
+  line-height: 1.5;
+  color: #475569;
+}
+
+.legacy-pm.loyalty-page .loyalty-help-card {
+  height: 100%;
+  padding: 14px 15px;
+  border-radius: 14px;
+  border: 1px solid #e2e8f0;
+  background: linear-gradient(135deg, #ffffff 0%, #f8fafc 100%);
+  transition: transform 0.16s ease, box-shadow 0.16s ease;
+}
+
+.legacy-pm.loyalty-page .loyalty-help-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 16px 30px -22px rgba(15, 23, 42, 0.45);
+}
+
+.legacy-pm.loyalty-page .loyalty-help-card h6 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+  font-size: 12px;
+  font-weight: 800;
+  color: #1e1b4b;
+}
+
+.legacy-pm.loyalty-page .loyalty-help-card h6 i {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 9px;
+  background: linear-gradient(135deg, #eef2ff, #f5f3ff);
+  color: #6d28d9;
+  font-size: 13px;
+}
+
+.legacy-pm.loyalty-page .loyalty-help-card ul {
+  margin: 0;
+  padding-left: 16px;
+}
+
+.legacy-pm.loyalty-page .loyalty-help-card li {
+  margin-bottom: 4px;
+  font-size: 11.5px;
+  line-height: 1.45;
+  color: #475569;
+}
+
+.legacy-pm.loyalty-page .loyalty-help-card li b {
+  color: #1e293b;
+}
+
+.legacy-pm.loyalty-page .loyalty-help-formula {
+  margin-top: 9px;
+  padding: 8px 10px;
+  border-radius: 9px;
+  border: 1px dashed #c7d2fe;
+  background: #eef2ff;
+  color: #4338ca;
+  font-size: 10.5px;
+  font-weight: 800;
+  font-family: "Consolas", monospace;
+}
+
+.legacy-pm.loyalty-page .loyalty-help-examples {
+  padding: 15px;
+  border-radius: 16px;
+  border: 1px solid #fde68a;
+  background: linear-gradient(135deg, #fffbeb 0%, #fef3c7 55%, #f8fafc 100%);
+}
+
+.legacy-pm.loyalty-page .loyalty-help-example {
+  height: 100%;
+  padding: 10px 12px;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.85);
+  background: rgba(255, 255, 255, 0.78);
+  backdrop-filter: blur(6px);
+}
+
+.legacy-pm.loyalty-page .loyalty-help-example p {
+  margin: 5px 0 0;
+  font-size: 11.5px;
+  line-height: 1.45;
+  color: #475569;
+}
+
+.legacy-pm.loyalty-page .loyalty-help-example-badge {
+  display: inline-block;
+  padding: 2px 7px;
+  border-radius: 999px;
+  font-size: 8.5px;
+  font-weight: 900;
+  letter-spacing: 0.08em;
+  color: #fff;
+  background: linear-gradient(135deg, #3b82f6, #60a5fa);
+}
+
+.legacy-pm.loyalty-page .loyalty-help-example-badge-green {
+  background: linear-gradient(135deg, #059669, #34d399);
+}
+
+.legacy-pm.loyalty-page .loyalty-help-example-badge-amber {
+  background: linear-gradient(135deg, #b45309, #fbbf24);
+}
+
+.legacy-pm.loyalty-page .loyalty-help-example-badge-violet {
+  background: linear-gradient(135deg, #6d28d9, #a855f7);
+}
+
+/* ---------- Settings guide: floating position, steps, bilingual ---------- */
+.legacy-pm.loyalty-page .loyalty-help-fab {
+  bottom: 124px;
+}
+
+.legacy-pm.loyalty-page .loyalty-help-steps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.legacy-pm.loyalty-page .loyalty-help-step {
+  width: 30px;
+  height: 30px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 10px;
+  border: 1px solid #e2e8f0;
+  background: #f8fafc;
+  color: #64748b;
+  font-size: 11px;
+  font-weight: 900;
+  transition: transform 0.15s ease, background 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.legacy-pm.loyalty-page .loyalty-help-step:hover {
+  transform: translateY(-1px);
+  background: #eef2ff;
+  color: #4338ca;
+}
+
+.legacy-pm.loyalty-page .loyalty-help-step.active {
+  border: 0;
+  color: #fff;
+  background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%);
+  box-shadow: 0 8px 16px -8px rgba(79, 70, 229, 0.9);
+}
+
+.legacy-pm.loyalty-page .loyalty-help-lang {
+  display: inline-flex;
+  gap: 2px;
+  padding: 3px;
+  border-radius: 999px;
+  border: 1px solid #c7d2fe;
+  background: #eef2ff;
+}
+
+.legacy-pm.loyalty-page .loyalty-help-lang button {
+  padding: 5px 12px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: #4338ca;
+  font-size: 11px;
+  font-weight: 800;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.legacy-pm.loyalty-page .loyalty-help-lang button.active {
+  color: #1e1b4b;
+  background: #fff;
+  box-shadow: 0 2px 8px -4px rgba(15, 23, 42, 0.4);
+}
+
+.legacy-pm.loyalty-page .loyalty-help-tab-panel {
+  padding: 18px;
+  border: 1px solid #e0e7ff;
+  border-radius: 16px;
+  background:
+    radial-gradient(circle at 100% 0%, rgba(168, 85, 247, 0.08), transparent 45%),
+    linear-gradient(135deg, #ffffff 0%, #f8fafc 55%, #eef2ff 100%);
+  animation: pm-rise 0.24s ease both;
+}
+
+.legacy-pm.loyalty-page .loyalty-help-tab-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.legacy-pm.loyalty-page .loyalty-help-tab-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  flex-shrink: 0;
+  border-radius: 14px;
+  font-size: 18px;
+  color: #fff;
+  background: linear-gradient(135deg, #4f46e5, #a855f7);
+  box-shadow: 0 10px 20px -10px rgba(124, 58, 237, 0.9);
+}
+
+.legacy-pm.loyalty-page .loyalty-help-tab-count {
+  display: block;
+  font-size: 9px;
+  font-weight: 900;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #7c3aed;
+}
+
+.legacy-pm.loyalty-page .loyalty-help-tab-head h5 {
+  margin: 2px 0 0;
+  font-size: 17px;
+  font-weight: 900;
+  letter-spacing: -0.02em;
+  color: #1e1b4b;
+}
+
+.legacy-pm.loyalty-page .loyalty-help-tab-list {
+  margin: 0;
+  padding-left: 18px;
+}
+
+.legacy-pm.loyalty-page .loyalty-help-tab-list li {
+  margin-bottom: 7px;
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: #475569;
+}
+
+.legacy-pm.loyalty-page .loyalty-help-tab-list li:last-child {
+  margin-bottom: 0;
+}
+
+.legacy-pm.loyalty-page .loyalty-help-tab-example {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin-top: 12px;
+  padding: 9px 11px;
+  border-radius: 10px;
+  border: 1px solid #fde68a;
+  background: linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%);
+  color: #92400e;
+  font-size: 11.5px;
+  font-weight: 600;
+}
+
+.legacy-pm.loyalty-page .loyalty-help-tab-example i {
+  margin-top: 2px;
+  color: #d97706;
+}
+
+.legacy-pm.loyalty-page .loyalty-help-footer {
+  background: linear-gradient(135deg, #f8fafc 0%, #eef2ff 100%);
+  border-top: 1px solid #e2e8f0;
+}
+
+/* ---------- Collapsible colourful settings sections ---------- */
+.legacy-pm.loyalty-page .loyalty-settings-section {
+  border: 1px solid #e2e8f0 !important;
+  border-radius: 16px !important;
+  overflow: hidden;
+  box-shadow: 0 14px 30px -26px rgba(15, 23, 42, 0.5);
+}
+
+.legacy-pm.loyalty-page .loyalty-settings-section-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  width: 100%;
+  padding: 12px 16px;
+  border: 0 !important;
+  text-align: left;
+  cursor: pointer;
+  transition: filter 0.15s ease;
+}
+
+.legacy-pm.loyalty-page .loyalty-settings-section-head:hover {
+  filter: brightness(1.06);
+}
+
+.legacy-pm.loyalty-page .loyalty-settings-section-head h6 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  color: #fff !important;
+  font-size: 13px;
+  letter-spacing: -0.01em;
+}
+
+.legacy-pm.loyalty-page .loyalty-settings-section-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  flex-shrink: 0;
+  border-radius: 9px;
+  background: rgba(255, 255, 255, 0.18);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.28);
+  font-size: 13px;
+}
+
+.legacy-pm.loyalty-page .loyalty-settings-chevron {
+  color: #fff;
+  font-size: 12px;
+  opacity: 0.9;
+}
+
+.legacy-pm.loyalty-page .section-values {
+  background: linear-gradient(135deg, #92400e 0%, #d97706 55%, #fbbf24 100%) !important;
+}
+
+.legacy-pm.loyalty-page .section-tiers {
+  background: linear-gradient(135deg, #312e81 0%, #6d28d9 55%, #a855f7 100%) !important;
+}
+
+.legacy-pm.loyalty-page .section-campaigns {
+  background: linear-gradient(135deg, #065f46 0%, #059669 55%, #34d399 100%) !important;
+}
+
+.legacy-pm.loyalty-page .section-membership {
+  background: linear-gradient(135deg, #0c4a6e 0%, #0284c7 55%, #22d3ee 100%) !important;
+}
+
+/* ---------- Live help values + guide button ---------- */
+.legacy-pm.loyalty-page .loyalty-settings-guide-btn {
+  border-radius: 999px;
+  border: 1px solid #c7d2fe;
+  color: #4338ca;
+  background: linear-gradient(135deg, #eef2ff 0%, #f5f3ff 100%);
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.legacy-pm.loyalty-page .loyalty-settings-guide-btn:hover {
+  background: linear-gradient(135deg, #e0e7ff 0%, #ede9fe 100%);
+  border-color: #a5b4fc;
+  color: #3730a3;
+}
+
+.legacy-pm.loyalty-page .loyalty-help-live {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 2px 0 14px;
+  padding: 10px;
+  border-radius: 12px;
+  border: 1px dashed #c7d2fe;
+  background: rgba(255, 255, 255, 0.72);
+}
+
+.legacy-pm.loyalty-page .loyalty-help-live span {
+  display: inline-flex;
+  align-items: center;
+  padding: 5px 9px;
+  border-radius: 999px;
+  border: 1px solid #e2e8f0;
+  background: #fff;
+  color: #475569;
+  font-size: 10.5px;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.legacy-pm.loyalty-page .loyalty-help-live .is-accent {
+  border-color: #c7d2fe;
+  background: linear-gradient(135deg, #eef2ff 0%, #f5f3ff 100%);
+  color: #4338ca;
+}
+
+.legacy-pm.loyalty-page .loyalty-help-live .is-on {
+  border-color: #a7f3d0;
+  background: #ecfdf5;
+  color: #047857;
+}
+
+.legacy-pm.loyalty-page .loyalty-help-live .is-off {
+  border-color: #fecaca;
+  background: #fef2f2;
+  color: #b91c1c;
+}
+
+/* Circular arrow on the right of each settings title */
+.legacy-pm.loyalty-page .loyalty-settings-chevron {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.32);
+  background: rgba(255, 255, 255, 0.18);
+  font-size: 11px;
+  color: #fff;
+  opacity: 1;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25);
+  transition: transform 0.18s ease, background 0.18s ease;
+}
+
+.legacy-pm.loyalty-page .loyalty-settings-section-head:hover .loyalty-settings-chevron {
+  background: rgba(255, 255, 255, 0.3);
+  transform: scale(1.06);
+}
+
+/* ============================================================
+   Colourful page/section titles
+   ============================================================ */
+
+/* Main Dynamic Admin Settings title */
+.legacy-pm.loyalty-page .card-header h5.text-primary {
+  background: linear-gradient(90deg, #4f46e5 0%, #7c3aed 50%, #0891b2 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent !important;
+  -webkit-text-fill-color: transparent;
+}
+
+/* Analytics card titles */
+.legacy-pm.loyalty-page .loyalty-tier-distribution .card-header h5 {
+  background: linear-gradient(90deg, #4338ca 0%, #7c3aed 55%, #0891b2 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent !important;
+  -webkit-text-fill-color: transparent;
+}
+
+.legacy-pm.loyalty-page .loyalty-retention-card .card-header h5 {
+  background: linear-gradient(90deg, #b91c1c 0%, #d97706 50%, #047857 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent !important;
+  -webkit-text-fill-color: transparent;
+}
+
+/* Member directory / detail titles */
+.legacy-pm.loyalty-page .card-header h5.fw-bold:not(.text-primary) {
+  background: linear-gradient(90deg, #1e1b4b 0%, #4f46e5 55%, #0891b2 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent !important;
+  -webkit-text-fill-color: transparent;
+}
+
+/* ---------- Settings section bars: light tinted + colourful text ---------- */
+.legacy-pm.loyalty-page .section-values {
+  background: linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%) !important;
+}
+.legacy-pm.loyalty-page .section-values h6 {
+  color: #92400e !important;
+  background: linear-gradient(90deg, #b45309 0%, #d97706 55%, #f59e0b 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+.legacy-pm.loyalty-page .section-values .loyalty-settings-section-icon {
+  background: linear-gradient(135deg, #f59e0b, #fbbf24);
+  color: #fff;
+  box-shadow: 0 6px 14px -8px rgba(217, 119, 6, 0.9);
+}
+.legacy-pm.loyalty-page .section-values .loyalty-settings-chevron {
+  background: linear-gradient(135deg, #d97706, #f59e0b);
+  border-color: rgba(180, 83, 9, 0.4);
+  color: #fff;
+}
+
+.legacy-pm.loyalty-page .section-tiers {
+  background: linear-gradient(135deg, #eef2ff 0%, #f5f3ff 100%) !important;
+}
+.legacy-pm.loyalty-page .section-tiers h6 {
+  color: #4338ca !important;
+  background: linear-gradient(90deg, #312e81 0%, #6d28d9 55%, #a855f7 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+.legacy-pm.loyalty-page .section-tiers .loyalty-settings-section-icon {
+  background: linear-gradient(135deg, #6d28d9, #a855f7);
+  color: #fff;
+  box-shadow: 0 6px 14px -8px rgba(109, 40, 217, 0.9);
+}
+.legacy-pm.loyalty-page .section-tiers .loyalty-settings-chevron {
+  background: linear-gradient(135deg, #6d28d9, #a855f7);
+  border-color: rgba(109, 40, 217, 0.4);
+  color: #fff;
+}
+
+.legacy-pm.loyalty-page .section-campaigns {
+  background: linear-gradient(135deg, #ecfdf5 0%, #d1fae5 100%) !important;
+}
+.legacy-pm.loyalty-page .section-campaigns h6 {
+  color: #047857 !important;
+  background: linear-gradient(90deg, #065f46 0%, #059669 55%, #34d399 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+.legacy-pm.loyalty-page .section-campaigns .loyalty-settings-section-icon {
+  background: linear-gradient(135deg, #059669, #34d399);
+  color: #fff;
+  box-shadow: 0 6px 14px -8px rgba(5, 150, 105, 0.9);
+}
+.legacy-pm.loyalty-page .section-campaigns .loyalty-settings-chevron {
+  background: linear-gradient(135deg, #059669, #34d399);
+  border-color: rgba(5, 150, 105, 0.4);
+  color: #fff;
+}
+
+.legacy-pm.loyalty-page .section-membership {
+  background: linear-gradient(135deg, #ecfeff 0%, #e0f2fe 100%) !important;
+}
+.legacy-pm.loyalty-page .section-membership h6 {
+  color: #0369a1 !important;
+  background: linear-gradient(90deg, #0c4a6e 0%, #0284c7 55%, #22d3ee 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+.legacy-pm.loyalty-page .section-membership .loyalty-settings-section-icon {
+  background: linear-gradient(135deg, #0891b2, #22d3ee);
+  color: #fff;
+  box-shadow: 0 6px 14px -8px rgba(8, 145, 178, 0.9);
+}
+.legacy-pm.loyalty-page .section-membership .loyalty-settings-chevron {
+  background: linear-gradient(135deg, #0891b2, #22d3ee);
+  border-color: rgba(8, 145, 178, 0.4);
+  color: #fff;
+}
+
+/* Keep section-header icons visible when the title uses gradient text */
+.legacy-pm.loyalty-page .loyalty-settings-section-head .loyalty-settings-section-icon,
+.legacy-pm.loyalty-page .loyalty-settings-section-head .loyalty-settings-section-icon i {
+  color: #fff !important;
+  -webkit-text-fill-color: #fff !important;
+}
+
+/* ============================================================
+   ALL settings headers — full vibrant colour
+   ============================================================ */
+.legacy-pm.loyalty-page .loyalty-settings-section-head.section-values {
+  background:
+    radial-gradient(circle at 100% 0%, rgba(255, 255, 255, 0.22), transparent 45%),
+    linear-gradient(135deg, #92400e 0%, #d97706 55%, #fbbf24 100%) !important;
+}
+
+.legacy-pm.loyalty-page .loyalty-settings-section-head.section-tiers {
+  background:
+    radial-gradient(circle at 100% 0%, rgba(255, 255, 255, 0.22), transparent 45%),
+    linear-gradient(135deg, #312e81 0%, #6d28d9 55%, #a855f7 100%) !important;
+}
+
+.legacy-pm.loyalty-page .loyalty-settings-section-head.section-campaigns {
+  background:
+    radial-gradient(circle at 100% 0%, rgba(255, 255, 255, 0.22), transparent 45%),
+    linear-gradient(135deg, #065f46 0%, #059669 55%, #34d399 100%) !important;
+}
+
+.legacy-pm.loyalty-page .loyalty-settings-section-head.section-membership {
+  background:
+    radial-gradient(circle at 100% 0%, rgba(255, 255, 255, 0.22), transparent 45%),
+    linear-gradient(135deg, #0c4a6e 0%, #0284c7 55%, #22d3ee 100%) !important;
+}
+
+.legacy-pm.loyalty-page .loyalty-settings-section-head h6 {
+  color: #fff !important;
+  background: none !important;
+  -webkit-background-clip: border-box !important;
+  background-clip: border-box !important;
+  -webkit-text-fill-color: #fff !important;
+  text-shadow: 0 1px 12px rgba(0, 0, 0, 0.28);
+}
+
+.legacy-pm.loyalty-page .loyalty-settings-section-head .loyalty-settings-section-icon {
+  background: rgba(255, 255, 255, 0.2) !important;
+  color: #fff !important;
+  -webkit-text-fill-color: #fff !important;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.35) !important;
+}
+
+.legacy-pm.loyalty-page .loyalty-settings-section-head .loyalty-settings-chevron {
+  background: rgba(255, 255, 255, 0.2) !important;
+  border-color: rgba(255, 255, 255, 0.4) !important;
+  color: #fff !important;
+}
+
+/* ============================================================
+   All card headers — section-matched colour
+   ============================================================ */
+.legacy-pm.loyalty-page .card-header.bg-white {
+  background:
+    radial-gradient(circle at 100% 0%, rgba(34, 211, 238, 0.22), transparent 45%),
+    linear-gradient(135deg, #1e1b4b 0%, #4f46e5 55%, #0891b2 100%) !important;
+  border-bottom: 0 !important;
+}
+
+.legacy-pm.loyalty-page .card-header.bg-white h5,
+.legacy-pm.loyalty-page .card-header.bg-white h6,
+.legacy-pm.loyalty-page .card-header.bg-white small,
+.legacy-pm.loyalty-page .card-header.bg-white .text-muted {
+  color: #fff !important;
+  background: none !important;
+  -webkit-background-clip: border-box !important;
+  background-clip: border-box !important;
+  -webkit-text-fill-color: #fff !important;
+}
+
+.legacy-pm.loyalty-page .card-header.bg-white small,
+.legacy-pm.loyalty-page .card-header.bg-white .text-muted {
+  opacity: 0.8;
+}
+
+/* Directory card header */
+.legacy-pm.loyalty-page .col-lg-7 > .card > .card-header.bg-white {
+  background:
+    radial-gradient(circle at 100% 0%, rgba(34, 211, 238, 0.25), transparent 45%),
+    linear-gradient(135deg, #0f172a 0%, #312e81 55%, #0e7490 100%) !important;
+}
+
+/* Tier distribution header */
+.legacy-pm.loyalty-page .loyalty-tier-distribution .card-header.bg-white {
+  background:
+    radial-gradient(circle at 100% 0%, rgba(34, 211, 238, 0.3), transparent 45%),
+    linear-gradient(135deg, #312e81 0%, #6d28d9 55%, #0e7490 100%) !important;
+}
+
+/* Retention header */
+.legacy-pm.loyalty-page .loyalty-retention-card .card-header.bg-white {
+  background:
+    radial-gradient(circle at 100% 0%, rgba(251, 191, 36, 0.28), transparent 45%),
+    linear-gradient(135deg, #7f1d1d 0%, #b91c1c 45%, #d97706 100%) !important;
+}
+
+/* Settings guide button on the dark main header */
+.legacy-pm.loyalty-page .card-header.bg-white .loyalty-settings-guide-btn {
+  border-color: rgba(255, 255, 255, 0.35) !important;
+  background: rgba(255, 255, 255, 0.14) !important;
+  color: #fff !important;
+}
+
+.legacy-pm.loyalty-page .card-header.bg-white .loyalty-settings-guide-btn:hover {
+  background: rgba(255, 255, 255, 0.24) !important;
+  color: #fff !important;
+}
+
+/* Hide the old floating guide completely */
+.legacy-pm.loyalty-page .loyalty-help-fab {
+  display: none !important;
+}
+
+/* ============================================================
+   Settings sections — colourful bodies matching headers
+   ============================================================ */
+.legacy-pm.loyalty-page .settings-section-values {
+  border-color: #fcd34d !important;
+  box-shadow: 0 18px 36px -28px rgba(217, 119, 6, 0.7);
+}
+.legacy-pm.loyalty-page .settings-section-values > .card-body {
+  background: linear-gradient(135deg, #fffbeb 0%, #fef3c7 55%, #ffffff 100%);
+}
+.legacy-pm.loyalty-page .settings-section-values .form-label {
+  color: #92400e !important;
+}
+.legacy-pm.loyalty-page .settings-section-values .form-control {
+  border-color: #fde68a;
+  background: #fff;
+}
+.legacy-pm.loyalty-page .settings-section-values .form-control:focus {
+  border-color: #f59e0b;
+  box-shadow: 0 0 0 4px rgba(245, 158, 11, 0.16);
+}
+
+.legacy-pm.loyalty-page .settings-section-tiers {
+  border-color: #ddd6fe !important;
+  box-shadow: 0 18px 36px -28px rgba(109, 40, 217, 0.7);
+}
+.legacy-pm.loyalty-page .settings-section-tiers > .card-body {
+  background: linear-gradient(135deg, #eef2ff 0%, #f5f3ff 55%, #ffffff 100%);
+}
+.legacy-pm.loyalty-page .settings-section-tiers .form-label {
+  color: #4338ca !important;
+}
+.legacy-pm.loyalty-page .settings-section-tiers .form-control {
+  border-color: #ddd6fe;
+  background: #fff;
+}
+.legacy-pm.loyalty-page .settings-section-tiers .form-control:focus {
+  border-color: #8b5cf6;
+  box-shadow: 0 0 0 4px rgba(139, 92, 246, 0.16);
+}
+
+.legacy-pm.loyalty-page .settings-section-campaigns {
+  border-color: #a7f3d0 !important;
+  box-shadow: 0 18px 36px -28px rgba(5, 150, 105, 0.7);
+}
+.legacy-pm.loyalty-page .settings-section-campaigns > .card-body {
+  background: linear-gradient(135deg, #ecfdf5 0%, #d1fae5 55%, #ffffff 100%);
+}
+.legacy-pm.loyalty-page .settings-section-campaigns .form-label {
+  color: #047857 !important;
+}
+.legacy-pm.loyalty-page .settings-section-campaigns .form-control {
+  border-color: #a7f3d0;
+  background: #fff;
+}
+.legacy-pm.loyalty-page .settings-section-campaigns .form-control:focus {
+  border-color: #10b981;
+  box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.16);
+}
+
+.legacy-pm.loyalty-page .settings-section-membership {
+  border-color: #bae6fd !important;
+  box-shadow: 0 18px 36px -28px rgba(2, 132, 199, 0.7);
+}
+.legacy-pm.loyalty-page .settings-section-membership > .card-body {
+  background: linear-gradient(135deg, #ecfeff 0%, #e0f2fe 55%, #ffffff 100%);
+}
+.legacy-pm.loyalty-page .settings-section-membership .form-label {
+  color: #0369a1 !important;
+}
+.legacy-pm.loyalty-page .settings-section-membership .form-control {
+  border-color: #bae6fd;
+  background: #fff;
+}
+.legacy-pm.loyalty-page .settings-section-membership .form-control:focus {
+  border-color: #06b6d4;
+  box-shadow: 0 0 0 4px rgba(6, 182, 212, 0.16);
+}
+
+/* Small helper text inside each coloured section */
+.legacy-pm.loyalty-page .settings-section-values .text-muted { color: #b45309 !important; }
+.legacy-pm.loyalty-page .settings-section-tiers .text-muted { color: #6d28d9 !important; }
+.legacy-pm.loyalty-page .settings-section-campaigns .text-muted { color: #059669 !important; }
+.legacy-pm.loyalty-page .settings-section-membership .text-muted { color: #0284c7 !important; }
+
+/* ============================================================
+   Deep, rich section headers (body stays light)
+   ============================================================ */
+.legacy-pm.loyalty-page .loyalty-settings-section-head.section-values {
+  background:
+    radial-gradient(circle at 100% 0%, rgba(255, 255, 255, 0.18), transparent 42%),
+    radial-gradient(circle at 0% 100%, rgba(0, 0, 0, 0.28), transparent 55%),
+    linear-gradient(135deg, #78350f 0%, #b45309 45%, #d97706 100%) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25), 0 12px 24px -18px rgba(120, 53, 15, 0.9);
+}
+
+.legacy-pm.loyalty-page .loyalty-settings-section-head.section-tiers {
+  background:
+    radial-gradient(circle at 100% 0%, rgba(255, 255, 255, 0.18), transparent 42%),
+    radial-gradient(circle at 0% 100%, rgba(0, 0, 0, 0.3), transparent 55%),
+    linear-gradient(135deg, #1e1b4b 0%, #4c1d95 45%, #6d28d9 100%) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25), 0 12px 24px -18px rgba(76, 29, 149, 0.95);
+}
+
+.legacy-pm.loyalty-page .loyalty-settings-section-head.section-campaigns {
+  background:
+    radial-gradient(circle at 100% 0%, rgba(255, 255, 255, 0.18), transparent 42%),
+    radial-gradient(circle at 0% 100%, rgba(0, 0, 0, 0.3), transparent 55%),
+    linear-gradient(135deg, #022c22 0%, #065f46 45%, #047857 100%) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25), 0 12px 24px -18px rgba(2, 44, 34, 0.95);
+}
+
+.legacy-pm.loyalty-page .loyalty-settings-section-head.section-membership {
+  background:
+    radial-gradient(circle at 100% 0%, rgba(255, 255, 255, 0.18), transparent 42%),
+    radial-gradient(circle at 0% 100%, rgba(0, 0, 0, 0.3), transparent 55%),
+    linear-gradient(135deg, #082f49 0%, #0c4a6e 45%, #0369a1 100%) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25), 0 12px 24px -18px rgba(8, 47, 73, 0.95);
+}
+
+/* Deeper header titles */
+.legacy-pm.loyalty-page .loyalty-settings-section-head h6 {
+  color: #fff !important;
+  -webkit-text-fill-color: #fff !important;
+  font-weight: 800;
+  text-shadow: 0 2px 14px rgba(0, 0, 0, 0.35);
+}
+
+.legacy-pm.loyalty-page .loyalty-settings-section-head .loyalty-settings-section-icon {
+  background: rgba(255, 255, 255, 0.16) !important;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.32), 0 4px 10px -6px rgba(0, 0, 0, 0.55) !important;
+}
+
+.legacy-pm.loyalty-page .loyalty-settings-section-head .loyalty-settings-chevron {
+  background: rgba(255, 255, 255, 0.16) !important;
+  border-color: rgba(255, 255, 255, 0.35) !important;
+  color: #fff !important;
+}
+
+/* ---------- Program status card — red theme ---------- */
+.legacy-pm.loyalty-page .loyalty-program-status-card {
+  border: 1px solid #fecaca !important;
+  border-radius: 16px !important;
+  background:
+    radial-gradient(circle at 100% 0%, rgba(239, 68, 68, 0.12), transparent 45%),
+    linear-gradient(135deg, #fff5f5 0%, #fee2e2 55%, #fff1f2 100%) !important;
+  box-shadow: 0 16px 34px -26px rgba(220, 38, 38, 0.75);
+}
+
+.legacy-pm.loyalty-page .loyalty-program-status-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  flex-shrink: 0;
+  border-radius: 13px;
+  color: #fff;
+  font-size: 20px;
+  background: linear-gradient(135deg, #dc2626 0%, #ef4444 55%, #f87171 100%);
+  box-shadow: 0 10px 20px -10px rgba(220, 38, 38, 0.9);
+}
+
+.legacy-pm.loyalty-page .loyalty-program-status-card h6 {
+  color: #991b1b !important;
+}
+
+.legacy-pm.loyalty-page .loyalty-program-status-card small {
+  color: #b91c1c !important;
+}
+
+.legacy-pm.loyalty-page .loyalty-program-status-card .badge {
+  font-size: 9px;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.legacy-pm.loyalty-page .loyalty-program-status-card .form-check-input:checked {
+  background-color: #dc2626 !important;
+  border-color: #dc2626 !important;
+}
+
+.legacy-pm.loyalty-page .loyalty-program-status-card .form-check-input:focus {
+  border-color: #f87171 !important;
+  box-shadow: 0 0 0 4px rgba(239, 68, 68, 0.18) !important;
+}
+
+/* ============================================================
+   Requested dark navy settings headers + visibility fixes
+   ============================================================ */
+.legacy-pm.loyalty-page .card.border.mb-4 > .card-header {
+  background: linear-gradient(135deg, #042b52 0%, #283150 100%) !important;
+  border-bottom: 1px solid #7295c5 !important;
+  color: #fff !important;
+}
+
+.legacy-pm.loyalty-page .card.border.mb-4 > .card-header h5,
+.legacy-pm.loyalty-page .card.border.mb-4 > .card-header h6,
+.legacy-pm.loyalty-page .card.border.mb-4 > .card-header small,
+.legacy-pm.loyalty-page .card.border.mb-4 > .card-header .text-muted,
+.legacy-pm.loyalty-page .card.border.mb-4 > .card-header .form-label,
+.legacy-pm.loyalty-page .card.border.mb-4 > .card-header label,
+.legacy-pm.loyalty-page .card.border.mb-4 > .card-header span:not(.loyalty-settings-section-icon) {
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+  background: none !important;
+  -webkit-background-clip: border-box !important;
+  background-clip: border-box !important;
+  opacity: 1 !important;
+}
+
+.legacy-pm.loyalty-page .card.border.mb-4 > .card-header .text-muted,
+.legacy-pm.loyalty-page .card.border.mb-4 > .card-header small {
+  color: #c7d7ee !important;
+  -webkit-text-fill-color: #c7d7ee !important;
+}
+
+.legacy-pm.loyalty-page .card.border.mb-4 > .card-header .loyalty-settings-section-icon {
+  background: rgba(255, 255, 255, 0.16) !important;
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.35) !important;
+}
+
+.legacy-pm.loyalty-page .card.border.mb-4 > .card-header .loyalty-settings-chevron {
+  background: rgba(255, 255, 255, 0.16) !important;
+  border: 1px solid rgba(255, 255, 255, 0.35) !important;
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+}
+
+.legacy-pm.loyalty-page .card.border.mb-4 > .card-header:hover {
+  filter: brightness(1.08);
+}
+
+/* ---------- Tier downgrade rule — glass card ---------- */
+.legacy-pm.loyalty-page .loyalty-tier-downgrade-card {
+  position: relative;
+  border: 1px solid transparent !important;
+  border-radius: 14px !important;
+  background:
+    linear-gradient(135deg, rgba(255, 255, 255, 0.82) 0%, rgba(238, 242, 255, 0.68) 55%, rgba(245, 243, 255, 0.82) 100%) padding-box,
+    linear-gradient(135deg, #94a3b8 0%, #f59e0b 50%, #7c3aed 100%) border-box !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.9),
+    0 16px 32px -24px rgba(15, 23, 42, 0.55),
+    0 0 18px rgba(124, 58, 237, 0.08);
+  backdrop-filter: blur(14px) saturate(150%);
+  -webkit-backdrop-filter: blur(14px) saturate(150%);
+  color: #312e81;
+}
+
+.legacy-pm.loyalty-page .loyalty-tier-downgrade-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background:
+    radial-gradient(circle at 0% 0%, rgba(148, 163, 184, 0.18), transparent 42%),
+    radial-gradient(circle at 50% 0%, rgba(245, 158, 11, 0.14), transparent 45%),
+    radial-gradient(circle at 100% 0%, rgba(124, 58, 237, 0.14), transparent 45%);
+  pointer-events: none;
+}
+
+.legacy-pm.loyalty-page .loyalty-tier-downgrade-card > * {
+  position: relative;
+  z-index: 1;
+}
+
+.legacy-pm.loyalty-page .loyalty-tier-downgrade-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  flex-shrink: 0;
+  border-radius: 10px;
+  color: #fff;
+  font-size: 14px;
+  background: linear-gradient(135deg, #94a3b8 0%, #f59e0b 55%, #7c3aed 100%);
+  box-shadow: 0 8px 16px -8px rgba(124, 58, 237, 0.7);
+}
+
+.legacy-pm.loyalty-page .loyalty-tier-downgrade-card .small {
+  color: #312e81 !important;
+  font-weight: 700;
+}
+
+.legacy-pm.loyalty-page .loyalty-tier-downgrade-card .form-control {
+  border: 1px solid #c7d2fe;
+  background: rgba(255, 255, 255, 0.92);
+  color: #312e81;
+}
+
+.legacy-pm.loyalty-page .loyalty-tier-downgrade-card .form-control:focus {
+  border-color: #8b5cf6;
+  box-shadow: 0 0 0 4px rgba(139, 92, 246, 0.16);
+}
+
+/* ---------- Program status: green when active, red when suspended ---------- */
+.legacy-pm.loyalty-page .loyalty-program-status-card.is-enabled {
+  border-color: #a7f3d0 !important;
+  background:
+    radial-gradient(circle at 100% 0%, rgba(16, 185, 129, 0.16), transparent 45%),
+    linear-gradient(135deg, #f0fdf4 0%, #dcfce7 55%, #f0fdfa 100%) !important;
+  box-shadow: 0 16px 34px -26px rgba(5, 150, 105, 0.75);
+}
+
+.legacy-pm.loyalty-page .loyalty-program-status-card.is-enabled .loyalty-program-status-icon {
+  background: linear-gradient(135deg, #047857 0%, #10b981 55%, #34d399 100%);
+  box-shadow: 0 10px 20px -10px rgba(5, 150, 105, 0.9);
+}
+
+.legacy-pm.loyalty-page .loyalty-program-status-card.is-enabled h6 {
+  color: #065f46 !important;
+}
+
+.legacy-pm.loyalty-page .loyalty-program-status-card.is-enabled small {
+  color: #047857 !important;
+}
+
+.legacy-pm.loyalty-page .loyalty-program-status-card.is-enabled .form-check-input:checked {
+  background-color: #059669 !important;
+  border-color: #059669 !important;
+}
+
+.legacy-pm.loyalty-page .loyalty-program-status-card.is-enabled .form-check-input:focus {
+  border-color: #6ee7b7 !important;
+  box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.18) !important;
+}
+
+.legacy-pm.loyalty-page .loyalty-program-status-card.is-suspended {
+  border-color: #fecaca !important;
+  background:
+    radial-gradient(circle at 100% 0%, rgba(239, 68, 68, 0.12), transparent 45%),
+    linear-gradient(135deg, #fff5f5 0%, #fee2e2 55%, #fff1f2 100%) !important;
+  box-shadow: 0 16px 34px -26px rgba(220, 38, 38, 0.75);
+}
+
+.legacy-pm.loyalty-page .loyalty-program-status-card.is-suspended .loyalty-program-status-icon {
+  background: linear-gradient(135deg, #dc2626 0%, #ef4444 55%, #f87171 100%);
+}
+
+.legacy-pm.loyalty-page .loyalty-program-status-card.is-suspended h6 {
+  color: #991b1b !important;
+}
+
+.legacy-pm.loyalty-page .loyalty-program-status-card.is-suspended small {
+  color: #b91c1c !important;
+}
+
+/* ---------- Glass tier cards: colour/border per tier name ---------- */
+.legacy-pm.loyalty-page .loyalty-settings-tier.loyalty-tier-silver {
+  border: 1px solid transparent !important;
+  background:
+    linear-gradient(135deg, rgba(255, 255, 255, 0.92) 0%, rgba(241, 245, 249, 0.76) 55%, rgba(255, 255, 255, 0.86) 100%) padding-box,
+    linear-gradient(135deg, #cbd5e1 0%, #94a3b8 50%, #e2e8f0 100%) border-box !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.95),
+    0 16px 32px -24px rgba(100, 116, 139, 0.65);
+  backdrop-filter: blur(14px) saturate(140%);
+  -webkit-backdrop-filter: blur(14px) saturate(140%);
+  color: #334155;
+}
+
+.legacy-pm.loyalty-page .loyalty-settings-tier.loyalty-tier-silver .loyalty-settings-tier-title {
+  color: #1e293b !important;
+}
+
+.legacy-pm.loyalty-page .loyalty-settings-tier.loyalty-tier-silver .loyalty-settings-tier-emblem {
+  background: linear-gradient(135deg, #f1f5f9 0%, #cbd5e1 100%);
+  box-shadow: inset 0 0 0 1px #e2e8f0, 0 6px 12px -8px rgba(100, 116, 139, 0.6);
+}
+
+.legacy-pm.loyalty-page .loyalty-settings-tier.loyalty-tier-gold {
+  border: 1px solid transparent !important;
+  background:
+    linear-gradient(135deg, rgba(255, 255, 255, 0.92) 0%, rgba(254, 243, 199, 0.76) 55%, rgba(255, 251, 235, 0.88) 100%) padding-box,
+    linear-gradient(135deg, #fcd34d 0%, #f59e0b 50%, #fde68a 100%) border-box !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.95),
+    0 16px 32px -24px rgba(217, 119, 6, 0.7);
+  backdrop-filter: blur(14px) saturate(150%);
+  -webkit-backdrop-filter: blur(14px) saturate(150%);
+  color: #78350f;
+}
+
+.legacy-pm.loyalty-page .loyalty-settings-tier.loyalty-tier-gold .loyalty-settings-tier-title {
+  color: #78350f !important;
+}
+
+.legacy-pm.loyalty-page .loyalty-settings-tier.loyalty-tier-gold .loyalty-settings-tier-emblem {
+  background: linear-gradient(135deg, #fde68a 0%, #f59e0b 100%);
+  box-shadow: inset 0 0 0 1px #fcd34d, 0 6px 12px -8px rgba(217, 119, 6, 0.7);
+}
+
+.legacy-pm.loyalty-page .loyalty-settings-tier.loyalty-tier-platinum {
+  border: 1px solid transparent !important;
+  background:
+    linear-gradient(135deg, rgba(15, 23, 42, 0.94) 0%, rgba(30, 27, 75, 0.84) 55%, rgba(49, 46, 129, 0.78) 100%) padding-box,
+    linear-gradient(135deg, #e2e8f0 0%, #22d3ee 50%, #a855f7 100%) border-box !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.16),
+    0 18px 36px -24px rgba(30, 27, 75, 0.95),
+    0 0 22px rgba(34, 211, 238, 0.12);
+  backdrop-filter: blur(16px) saturate(150%);
+  -webkit-backdrop-filter: blur(16px) saturate(150%);
+  color: #e0e7ff;
+}
+
+.legacy-pm.loyalty-page .loyalty-settings-tier.loyalty-tier-platinum .loyalty-settings-tier-title {
+  color: #ffffff !important;
+}
+
+.legacy-pm.loyalty-page .loyalty-settings-tier.loyalty-tier-platinum .loyalty-settings-tier-emblem {
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.2), rgba(168, 85, 247, 0.35));
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.3), 0 6px 14px -8px rgba(0, 0, 0, 0.7);
+}
+
+/* ---------- Platinum tier card — dark gold ---------- */
+.legacy-pm.loyalty-page .loyalty-settings-tier.loyalty-tier-platinum {
+  border: 1px solid transparent !important;
+  background:
+    linear-gradient(135deg, rgba(28, 18, 4, 0.97) 0%, rgba(69, 26, 3, 0.92) 55%, rgba(120, 53, 15, 0.9) 100%) padding-box,
+    linear-gradient(135deg, #fcd34d 0%, #f59e0b 50%, #fbbf24 100%) border-box !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.14),
+    0 18px 38px -24px rgba(69, 26, 3, 0.95),
+    0 0 24px rgba(245, 158, 11, 0.16);
+  backdrop-filter: blur(16px) saturate(150%);
+  -webkit-backdrop-filter: blur(16px) saturate(150%);
+  color: #fef3c7;
+}
+
+.legacy-pm.loyalty-page .loyalty-settings-tier.loyalty-tier-platinum .loyalty-settings-tier-title {
+  color: #fde68a !important;
+  text-shadow: 0 1px 14px rgba(0, 0, 0, 0.45);
+}
+
+.legacy-pm.loyalty-page .loyalty-settings-tier.loyalty-tier-platinum .loyalty-settings-tier-sub {
+  background: rgba(253, 230, 138, 0.18);
+  color: #fde68a;
+  border: 1px solid rgba(253, 230, 138, 0.28);
+}
+
+.legacy-pm.loyalty-page .loyalty-settings-tier.loyalty-tier-platinum .loyalty-settings-tier-emblem {
+  background: linear-gradient(135deg, #fbbf24 0%, #d97706 100%);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.28), 0 6px 14px -8px rgba(0, 0, 0, 0.75);
+}
+
+.legacy-pm.loyalty-page .loyalty-settings-tier.loyalty-tier-platinum .form-label {
+  color: #fde68a !important;
+}
+
+.legacy-pm.loyalty-page .loyalty-settings-tier.loyalty-tier-platinum .form-control {
+  border-color: rgba(253, 230, 138, 0.4);
+  background: rgba(255, 251, 235, 0.96);
+  color: #452a06;
+}
+
+.legacy-pm.loyalty-page .loyalty-settings-tier.loyalty-tier-platinum .form-control:focus {
+  border-color: #fbbf24;
+  box-shadow: 0 0 0 4px rgba(245, 158, 11, 0.2);
+}
+
+/* Analytics Platinum tier row also matches the dark-gold theme */
+.legacy-pm.loyalty-page .loyalty-tier-row-platinum {
+  color: #fef3c7 !important;
+  border: 1px solid transparent !important;
+  background:
+    linear-gradient(135deg, rgba(28, 18, 4, 0.97) 0%, rgba(69, 26, 3, 0.92) 55%, rgba(120, 53, 15, 0.9) 100%) padding-box,
+    linear-gradient(135deg, #fcd34d 0%, #f59e0b 50%, #fbbf24 100%) border-box !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.14),
+    0 18px 36px -22px rgba(69, 26, 3, 0.95),
+    0 0 22px rgba(245, 158, 11, 0.14);
+}
+
+.legacy-pm.loyalty-page .loyalty-tier-row-platinum h6,
+.legacy-pm.loyalty-page .loyalty-tier-row-platinum small {
+  color: #fef3c7 !important;
+}
+
+.legacy-pm.loyalty-page .loyalty-tier-row-platinum .loyalty-tier-range {
+  background: rgba(253, 230, 138, 0.18);
+  color: #fde68a;
+}
+
+.legacy-pm.loyalty-page .loyalty-tier-row-platinum .loyalty-tier-count {
+  background: #fde68a !important;
+  color: #78350f !important;
+  border-color: rgba(253, 230, 138, 0.6);
+}
+
+/* ---------- Hero tier summary cards ---------- */
+.legacy-pm.loyalty-page .loyalty-hero-tiers {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 16px;
+}
+
+.legacy-pm.loyalty-page .loyalty-hero-tier {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 14px;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  background: rgba(255, 255, 255, 0.08);
+  backdrop-filter: blur(12px) saturate(140%);
+  -webkit-backdrop-filter: blur(12px) saturate(140%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16);
+  transition: transform 0.16s ease, box-shadow 0.16s ease, background 0.16s ease;
+}
+
+.legacy-pm.loyalty-page .loyalty-hero-tier:hover {
+  transform: translateY(-2px);
+}
+
+.legacy-pm.loyalty-page .loyalty-hero-tier-emblem {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  flex-shrink: 0;
+  border-radius: 10px;
+  font-size: 17px;
+  background: rgba(255, 255, 255, 0.14);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.2);
+}
+
+.legacy-pm.loyalty-page .loyalty-hero-tier-copy {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  line-height: 1.2;
+}
+
+.legacy-pm.loyalty-page .loyalty-hero-tier-name {
+  font-size: 9px;
+  font-weight: 900;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.82);
+}
+
+.legacy-pm.loyalty-page .loyalty-hero-tier-count {
+  font-size: 13px;
+  font-weight: 800;
+  color: #fff;
+  white-space: nowrap;
+}
+
+.legacy-pm.loyalty-page .loyalty-hero-tier-silver {
+  border-color: rgba(203, 213, 225, 0.55);
+  background: linear-gradient(135deg, rgba(148, 163, 184, 0.28) 0%, rgba(255, 255, 255, 0.08) 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 10px 20px -16px rgba(148, 163, 184, 0.8);
+}
+
+.legacy-pm.loyalty-page .loyalty-hero-tier-gold {
+  border-color: rgba(251, 191, 36, 0.6);
+  background: linear-gradient(135deg, rgba(245, 158, 11, 0.32) 0%, rgba(255, 255, 255, 0.08) 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 10px 22px -16px rgba(245, 158, 11, 0.9);
+}
+
+.legacy-pm.loyalty-page .loyalty-hero-tier-platinum {
+  border-color: rgba(253, 230, 138, 0.7);
+  background: linear-gradient(135deg, rgba(69, 26, 3, 0.8) 0%, rgba(120, 53, 15, 0.55) 55%, rgba(245, 158, 11, 0.22) 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18), 0 10px 24px -16px rgba(245, 158, 11, 0.8);
+}
+
+.legacy-pm.loyalty-page .loyalty-hero-tier-platinum .loyalty-hero-tier-name {
+  color: #fde68a;
+}
+
+@media (max-width: 767.98px) {
+  .legacy-pm.loyalty-page .loyalty-hero-tiers {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Keep the three hero tier cards on one row at all widths */
+.legacy-pm.loyalty-page .loyalty-hero-tiers {
+  display: grid !important;
+  grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  gap: 8px !important;
+}
+
+.legacy-pm.loyalty-page .loyalty-hero-tier {
+  min-width: 0;
+}
+
+@media (max-width: 767.98px) {
+  .legacy-pm.loyalty-page .loyalty-hero-tiers {
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    gap: 5px !important;
+  }
+
+  .legacy-pm.loyalty-page .loyalty-hero-tier {
+    padding: 6px 7px;
+    gap: 5px;
+    border-radius: 10px;
+  }
+
+  .legacy-pm.loyalty-page .loyalty-hero-tier-emblem {
+    width: 24px;
+    height: 24px;
+    border-radius: 7px;
+    font-size: 12px;
+  }
+
+  .legacy-pm.loyalty-page .loyalty-hero-tier-name {
+    font-size: 7px;
+    letter-spacing: 0.05em;
+  }
+
+  .legacy-pm.loyalty-page .loyalty-hero-tier-count {
+    font-size: 9.5px;
+  }
+}
+
+/* ---------- Tier cards: point ranges + horizontal scroll ---------- */
+.legacy-pm.loyalty-page .loyalty-hero-tiers {
+  display: flex !important;
+  flex-wrap: nowrap !important;
+  grid-template-columns: none !important;
+  gap: 8px !important;
+  overflow-x: auto !important;
+  overflow-y: hidden;
+  padding-bottom: 4px;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, 0.35) transparent;
+}
+
+.legacy-pm.loyalty-page .loyalty-hero-tiers::-webkit-scrollbar {
+  height: 6px;
+}
+
+.legacy-pm.loyalty-page .loyalty-hero-tiers::-webkit-scrollbar-thumb {
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.3);
+}
+
+.legacy-pm.loyalty-page .loyalty-hero-tier {
+  flex: 0 0 calc((100% - 16px) / 3);
+  min-width: 170px;
+}
+
+.legacy-pm.loyalty-page .loyalty-hero-tier-points {
+  display: block;
+  margin: 1px 0;
+  font-size: 9px;
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: 0.01em;
+  color: rgba(255, 255, 255, 0.72);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.legacy-pm.loyalty-page .loyalty-hero-tier-platinum .loyalty-hero-tier-points {
+  color: #fde68a;
+}
+
+@media (max-width: 767.98px) {
+  .legacy-pm.loyalty-page .loyalty-hero-tiers {
+    display: flex !important;
+    grid-template-columns: none !important;
+    gap: 6px !important;
+  }
+
+  .legacy-pm.loyalty-page .loyalty-hero-tier {
+    flex: 0 0 calc((100% - 12px) / 3);
+    min-width: 132px;
+  }
+
+  .legacy-pm.loyalty-page .loyalty-hero-tier-points {
+    font-size: 7.5px;
+  }
+}
+
+/* ---------- Generic Medicine Management custom legacy palette ---------- */
+.legacy-pm .fw-black { font-weight: 900 !important; }
+.legacy-pm .text-purple { color: #7c3aed !important; }
+.legacy-pm .bg-purple-subtle { background: #f5f3ff !important; }
+.legacy-pm .border-purple { border-color: #c4b5fd !important; }
+.legacy-pm .border-purple-subtle { border-color: #ede9fe !important; }
+.legacy-pm .bg-teal-subtle { background: #f0fdfa !important; }
+.legacy-pm .text-teal { color: #0d9488 !important; }
+.legacy-pm .border-teal { border-color: #99f6e4 !important; }
