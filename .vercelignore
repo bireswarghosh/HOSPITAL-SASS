@@ -1,0 +1,12 @@
+node_modules/
+.next/
+.git/
+backups/
+logs/
+out/
+build/
+coverage/
+private-uploads/
+public/uploads/
+.data/
+*.log
