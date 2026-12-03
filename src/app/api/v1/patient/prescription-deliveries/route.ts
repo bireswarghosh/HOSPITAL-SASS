@@ -1,7 +1,8 @@
 ﻿import { NextResponse, type NextRequest } from 'next/server'
 import { prisma } from '@/lib/prisma'
-import { getPatientSession } from '@/lib/patient-session'
+import { getPatientSession, resolvePatientHospital } from '@/lib/patient-session'
 import { DELIVERY_TYPES, savePrescriptionFile } from '@/lib/prescription-upload'
+import { createHospitalNotification } from '@/lib/hospital-notifications'
 
 export const dynamic = 'force-dynamic'
 
@@ -102,9 +103,11 @@ export async function POST(request: NextRequest) {
       }
     }
 
+    const hospitalId = await resolvePatientHospital(session, null)
     const created = await prisma.appointment_booking_app_prescription_delivery.create({
       data: {
         patient_id: session.patientId,
+        hospital_id: hospitalId,
         name: name.slice(0, 100),
         phone_number: phone.slice(0, 20),
         prescription_image: filename,
@@ -114,6 +117,15 @@ export async function POST(request: NextRequest) {
         status: 'pending',
       },
       select: { id: true, delivery_type: true, status: true, createdAt: true },
+    })
+
+    await createHospitalNotification({
+      hospitalId,
+      category: 'prescription',
+      title: '💊 New Prescription Delivery Request',
+      description: `${name} requested ${deliveryType} prescription delivery.`,
+      bookingId: created.id,
+      redirectLink: '/prescription-delivery',
     })
 
     return NextResponse.json(

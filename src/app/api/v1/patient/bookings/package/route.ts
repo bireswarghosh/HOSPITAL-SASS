@@ -2,6 +2,7 @@ import { NextResponse, type NextRequest } from 'next/server'
 import { prisma } from '@/lib/prisma'
 import { getPatientSession, resolvePatientHospital } from '@/lib/patient-session'
 import { catalogScope, legacyCatalogBelongsTo } from '@/lib/patient-auth'
+import { createHospitalNotification } from '@/lib/hospital-notifications'
 
 export const dynamic = 'force-dynamic'
 
@@ -73,6 +74,14 @@ export async function POST(request: NextRequest) {
         notes: notes || null,
       },
       select: { id: true, purchaseAmount: true, paymentStatus: true, purchaseDate: true },
+    })
+    await createHospitalNotification({
+      hospitalId,
+      category: 'package',
+      title: '📦 New Health Package Booking',
+      description: `Patient #${session.patientId} booked ${pkg.packageName} (${paymentMethod}).`,
+      bookingId: created.id,
+      redirectLink: '/PackageManagement',
     })
     return NextResponse.json(
       { success: true, message: `${pkg.packageName} booked successfully`, booking: created },

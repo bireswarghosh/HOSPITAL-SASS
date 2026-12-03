@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from 'next/server'
 import { prisma } from '@/lib/prisma'
 import { getPatientSession, resolvePatientHospital } from '@/lib/patient-session'
+import { createHospitalNotification } from '@/lib/hospital-notifications'
 
 export const dynamic = 'force-dynamic'
 
@@ -82,9 +83,10 @@ export async function POST(request: NextRequest) {
       ? new Date(`1970-01-01T${timeRaw}:00.000Z`)
       : null
 
+    const hospitalId = await resolvePatientHospital(session, me.hospital_id)
     const created = await prisma.diagnostic_bookings.create({
       data: {
-        hospital_id: await resolvePatientHospital(session, me.hospital_id),
+        hospital_id: hospitalId,
         name: (me.fullName ?? 'Patient').slice(0, 100),
         email: (me.email ?? '').slice(0, 100),
         phone: (me.mobileNo ?? '').slice(0, 20),
@@ -109,6 +111,15 @@ export async function POST(request: NextRequest) {
         appointment_date: true,
         appointment_time: true,
       },
+    })
+
+    await createHospitalNotification({
+      hospitalId,
+      category: 'diagnostic',
+      title: '🔬 New Diagnostic Booking',
+      description: `${me.fullName ?? 'Patient'} booked ${test.Test ?? 'Diagnostic Test'} on ${dateRaw}.`,
+      bookingId: created.id,
+      redirectLink: '/DiagnosticBookingList',
     })
 
     return NextResponse.json(

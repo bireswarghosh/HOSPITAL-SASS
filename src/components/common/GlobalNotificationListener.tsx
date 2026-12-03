@@ -122,7 +122,36 @@ const GlobalNotificationListener = () => {
     socket.on('hospital_notification', handler)
     socket.on('new_event', handler)
 
+    // Serverless polling fallback (for Vercel where persistent Socket.IO is unavailable)
+    let seeded = false
+    const pollNotifications = async () => {
+      try {
+        const res = await fetch('/api/v1/notifications?unreadOnly=true&limit=5', { cache: 'no-store' })
+        if (!res.ok) return
+        const json = await res.json()
+        const list = Array.isArray(json?.data) ? json.data : []
+        if (!seeded) {
+          seeded = true
+          if (list.length > 0 && lastProcessedIdRef.current === null) {
+            lastProcessedIdRef.current = Number(list[0].id) || 0
+          }
+          return
+        }
+        const newest = list[0]
+        if (newest && newest.id && (lastProcessedIdRef.current === null || Number(newest.id) > lastProcessedIdRef.current)) {
+          handler(newest)
+        }
+      } catch {
+        // Ignore transient network errors during background polling
+      }
+    }
+    void pollNotifications()
+    const pollTimer = setInterval(() => {
+      void pollNotifications()
+    }, 8000)
+
     return () => {
+      clearInterval(pollTimer)
       socket.off('hospital_notification', handler)
       socket.off('new_event', handler)
     }
