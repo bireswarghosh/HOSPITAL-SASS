@@ -51,9 +51,23 @@ export default function SwaggerClient({ initialApis, initialBaseUrl, hospitalInf
   const [customBaseUrl, setCustomBaseUrl] = useState('')
   const [activeTab, setActiveTab] = useState<'swagger' | 'docs' | 'tests'>('swagger')
 
-  // Auth tokens
+  // Auth tokens & Postman-style auto-saved collection variables
   const [patientToken, setPatientToken] = useState('')
   const [refreshToken, setRefreshToken] = useState('')
+  const [collectionVars, setCollectionVars] = useState<Record<string, string>>({
+    hospitalCode: hospitalInfo.code || 'LORDS',
+    accessToken: '',
+    refreshToken: '',
+    patientId: '',
+    resetToken: '',
+    ambulanceId: '1',
+    ambulanceBookingId: '1',
+    nursingPackageId: '1',
+    nurseId: '1',
+  })
+
+  const resolveVars = (input: string): string =>
+    input.replace(/\{\{(\w+)\}\}/g, (_, key: string) => collectionVars[key] ?? `{{${key}}}`)
   const [adminSessionActive, setAdminSessionActive] = useState(false)
   const [authStatusMessage, setAuthStatusMessage] = useState('')
   const [isAuthenticating, setIsAuthenticating] = useState(false)
@@ -187,20 +201,22 @@ export default function SwaggerClient({ initialApis, initialBaseUrl, hospitalInf
     setResponseError(null)
     setResponseResult(null)
 
-    // Validate JSON body if needed
+    // Validate JSON body if needed (with Postman {{var}} substitution)
     let parsedBody: any = undefined
     if (['POST', 'PUT', 'PATCH'].includes(activeApi.method) && runnerBody.trim()) {
       try {
-        parsedBody = runnerBody.trim()
+        parsedBody = resolveVars(runnerBody.trim())
         JSON.parse(parsedBody)
-      } catch (err) {
+      } catch {
         setResponseError('Invalid JSON format in Request Body. Please fix syntax.')
         setIsRunning(false)
         return
       }
     }
 
-    const fullUrl = `${currentBaseUrl}${runnerPath}${runnerQuery ? `?${runnerQuery}` : ''}`
+    const resolvedPath = resolveVars(runnerPath)
+    const resolvedQuery = resolveVars(runnerQuery)
+    const fullUrl = `${currentBaseUrl}${resolvedPath}${resolvedQuery ? `?${resolvedQuery}` : ''}`
     const headers: Record<string, string> = {}
 
     // Add authorization
@@ -225,7 +241,33 @@ export default function SwaggerClient({ initialApis, initialBaseUrl, hospitalInf
 
       let prettyText = rawText
       try {
-        prettyText = JSON.stringify(JSON.parse(rawText), null, 2)
+        const json = JSON.parse(rawText)
+        prettyText = JSON.stringify(json, null, 2)
+        // Postman-style auto-save variables from response
+        const updates: Record<string, string> = {}
+        const newAccess = json?.token || json?.access_token
+        if (typeof newAccess === 'string' && newAccess) {
+          updates.accessToken = newAccess
+          setPatientToken(newAccess)
+          setCustomBearer(newAccess)
+        }
+        if (typeof json?.refresh_token === 'string' && json.refresh_token) {
+          updates.refreshToken = json.refresh_token
+          setRefreshToken(json.refresh_token)
+        }
+        if (json?.patient?.id) updates.patientId = String(json.patient.id)
+        if (typeof json?.reset_token === 'string' && json.reset_token) updates.resetToken = json.reset_token
+        if (Array.isArray(json?.ambulances) && json.ambulances[0]?.id) updates.ambulanceId = String(json.ambulances[0].id)
+        if (json?.booking?.id && resolvedPath.includes('ambulance')) updates.ambulanceBookingId = String(json.booking.id)
+        if (Array.isArray(json?.packages) && json.packages[0]?.id && resolvedPath.includes('nursing-packages')) {
+          updates.nursingPackageId = String(json.packages[0].id)
+        }
+        if (Array.isArray(json?.nurses) && (json.nurses[0]?.NurseId || json.nurses[0]?.id)) {
+          updates.nurseId = String(json.nurses[0].NurseId || json.nurses[0].id)
+        }
+        if (Object.keys(updates).length > 0) {
+          setCollectionVars((prev) => ({ ...prev, ...updates }))
+        }
       } catch {
         // Keep raw text if not json
       }

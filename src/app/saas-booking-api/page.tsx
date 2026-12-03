@@ -1,6 +1,7 @@
+import fs from 'node:fs'
+import path from 'node:path'
 import { headers } from 'next/headers'
 import SwaggerClient, { type ApiEndpoint } from '@/components/saas-booking-api/swagger-client'
-import { buildApiCatalog } from '@/lib/api-catalog.server'
 import { prisma } from '@/lib/prisma'
 import { hospitalLogoUrl } from '@/lib/hospital-logo'
 
@@ -45,50 +46,66 @@ export default async function SaasBookingApiPage() {
     email: hospital?.hospital_email ?? 'patientdesk@lordshealthcare.org',
   }
 
-  // Build API catalog
-  const catalog = buildApiCatalog()
+  // Load User App Modules 1-8 directly from USER_APP_POSTMAN_COLLECTION.json
+  const formattedApis: ApiEndpoint[] = []
+  try {
+    const raw = fs.readFileSync(path.resolve(process.cwd(), 'USER_APP_POSTMAN_COLLECTION.json'), 'utf8')
+    const col = JSON.parse(raw) as {
+      item?: Array<{
+        name: string
+        item?: Array<{
+          name: string
+          description?: string
+          request?: {
+            method?: string
+            description?: string
+            header?: Array<{ key: string; value: string }>
+            body?: { mode?: string; raw?: string }
+            url?: { raw?: string; path?: string[]; query?: Array<{ key: string; value: string }> }
+          }
+        }>
+      }>
+    }
 
-  // Filter User App (Patient App) routes matching USER_APP_POSTMAN_COLLECTION.json
-  const relevantApis = catalog.entries.filter(
-    (a) =>
-      a.path.startsWith('/api/v1/patient-auth/') ||
-      a.path.startsWith('/api/v1/patient/')
-  )
+    for (const folder of col.item ?? []) {
+      for (const req of folder.item ?? []) {
+        const r = req.request
+        if (!r) continue
+        const method = (r.method ?? 'GET').toUpperCase() as ApiEndpoint['method']
+        const rawUrl = r.url?.raw ?? ''
+        const pathOnly = rawUrl.replace('{{baseUrl}}', '').split('?')[0] || `/${(r.url?.path ?? []).join('/')}`
+        const hasBearer = (r.header ?? []).some((h) => h.key.toLowerCase() === 'authorization')
+        let bodyExample: unknown = undefined
+        if (r.body?.mode === 'raw' && r.body.raw) {
+          try {
+            bodyExample = JSON.parse(r.body.raw)
+          } catch {
+            bodyExample = r.body.raw
+          }
+        }
+        const query = (r.url?.query ?? []).map((q) => ({
+          name: q.key,
+          type: 'string',
+          example: q.value,
+          description: q.key,
+        }))
 
-  const formattedApis: ApiEndpoint[] = relevantApis.map((a) => {
-    let authType: 'patient-bearer' | 'session-cookie' | 'public' = 'public'
-    if (a.auth) {
-      if (a.path.includes('/api/v1/patient') || a.path.includes('/api/v1/booking')) {
-        authType = 'patient-bearer'
-      } else {
-        authType = 'session-cookie'
+        formattedApis.push({
+          id: `${folder.name}::${req.name}`,
+          method,
+          path: pathOnly,
+          group: folder.name,
+          description: req.name,
+          authRequired: hasBearer,
+          authType: hasBearer ? 'patient-bearer' : 'public',
+          ...(query.length > 0 ? { query } : {}),
+          ...(bodyExample !== undefined ? { bodyExample } : {}),
+        })
       }
     }
-
-    return {
-      id: a.id,
-      method: a.method,
-      path: a.path,
-      group: a.group,
-      description: a.description || `${a.method} ${a.path}`,
-      authRequired: a.auth,
-      authType,
-      params: Array.from(a.path.matchAll(/\{([^}]+)\}/g)).map((m) => ({
-        name: m[1],
-        type: 'string',
-        example: '1',
-        description: `Path parameter ${m[1]}`,
-      })),
-      query: (a.query || []).map((q) => ({
-        name: q.name,
-        type: q.type || 'string',
-        example: String(q.example ?? ''),
-        description: q.description || '',
-      })),
-      bodyExample: a.bodyExample,
-      responseExample: a.responseExample,
-    }
-  })
+  } catch (e) {
+    console.error('Failed to load USER_APP_POSTMAN_COLLECTION.json:', e)
+  }
 
   // Ensure crucial specific endpoints are present with crystal-clear descriptions
   const ensureList: Partial<ApiEndpoint>[] = [
