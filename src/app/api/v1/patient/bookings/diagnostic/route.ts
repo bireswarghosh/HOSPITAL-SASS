@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from 'next/server'
 import { prisma } from '@/lib/prisma'
 import { getPatientSession, resolvePatientHospital } from '@/lib/patient-session'
+import { legacyCatalogBelongsTo } from '@/lib/patient-auth'
 import { createHospitalNotification } from '@/lib/hospital-notifications'
 
 export const dynamic = 'force-dynamic'
@@ -54,28 +55,35 @@ export async function POST(request: NextRequest) {
   }
 
   try {
-    const [test, me] = await Promise.all([
-      prisma.test.findUnique({
-        where: { TestId: testId },
-        select: { TestId: true, Test: true, Rate: true, Active: true },
-      }),
-      prisma.appointment_booking_app_patient.findUnique({
-        where: { id: session.patientId },
-        select: {
-          fullName: true,
-          email: true,
-          mobileNo: true,
-          hospital_id: true,
-          gender: true,
-          age: true,
-        },
-      }),
-    ])
-    if (!test || test.Active === 0) {
-      return NextResponse.json({ success: false, message: 'Test not found' }, { status: 404 })
-    }
+    const me = await prisma.appointment_booking_app_patient.findUnique({
+      where: { id: session.patientId },
+      select: {
+        fullName: true,
+        email: true,
+        mobileNo: true,
+        hospital_id: true,
+        gender: true,
+        age: true,
+      },
+    })
     if (!me) {
       return NextResponse.json({ success: false, message: 'Not signed in' }, { status: 401 })
+    }
+    const hospitalId = await resolvePatientHospital(session, me.hospital_id)
+    const includeLegacy = await legacyCatalogBelongsTo(hospitalId)
+    const test = await prisma.test.findFirst({
+      where: {
+        AND: [
+          { TestId: testId },
+          ...(hospitalId === null
+            ? []
+            : [includeLegacy ? { OR: [{ hospital_id: hospitalId }, { hospital_id: null }] } : { hospital_id: hospitalId }]),
+        ],
+      },
+      select: { TestId: true, Test: true, Rate: true, Active: true },
+    })
+    if (!test || test.Active === 0) {
+      return NextResponse.json({ success: false, message: 'Test not found' }, { status: 404 })
     }
 
     const rate = Number(test.Rate ?? 0)
@@ -83,7 +91,6 @@ export async function POST(request: NextRequest) {
       ? new Date(`1970-01-01T${timeRaw}:00.000Z`)
       : null
 
-    const hospitalId = await resolvePatientHospital(session, me.hospital_id)
     const created = await prisma.diagnostic_bookings.create({
       data: {
         hospital_id: hospitalId,

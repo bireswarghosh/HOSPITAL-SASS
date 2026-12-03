@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import Link from 'next/link'
+import DiagnosticTestsPanel from '@/components/diagnostic/DiagnosticTestsPanel'
 import {
   CheckCircle2,
   Clock,
@@ -103,6 +104,7 @@ export default function DiagnosticBookingListPage() {
     }
   }, [from, to, status, collection, search])
 
+  const [activeTab, setActiveTab] = useState<'bookings' | 'tests'>('bookings')
   const [busyId, setBusyId] = useState<number | null>(null)
 
   const updateStatus = async (id: number, nextStatus: string) => {
@@ -244,6 +246,36 @@ export default function DiagnosticBookingListPage() {
         </div>
       </div>
 
+      {/* Tab Switcher */}
+      <div className="flex items-center gap-2 border-b border-slate-200 pb-2">
+        <button
+          type="button"
+          onClick={() => setActiveTab('bookings')}
+          className={`rounded-full px-4 py-1.5 text-[11px] font-black transition ${
+            activeTab === 'bookings'
+              ? 'bg-violet-600 text-white shadow-sm'
+              : 'border border-slate-200 bg-white text-slate-600 hover:bg-slate-50'
+          }`}
+        >
+          Diagnostic Bookings ({rows.length})
+        </button>
+        <button
+          type="button"
+          onClick={() => setActiveTab('tests')}
+          className={`rounded-full px-4 py-1.5 text-[11px] font-black transition ${
+            activeTab === 'tests'
+              ? 'bg-violet-600 text-white shadow-sm'
+              : 'border border-slate-200 bg-white text-slate-600 hover:bg-slate-50'
+          }`}
+        >
+          App Diagnostic Tests &amp; Rate (CSV / Master)
+        </button>
+      </div>
+
+      {activeTab === 'tests' ? (
+        <DiagnosticTestsPanel />
+      ) : (
+        <>
       {/* KPIs */}
       <div className="grid grid-cols-2 gap-2.5 xl:grid-cols-4">
         {[
@@ -445,6 +477,8 @@ export default function DiagnosticBookingListPage() {
           </div>
         </div>
       ) : null}
+        </>
+      )}
     </div>
   )
 }
