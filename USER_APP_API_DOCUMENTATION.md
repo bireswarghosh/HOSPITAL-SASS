@@ -447,4 +447,81 @@ curl -X GET "https://appstromate.vercel.app/api/v1/patient/records?tab=nursing" 
 
 ---
 
+---
+
+## Module 4: Diagnostic Bookings (Phase 4)
+
+- `GET /api/v1/patient/diagnostic-tests` — List hospital-scoped diagnostic tests
+- `POST /api/v1/patient/bookings/diagnostic` — Book a diagnostic test (`test_id`, `appointment_date`, `appointment_time`, `collection_type`: `center_visit` | `home_collection`, `address`)
+- `GET /api/v1/patient/records?tab=diagnostic` — My diagnostic bookings
+
+```bash
+curl -X POST "https://appstromate.vercel.app/api/v1/patient/bookings/diagnostic" \
+  -H "Authorization: Bearer <ACCESS_TOKEN>" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "test_id": 1,
+    "appointment_date": "2026-12-10",
+    "appointment_time": "09:30",
+    "collection_type": "center_visit"
+  }'
+```
+
+---
+
+## Module 5: Health Packages (Phase 5)
+
+- `GET /api/v1/patient/health-packages` — List hospital-scoped health packages
+- `POST /api/v1/patient/bookings/package` — Purchase/book a health package (`package_id`, `payment_method`, `notes`)
+- `GET /api/v1/patient/records?tab=packages` — My package purchases
+
+```bash
+curl -X POST "https://appstromate.vercel.app/api/v1/patient/bookings/package" \
+  -H "Authorization: Bearer <ACCESS_TOKEN>" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "package_id": 1,
+    "payment_method": "UPI",
+    "notes": "Morning fasting slot"
+  }'
+```
+
+---
+
+## Module 6: Prescription Delivery (Phase 6)
+
+- `GET /api/v1/patient/prescription-deliveries` — List my prescription delivery requests
+- `POST /api/v1/patient/prescription-deliveries` — Create delivery request (`multipart/form-data`: `delivery_type`, `home_delivery_location`, `home_delivery_address`, `prescription_image`)
+
+---
+
+## Module 7: Medicine Reminders (Phase 7)
+
+- `GET /api/v1/patient/medicine-reminders` — List my reminders
+- `POST /api/v1/patient/medicine-reminders` — Create reminder (`medicine_name`, `dosage`, `frequency`, `times`, `start_date`, `end_date`, `notes`, `active`)
+
+```bash
+curl -X POST "https://appstromate.vercel.app/api/v1/patient/medicine-reminders" \
+  -H "Authorization: Bearer <ACCESS_TOKEN>" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "medicine_name": "Metformin",
+    "dosage": "500 mg",
+    "frequency": "daily",
+    "times": ["08:00", "20:00"],
+    "start_date": "2026-12-03",
+    "notes": "After food",
+    "active": true
+  }'
+```
+
+---
+
+## Module 8: Blood Availability & App Banners (Phase 8)
+
+- `GET /api/v1/patient/blood-availability?stateCode=19&districtCode=342&bloodGroup=all` — Live blood bank stock
+- `GET /api/v1/patient/app-banners` — Active home-screen banners for the patient's hospital
+
+---
+
 > **Next Module (Pending your confirmation):** Tell me which module to add next!

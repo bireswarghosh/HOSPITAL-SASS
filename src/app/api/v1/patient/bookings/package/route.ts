@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from 'next/server'
 import { prisma } from '@/lib/prisma'
 import { getPatientSession, resolvePatientHospital } from '@/lib/patient-session'
+import { catalogScope, legacyCatalogBelongsTo } from '@/lib/patient-auth'
 
 export const dynamic = 'force-dynamic'
 
@@ -37,24 +38,28 @@ export async function POST(request: NextRequest) {
   }
 
   try {
-    const [pkg, me] = await Promise.all([
-      prisma.appointment_booking_app_health_packages.findUnique({
-        where: { id: packageId },
-        select: { id: true, packageName: true, packagePrice: true, isActive: true },
-      }),
-      prisma.appointment_booking_app_patient.findUnique({
-        where: { id: session.patientId },
-        select: { id: true, hospital_id: true },
-      }),
-    ])
+    const me = await prisma.appointment_booking_app_patient.findUnique({
+      where: { id: session.patientId },
+      select: { id: true, hospital_id: true },
+    })
+    if (!me) {
+      return NextResponse.json({ success: false, message: 'Not signed in' }, { status: 401 })
+    }
+    const hospitalId = await resolvePatientHospital(session, me.hospital_id)
+    const pkg = await prisma.appointment_booking_app_health_packages.findFirst({
+      where: {
+        AND: [
+          { id: packageId },
+          catalogScope(hospitalId, await legacyCatalogBelongsTo(hospitalId)),
+        ],
+      },
+      select: { id: true, packageName: true, packagePrice: true, isActive: true },
+    })
     if (!pkg) {
       return NextResponse.json({ success: false, message: 'Package not found' }, { status: 404 })
     }
     if (pkg.isActive !== null && pkg.isActive !== 1) {
       return NextResponse.json({ success: false, message: 'This package is no longer available' }, { status: 409 })
-    }
-    if (!me) {
-      return NextResponse.json({ success: false, message: 'Not signed in' }, { status: 401 })
     }
 
     const created = await prisma.appointment_booking_app_package_purchases.create({

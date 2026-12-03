@@ -103,6 +103,57 @@ export default function DiagnosticBookingListPage() {
     }
   }, [from, to, status, collection, search])
 
+  const [busyId, setBusyId] = useState<number | null>(null)
+
+  const updateStatus = async (id: number, nextStatus: string) => {
+    setBusyId(id)
+    try {
+      const r = await fetch(`/api/v1/diagnostic-bookings/${id}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ status: nextStatus }),
+      }).then((x) => x.json())
+      if (!r.success) throw new Error(r.message ?? 'Failed to update status')
+      await load()
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'Status update failed')
+    } finally {
+      setBusyId(null)
+    }
+  }
+
+  const markPaid = async (b: Booking) => {
+    setBusyId(b.id)
+    try {
+      const total = Number(b.test_rate || b.advance_amount || 0)
+      const r = await fetch(`/api/v1/diagnostic-bookings/${b.id}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ payment_status: 'paid', advance_amount: total, due_amount: 0, status: b.status === 'pending' ? 'confirmed' : b.status }),
+      }).then((x) => x.json())
+      if (!r.success) throw new Error(r.message ?? 'Payment update failed')
+      await load()
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'Payment update failed')
+    } finally {
+      setBusyId(null)
+    }
+  }
+
+  const removeBooking = async (id: number) => {
+    setBusyId(id)
+    try {
+      const r = await fetch(`/api/v1/diagnostic-bookings/${id}`, { method: 'DELETE' }).then((x) => x.json())
+      if (!r.success) throw new Error(r.message ?? 'Delete failed')
+      setSelected(null)
+      await load()
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'Delete failed')
+    } finally {
+      setBusyId(null)
+    }
+  }
+
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect
     void load()
@@ -339,8 +390,30 @@ export default function DiagnosticBookingListPage() {
                   </td>
                   <td className="px-3 py-2.5 text-[10px]">{fmtDate(b.booking_date || b.created_at)}</td>
                   <td className="px-3 py-2.5"><p className="font-black text-emerald-700">{money(b.advance_amount)}</p><p className="text-[9px] text-slate-400">Due {money(b.due_amount)}</p></td>
-                  <td className="px-3 py-2.5"><span className={`rounded-full border px-2 py-0.5 text-[9px] font-black uppercase ${statusPill(b.status)}`}>{b.status || 'pending'}</span></td>
-                  <td className="px-3 py-2.5 text-right"><button type="button" onClick={() => setSelected(b)} className="rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-[9.5px] font-bold text-slate-600 hover:bg-slate-50">Details</button></td>
+                  <td className="px-3 py-2.5">
+                    <select
+                      aria-label={`Status for booking ${b.id}`}
+                      disabled={busyId === b.id}
+                      value={(b.status || 'pending').toLowerCase()}
+                      onChange={(e) => void updateStatus(b.id, e.target.value)}
+                      className={`rounded-full border px-2 py-0.5 text-[9px] font-black uppercase outline-none ${statusPill(b.status)}`}
+                    >
+                      <option value="pending">pending</option>
+                      <option value="confirmed">confirmed</option>
+                      <option value="processing">processing</option>
+                      <option value="completed">completed</option>
+                      <option value="cancelled">cancelled</option>
+                    </select>
+                  </td>
+                  <td className="px-3 py-2.5 text-right">
+                    <div className="inline-flex items-center gap-1.5">
+                      {(b.payment_status ?? 'unpaid').toLowerCase() !== 'paid' ? (
+                        <button type="button" disabled={busyId === b.id} onClick={() => void markPaid(b)} className="rounded-lg border border-emerald-200 bg-emerald-50 px-2 py-1 text-[9.5px] font-bold text-emerald-700 hover:bg-emerald-100">Mark Paid</button>
+                      ) : null}
+                      <button type="button" onClick={() => setSelected(b)} className="rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-[9.5px] font-bold text-slate-600 hover:bg-slate-50">Details</button>
+                      <button type="button" disabled={busyId === b.id} onClick={() => void removeBooking(b.id)} className="rounded-lg border border-red-200 bg-red-50 px-2 py-1 text-[9.5px] font-bold text-red-600 hover:bg-red-100">Delete</button>
+                    </div>
+                  </td>
                 </tr>
               ))}
             </tbody>
