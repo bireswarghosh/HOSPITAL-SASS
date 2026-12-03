@@ -16,7 +16,7 @@ export async function GET(request: NextRequest) {
   const proto = request.headers.get('x-forwarded-proto') ?? 'http'
   const baseUrl = `${proto}://${host}`
 
-  const staticFilePath = path.resolve(process.cwd(), 'Appstromed_Booking_App.postman_collection.json')
+  const staticFilePath = path.resolve(process.cwd(), 'USER_APP_POSTMAN_COLLECTION.json')
   if (fs.existsSync(staticFilePath)) {
     try {
       const rawContent = fs.readFileSync(staticFilePath, 'utf8')
@@ -28,7 +28,7 @@ export async function GET(request: NextRequest) {
       return new NextResponse(JSON.stringify(parsed, null, 2), {
         headers: {
           'Content-Type': 'application/json; charset=utf-8',
-          'Content-Disposition': 'attachment; filename="Appstromed_Booking_App.postman_collection.json"',
+          'Content-Disposition': 'attachment; filename="USER_APP_POSTMAN_COLLECTION.json"',
         },
       })
     } catch (e) {

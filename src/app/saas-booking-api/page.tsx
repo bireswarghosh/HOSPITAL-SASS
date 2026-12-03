@@ -17,9 +17,9 @@ export default async function SaasBookingApiPage() {
   const proto = headerStore.get('x-forwarded-proto') ?? 'http'
   const baseUrl = `${proto}://${host}`
 
-  // Fetch hospital branding
-  const hospital = await prisma.hospital.findUnique({
-    where: { hospital_id: 2 },
+  // Fetch hospital branding (default LORDS tenant)
+  const hospital = await prisma.hospital.findFirst({
+    where: { hospital_code: 'LORDS' },
     select: {
       hospital_id: true,
       hospital_code: true,
@@ -48,33 +48,11 @@ export default async function SaasBookingApiPage() {
   // Build API catalog
   const catalog = buildApiCatalog()
 
-  // Filter and format Booking App and Auth routes
+  // Filter User App (Patient App) routes matching USER_APP_POSTMAN_COLLECTION.json
   const relevantApis = catalog.entries.filter(
     (a) =>
-      a.group === 'Booking App' ||
-      a.group === 'Booking App Patients' ||
-      a.group === 'Platform Users' ||
-      a.group === 'Cards & Loyalty' ||
-      a.path.includes('/api/v1/patient') ||
-      a.path.includes('/api/v1/booking-dashboard') ||
-      a.path.includes('/api/v1/diagnostic-bookings') ||
-      a.path.includes('/api/v1/notifications') ||
-      a.path.includes('/api/booking') ||
-      a.path.includes('/api/ambulance') ||
-      a.path.includes('/api/blood') ||
-      a.path.includes('/api/nursing') ||
-      a.path.includes('/api/pickup-requests') ||
-      a.path.includes('/api/medicine-reminders') ||
-      a.path.includes('/api/health-packages') ||
-      a.path.includes('/api/prescription-deliveries') ||
-      a.path.includes('/api/generic-medicines') ||
-      a.path.includes('/api/appointments') ||
-      a.path.includes('/api/app-settings') ||
-      a.path.includes('/api/video-providers') ||
-      a.path.includes('/api/whatsapp-settings') ||
-      a.path === '/api/auth/login' ||
-      a.path === '/api/auth/me' ||
-      a.path === '/api/auth/logout'
+      a.path.startsWith('/api/v1/patient-auth/') ||
+      a.path.startsWith('/api/v1/patient/')
   )
 
   const formattedApis: ApiEndpoint[] = relevantApis.map((a) => {

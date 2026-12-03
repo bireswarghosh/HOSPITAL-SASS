@@ -85,7 +85,7 @@ export default function SwaggerClient({ initialApis, initialBaseUrl, hospitalInf
   // Determine current effective Base URL
   const currentBaseUrl = useMemo(() => {
     if (selectedEnv === 'local') return initialBaseUrl || 'http://127.0.0.1:3000'
-    if (selectedEnv === 'live') return 'https://appstromed-saas-three.vercel.app'
+    if (selectedEnv === 'live') return 'https://appstromate.vercel.app'
     return customBaseUrl.trim() || initialBaseUrl
   }, [selectedEnv, customBaseUrl, initialBaseUrl])
 
@@ -272,7 +272,7 @@ export default function SwaggerClient({ initialApis, initialBaseUrl, hospitalInf
                   OpenAPI 3.1 & Swagger Runner
                 </span>
               </div>
-              <p className="text-xs text-slate-400">স্যাস বুকিং অ্যাপ এপিআই কনসোল ও লাইভ টেস্ট রানার</p>
+              <p className="text-xs text-slate-400">User App API Console &amp; Interactive Swagger Test Runner</p>
             </div>
           </div>
 
@@ -353,7 +353,7 @@ export default function SwaggerClient({ initialApis, initialBaseUrl, hospitalInf
                 : 'border-transparent text-slate-400 hover:text-slate-200'
             }`}
           >
-            <Play className="h-3.5 w-3.5" /> Interactive Swagger Runner (ডানদিকের রানার)
+            <Play className="h-3.5 w-3.5" /> Interactive Swagger Runner
           </button>
           <button
             type="button"
@@ -364,7 +364,7 @@ export default function SwaggerClient({ initialApis, initialBaseUrl, hospitalInf
                 : 'border-transparent text-slate-400 hover:text-slate-200'
             }`}
           >
-            <BookOpen className="h-3.5 w-3.5" /> Mobile App Developer Guide (অ্যাপের হ্যান্ডওভার গাইড)
+            <BookOpen className="h-3.5 w-3.5" /> Mobile App Developer Guide
           </button>
           <button
             type="button"
@@ -375,7 +375,7 @@ export default function SwaggerClient({ initialApis, initialBaseUrl, hospitalInf
                 : 'border-transparent text-slate-400 hover:text-slate-200'
             }`}
           >
-            <ShieldCheck className="h-3.5 w-3.5" /> Live Auth & Tenant Verification Results (১০/১০ পাস)
+            <ShieldCheck className="h-3.5 w-3.5" /> Live Auth &amp; Tenant Verification Results (10/10 Passed)
           </button>
         </div>
       </header>
@@ -572,7 +572,7 @@ export default function SwaggerClient({ initialApis, initialBaseUrl, hospitalInf
                 <div className="flex items-center justify-between border-b border-slate-800 pb-3">
                   <div className="flex items-center gap-2">
                     <span className="flex h-3 w-3 rounded-full bg-emerald-500 animate-pulse" />
-                    <h3 className="font-black text-sm text-white">⚡ Live API Test Runner (ডানদিকের রানার)</h3>
+                    <h3 className="font-black text-sm text-white">⚡ Live API Test Runner</h3>
                   </div>
                   <span className="text-[10px] font-mono uppercase bg-indigo-500/20 text-indigo-300 px-2 py-0.5 rounded border border-indigo-500/30">
                     Live Execute
@@ -682,7 +682,7 @@ export default function SwaggerClient({ initialApis, initialBaseUrl, hospitalInf
                       ) : (
                         <>
                           <Send className="h-4 w-4" />
-                          Execute API (চালিয়ে দাও)
+                          Execute API
                         </>
                       )}
                     </button>
@@ -753,7 +753,7 @@ export default function SwaggerClient({ initialApis, initialBaseUrl, hospitalInf
             <div className="rounded-2xl border border-slate-800 bg-slate-900 p-6 space-y-4">
               <h3 className="text-xl font-black text-white flex items-center gap-2">
                 <BookOpen className="h-5 w-5 text-indigo-400" />
-                Mobile App Developer Guide (অ্যাপ ডেভেলপার হ্যান্ডওভার ডকুমেন্টেশন)
+                Mobile App Developer Guide &amp; Handover Documentation
               </h3>
               <p className="text-slate-400 leading-relaxed">
                 This specification explains how Flutter, React Native, iOS, and Android mobile booking apps authenticate, fetch hospital branding, and communicate with the 15 Booking App modules.
@@ -849,7 +849,7 @@ export default function SwaggerClient({ initialApis, initialBaseUrl, hospitalInf
                 <div className="flex items-center gap-2">
                   <CheckCircle2 className="h-5 w-5 text-emerald-400" />
                   <h3 className="text-base font-black text-white">
-                    Live SaaS Auth & Tenant Verification Results (১০/১০ পাস)
+                    Live SaaS Auth &amp; Tenant Verification Results (10/10 Passed)
                   </h3>
                 </div>
                 <span className="rounded-full bg-emerald-500/20 px-3 py-1 text-xs font-bold text-emerald-400 border border-emerald-500/30">
