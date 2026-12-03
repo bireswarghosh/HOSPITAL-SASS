@@ -416,7 +416,7 @@ model ai_settings {
 model appointment_booking_app_ambulance {
   id                                       Int                                        @id @default(autoincrement())
   name                                     String                                     @db.VarChar(100)
-  logo                                     String?                                    @db.VarChar(255)
+  logo                                     String?                                    @db.Text
   hospital_id                              Int?
   createdAt                                DateTime?                                  @default(now()) @db.Timestamp(0)
   updatedAt                                DateTime?                                  @default(now()) @db.Timestamp(0)
@@ -525,7 +525,7 @@ model appointment_booking_app_health_packages {
   isActive                                  Int?                                        @default(1) @db.SmallInt
   createdAt                                 DateTime                                    @default(dbgenerated("CURRENT_TIMESTAMP(3)"))
   updatedAt                                 DateTime                                    @default(dbgenerated("CURRENT_TIMESTAMP(3)"))
-  packageImage                              String?                                     @db.VarChar(500)
+  packageImage                              String?                                     @db.Text
   hospital_id                               Int?
   appointment_booking_app_package_purchases appointment_booking_app_package_purchases[]
   appointment_booking_app_package_services  appointment_booking_app_package_services[]
@@ -595,7 +595,7 @@ model appointment_booking_app_nursing_bookings {
 model appointment_booking_app_nursing_category {
   id                                       Int                                        @id @default(autoincrement())
   name                                     String                                     @db.VarChar(100)
-  logo                                     String?                                    @db.VarChar(255)
+  logo                                     String?                                    @db.Text
   hospital_id                              Int?
   createdAt                                DateTime?                                  @default(now()) @db.Timestamp(0)
   updatedAt                                DateTime?                                  @default(now()) @db.Timestamp(0)
@@ -810,7 +810,7 @@ model appointment_booking_app_prescription_delivery {
   patient_id                      Int
   name                            String                          @db.VarChar(100)
   phone_number                    String                          @db.VarChar(20)
-  prescription_image              String?                         @db.VarChar(255)
+  prescription_image              String?                         @db.Text
   delivery_type                   String?                         @default("home_delivery")
   home_delivery_location          String?                         @db.VarChar(255)
   home_delivery_address           String?
