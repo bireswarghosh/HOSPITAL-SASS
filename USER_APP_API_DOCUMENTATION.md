@@ -374,4 +374,77 @@ curl -X GET "https://appstromate.vercel.app/api/v1/patient/bookings/ambulance/1/
 
 ---
 
-> **Next Module (Pending your confirmation):** Once you finish testing Module 2 (Ambulance), tell me which module to add next!
+---
+
+## Module 3: Nursing Care (Phase 3)
+
+All Nursing Care User App endpoints require `Authorization: Bearer <ACCESS_TOKEN>` and are automatically scoped to the patient's home hospital (`hospital_id`).
+
+---
+
+### 1. List Nursing Care Packages
+Returns active home nursing care packages (`id`, `package_name`, `category`, `duration`, `price`, `description`, `service_type`) for the hospital.
+
+- **Endpoint:** `GET /api/v1/patient/nursing-packages`
+- **Auth:** `Authorization: Bearer <ACCESS_TOKEN>`
+
+```bash
+curl -X GET "https://appstromate.vercel.app/api/v1/patient/nursing-packages" \
+  -H "Authorization: Bearer <ACCESS_TOKEN>" \
+  -H "Accept: application/json"
+```
+
+---
+
+### 2. List Available Nurses
+Returns active nurse staff (`NurseId`, `Nurse`, `qualification`, `specialization`, `experience`, `shift`, `status`, `rating`) for the hospital.
+
+- **Endpoint:** `GET /api/v1/patient/nurses`
+- **Auth:** `Authorization: Bearer <ACCESS_TOKEN>`
+
+```bash
+curl -X GET "https://appstromate.vercel.app/api/v1/patient/nurses" \
+  -H "Authorization: Bearer <ACCESS_TOKEN>" \
+  -H "Accept: application/json"
+```
+
+---
+
+### 3. Book Nursing Care Package
+Creates a `pending` nursing care booking for the signed-in patient under their hospital.
+
+- **Endpoint:** `POST /api/v1/patient/bookings/nursing`
+- **Auth:** `Authorization: Bearer <ACCESS_TOKEN>`
+- **Required Fields:** `nursing_package_id`, `start_date` (`YYYY-MM-DD`), `end_date` (`YYYY-MM-DD`), `address`
+- **Optional Fields:** `preferred_nurse_id`, `preferred_nurse_name`
+
+```bash
+curl -X POST "https://appstromate.vercel.app/api/v1/patient/bookings/nursing" \
+  -H "Authorization: Bearer <ACCESS_TOKEN>" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "nursing_package_id": 1,
+    "start_date": "2026-12-10",
+    "end_date": "2026-12-15",
+    "address": "14B Park Street, Kolkata 700016",
+    "preferred_nurse_id": 1
+  }'
+```
+
+---
+
+### 4. My Nursing Bookings History
+Returns the signed-in patient's nursing bookings, including admin-updated status, payment status, and assigned nurse details.
+
+- **Endpoint:** `GET /api/v1/patient/records?tab=nursing`
+- **Auth:** `Authorization: Bearer <ACCESS_TOKEN>`
+
+```bash
+curl -X GET "https://appstromate.vercel.app/api/v1/patient/records?tab=nursing" \
+  -H "Authorization: Bearer <ACCESS_TOKEN>" \
+  -H "Accept: application/json"
+```
+
+---
+
+> **Next Module (Pending your confirmation):** Tell me which module to add next!

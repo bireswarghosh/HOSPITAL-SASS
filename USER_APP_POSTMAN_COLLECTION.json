@@ -44,6 +44,16 @@
       "key": "ambulanceBookingId",
       "value": "1",
       "type": "string"
+    },
+    {
+      "key": "nursingPackageId",
+      "value": "1",
+      "type": "string"
+    },
+    {
+      "key": "nurseId",
+      "value": "1",
+      "type": "string"
     }
   ],
   "item": [
@@ -576,6 +586,159 @@
                 "ambulance",
                 "{{ambulanceBookingId}}",
                 "driver"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Module 3: Nursing Care",
+      "description": "User App Nursing Care Packages, Available Nurses, Book Nursing Package, and My Nursing Bookings.",
+      "item": [
+        {
+          "name": "1. List Nursing Packages",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const json = pm.response.json();",
+                  "if (json.packages && json.packages.length > 0) pm.collectionVariables.set('nursingPackageId', String(json.packages[0].id));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/patient/nursing-packages",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "patient",
+                "nursing-packages"
+              ]
+            }
+          }
+        },
+        {
+          "name": "2. List Available Nurses",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const json = pm.response.json();",
+                  "if (json.nurses && json.nurses.length > 0) pm.collectionVariables.set('nurseId', String(json.nurses[0].NurseId || json.nurses[0].id));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/patient/nurses",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "patient",
+                "nurses"
+              ]
+            }
+          }
+        },
+        {
+          "name": "3. Book Nursing Package",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nursing_package_id\": {{nursingPackageId}},\n  \"start_date\": \"2026-12-10\",\n  \"end_date\": \"2026-12-15\",\n  \"address\": \"14B Park Street, Kolkata 700016\",\n  \"preferred_nurse_id\": {{nurseId}}\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/patient/bookings/nursing",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "patient",
+                "bookings",
+                "nursing"
+              ]
+            }
+          }
+        },
+        {
+          "name": "4. My Nursing Bookings",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/patient/records?tab=nursing",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "patient",
+                "records"
+              ],
+              "query": [
+                {
+                  "key": "tab",
+                  "value": "nursing"
+                }
               ]
             }
           }

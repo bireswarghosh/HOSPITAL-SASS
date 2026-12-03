@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from 'next/server'
 import { prisma } from '@/lib/prisma'
 import { getPatientSession, resolvePatientHospital } from '@/lib/patient-session'
+import { catalogScope, legacyCatalogBelongsTo } from '@/lib/patient-auth'
 
 export const dynamic = 'force-dynamic'
 
@@ -59,28 +60,32 @@ export async function POST(request: NextRequest) {
   }
 
   try {
-    const [pkg, me] = await Promise.all([
-      prisma.appointment_booking_app_nursing_packages.findUnique({
-        where: { id: packageId },
-        select: { id: true, package_name: true },
-      }),
-      prisma.appointment_booking_app_patient.findUnique({
-        where: { id: session.patientId },
-        select: { fullName: true, mobileNo: true, email: true, gender: true, age: true, hospital_id: true },
-      }),
-    ])
-    if (!pkg) {
-      return NextResponse.json({ success: false, message: 'Care package not found' }, { status: 404 })
-    }
+    const me = await prisma.appointment_booking_app_patient.findUnique({
+      where: { id: session.patientId },
+      select: { fullName: true, mobileNo: true, email: true, gender: true, age: true, hospital_id: true },
+    })
     if (!me) {
       return NextResponse.json({ success: false, message: 'Not signed in' }, { status: 401 })
+    }
+    const hospitalId = await resolvePatientHospital(session, me.hospital_id)
+    const pkg = await prisma.appointment_booking_app_nursing_packages.findFirst({
+      where: {
+        AND: [
+          { id: packageId },
+          catalogScope(hospitalId, await legacyCatalogBelongsTo(hospitalId)),
+        ],
+      },
+      select: { id: true, package_name: true },
+    })
+    if (!pkg) {
+      return NextResponse.json({ success: false, message: 'Care package not found' }, { status: 404 })
     }
 
     const created = await prisma.appointment_booking_app_nursing_bookings.create({
       data: {
         nursing_package_id: packageId,
         patient_id: session.patientId,
-        hospital_id: await resolvePatientHospital(session, me.hospital_id),
+        hospital_id: hospitalId,
         start_date: startDate,
         end_date: endDate,
         existing_patient: 'no',
