@@ -2,6 +2,7 @@ import 'server-only'
 
 import { promises as fs } from 'node:fs'
 import path from 'node:path'
+import { uploadBuffer } from '@/lib/cloudinary'
 
 /**
  * Health-package image uploads. The legacy admin packages endpoints stored a
@@ -32,12 +33,22 @@ export async function savePackageImage(file: File): Promise<string> {
   if (!ext) throw new Error('Only image files are allowed (jpeg, png, gif, webp)')
   if (file.size <= 0) throw new Error('Empty file')
   if (file.size > PACKAGE_IMAGE_MAX_BYTES) throw new Error('Image must be at most 5 MB')
-  const filename = `package-${Date.now()}-${Math.round(Math.random() * 1e9)}${ext}`
-  const dir = getPackageUploadDir()
-  await fs.mkdir(dir, { recursive: true })
   const buffer = Buffer.from(await file.arrayBuffer())
-  await fs.writeFile(path.join(dir, filename), buffer)
-  return `/uploads/packages/${filename}`
+  try {
+    const cloud = await uploadBuffer(buffer, 'package_images')
+    if (cloud?.secure_url) return String(cloud.secure_url)
+  } catch {
+    // Fall through to local disk / data URL fallback
+  }
+  const filename = `package-${Date.now()}-${Math.round(Math.random() * 1e9)}${ext}`
+  try {
+    const dir = getPackageUploadDir()
+    await fs.mkdir(dir, { recursive: true })
+    await fs.writeFile(path.join(dir, filename), buffer)
+    return `/uploads/packages/${filename}`
+  } catch {
+    return `data:${file.type.toLowerCase()};base64,${buffer.toString('base64')}`
+  }
 }
 
 /** Best-effort removal of a previously stored image path. Never throws. */

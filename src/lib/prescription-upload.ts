@@ -2,6 +2,7 @@ import 'server-only'
 
 import { promises as fs } from 'node:fs'
 import path from 'node:path'
+import { uploadBuffer } from '@/lib/cloudinary'
 
 /**
  * Prescription file uploads. Legacy (`routes/prescriptionDelivery.routes.js`)
@@ -35,12 +36,22 @@ export async function savePrescriptionFile(file: File): Promise<string> {
   if (!ext) throw new Error('Only images (jpeg, png) and PDF files are allowed')
   if (file.size <= 0) throw new Error('Empty file')
   if (file.size > PRESCRIPTION_MAX_BYTES) throw new Error('File must be at most 5 MB')
-  const filename = `prescription_${Date.now()}-${Math.round(Math.random() * 1e9)}${ext}`
-  const dir = getPrescriptionUploadDir()
-  await fs.mkdir(dir, { recursive: true })
   const buffer = Buffer.from(await file.arrayBuffer())
-  await fs.writeFile(path.join(dir, filename), buffer)
-  return filename
+  try {
+    const cloud = await uploadBuffer(buffer, 'prescriptions')
+    if (cloud?.secure_url) return String(cloud.secure_url)
+  } catch {
+    // Fall through to local disk / data URL fallback
+  }
+  const filename = `prescription_${Date.now()}-${Math.round(Math.random() * 1e9)}${ext}`
+  try {
+    const dir = getPrescriptionUploadDir()
+    await fs.mkdir(dir, { recursive: true })
+    await fs.writeFile(path.join(dir, filename), buffer)
+    return filename
+  } catch {
+    return `data:${file.type.toLowerCase()};base64,${buffer.toString('base64')}`
+  }
 }
 
 /** Public URL for a stored filename (legacy shape). */

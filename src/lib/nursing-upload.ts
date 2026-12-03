@@ -2,6 +2,7 @@ import 'server-only'
 
 import { promises as fs } from 'node:fs'
 import path from 'node:path'
+import { uploadBuffer } from '@/lib/cloudinary'
 
 /**
  * Nursing category logo uploads. Same contract as the ambulance logos
@@ -32,12 +33,22 @@ export async function saveNursingLogo(file: File): Promise<string> {
   if (!ext) throw new Error('Only image files are allowed (jpeg, png, gif, webp)')
   if (file.size <= 0) throw new Error('Empty file')
   if (file.size > NURSING_LOGO_MAX_BYTES) throw new Error('Logo must be at most 5 MB')
-  const filename = `nursing-${Date.now()}-${Math.round(Math.random() * 1e9)}${ext}`
-  const dir = getNursingUploadDir()
-  await fs.mkdir(dir, { recursive: true })
   const buffer = Buffer.from(await file.arrayBuffer())
-  await fs.writeFile(path.join(dir, filename), buffer)
-  return `/uploads/nursing/${filename}`
+  try {
+    const cloud = await uploadBuffer(buffer, 'nursing_logos')
+    if (cloud?.secure_url) return String(cloud.secure_url)
+  } catch {
+    // Fall through to local disk / data URL fallback
+  }
+  const filename = `nursing-${Date.now()}-${Math.round(Math.random() * 1e9)}${ext}`
+  try {
+    const dir = getNursingUploadDir()
+    await fs.mkdir(dir, { recursive: true })
+    await fs.writeFile(path.join(dir, filename), buffer)
+    return `/uploads/nursing/${filename}`
+  } catch {
+    return `data:${file.type.toLowerCase()};base64,${buffer.toString('base64')}`
+  }
 }
 
 /** Best-effort removal of a previously stored logo path. Never throws. */
