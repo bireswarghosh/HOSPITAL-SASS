@@ -1,0 +1,586 @@
+{
+  "info": {
+    "name": "Appstromed User App (Patient App)",
+    "description": "Incremental Postman Collection for Appstromed User App (Patient App). Currently includes Module 1: Authentication. More modules will be added step-by-step.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "https://appstromate.vercel.app",
+      "type": "string"
+    },
+    {
+      "key": "hospitalCode",
+      "value": "LORDS",
+      "type": "string"
+    },
+    {
+      "key": "accessToken",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "refreshToken",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "patientId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "resetToken",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "ambulanceId",
+      "value": "1",
+      "type": "string"
+    },
+    {
+      "key": "ambulanceBookingId",
+      "value": "1",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "Module 1: Authentication",
+      "description": "User App Signup, Signin, Hospital Lookup, Session, Profile, Refresh Token, Forgot/Verify/Reset Password, and Signout.",
+      "item": [
+        {
+          "name": "1. Hospital Lookup (By Mobile)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/patient/hospitals?mobileNo=9876543210",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "patient",
+                "hospitals"
+              ],
+              "query": [
+                {
+                  "key": "mobileNo",
+                  "value": "9876543210"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "2. User Signup (Register)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const json = pm.response.json();",
+                  "if (json.token) pm.collectionVariables.set('accessToken', json.token);",
+                  "if (json.refresh_token) pm.collectionVariables.set('refreshToken', json.refresh_token);",
+                  "if (json.patient && json.patient.id) pm.collectionVariables.set('patientId', String(json.patient.id));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"fullName\": \"Rahul Das\",\n  \"email\": \"rahul.das@example.com\",\n  \"countryCode\": \"+91\",\n  \"mobileNo\": \"9876543210\",\n  \"gender\": \"Male\",\n  \"password\": \"Password@123\",\n  \"confirmPassword\": \"Password@123\",\n  \"hospital_code\": \"{{hospitalCode}}\",\n  \"device_id\": \"postman-device-001\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/patient-auth/signup",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "patient-auth",
+                "signup"
+              ]
+            }
+          }
+        },
+        {
+          "name": "3. User Signin (Login)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const json = pm.response.json();",
+                  "if (json.token) pm.collectionVariables.set('accessToken', json.token);",
+                  "if (json.refresh_token) pm.collectionVariables.set('refreshToken', json.refresh_token);",
+                  "if (json.patient && json.patient.id) pm.collectionVariables.set('patientId', String(json.patient.id));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"mobileNo\": \"9876543210\",\n  \"password\": \"Password@123\",\n  \"hospital_code\": \"{{hospitalCode}}\",\n  \"device_id\": \"postman-device-001\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/patient-auth/signin",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "patient-auth",
+                "signin"
+              ]
+            }
+          }
+        },
+        {
+          "name": "4. Get Current Session",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/patient/session",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "patient",
+                "session"
+              ]
+            }
+          }
+        },
+        {
+          "name": "5. Get Profile by ID",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/patient-auth/profile/{{patientId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "patient-auth",
+                "profile",
+                "{{patientId}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "6. Update Profile",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"fullName\": \"Rahul Kumar Das\",\n  \"email\": \"rahul.das@example.com\",\n  \"countryCode\": \"+91\",\n  \"mobileNo\": \"9876543210\",\n  \"gender\": \"Male\",\n  \"bloodGroup\": \"O+\",\n  \"age\": 29,\n  \"weight\": 68,\n  \"image\": \"https://example.com/avatar.jpg\",\n  \"fcm_token\": \"fcm-token-optional\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/patient-auth/profile/{{patientId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "patient-auth",
+                "profile",
+                "{{patientId}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "7. Refresh Access Token",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const json = pm.response.json();",
+                  "if (json.access_token) pm.collectionVariables.set('accessToken', json.access_token);",
+                  "if (json.refresh_token) pm.collectionVariables.set('refreshToken', json.refresh_token);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"refresh_token\": \"{{refreshToken}}\",\n  \"device_id\": \"postman-device-001\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/patient-auth/refresh",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "patient-auth",
+                "refresh"
+              ]
+            }
+          }
+        },
+        {
+          "name": "8. Forgot Password (Request OTP)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"identifier\": \"rahul.das@example.com\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/patient-auth/forgot-password",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "patient-auth",
+                "forgot-password"
+              ]
+            }
+          }
+        },
+        {
+          "name": "9. Verify OTP",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const json = pm.response.json();",
+                  "if (json.reset_token) pm.collectionVariables.set('resetToken', json.reset_token);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"identifier\": \"rahul.das@example.com\",\n  \"otp\": \"123456\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/patient-auth/verify-otp",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "patient-auth",
+                "verify-otp"
+              ]
+            }
+          }
+        },
+        {
+          "name": "10. Reset Password",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"reset_token\": \"{{resetToken}}\",\n  \"password\": \"NewPassword@123\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/patient-auth/reset-password",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "patient-auth",
+                "reset-password"
+              ]
+            }
+          }
+        },
+        {
+          "name": "11. User Signout (Logout)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"refresh_token\": \"{{refreshToken}}\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/patient-auth/signout",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "patient-auth",
+                "signout"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Module 2: Ambulance",
+      "description": "User App Ambulance Categories, Book Ambulance, My Ambulance Bookings, and Track Assigned Driver.",
+      "item": [
+        {
+          "name": "1. List Ambulance Categories",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const json = pm.response.json();",
+                  "if (json.ambulances && json.ambulances.length > 0) pm.collectionVariables.set('ambulanceId', String(json.ambulances[0].id));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/patient/ambulances",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "patient",
+                "ambulances"
+              ]
+            }
+          }
+        },
+        {
+          "name": "2. Book Ambulance",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const json = pm.response.json();",
+                  "if (json.booking && json.booking.id) pm.collectionVariables.set('ambulanceBookingId', String(json.booking.id));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"ambulance_id\": {{ambulanceId}},\n  \"pickup_area\": \"Howrah Station\",\n  \"pickup_address\": \"Platform 14 Exit Gate\",\n  \"destination_area\": \"Lords Hospital\",\n  \"destination_address\": \"Emergency Trauma Bay\",\n  \"phone_number\": \"9876543210\",\n  \"notes\": \"Wheelchair required\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/patient/bookings/ambulance",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "patient",
+                "bookings",
+                "ambulance"
+              ]
+            }
+          }
+        },
+        {
+          "name": "3. My Ambulance Bookings",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/patient/records?tab=ambulance",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "patient",
+                "records"
+              ],
+              "query": [
+                {
+                  "key": "tab",
+                  "value": "ambulance"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "4. Track Assigned Driver",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/patient/bookings/ambulance/{{ambulanceBookingId}}/driver",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "patient",
+                "bookings",
+                "ambulance",
+                "{{ambulanceBookingId}}",
+                "driver"
+              ]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

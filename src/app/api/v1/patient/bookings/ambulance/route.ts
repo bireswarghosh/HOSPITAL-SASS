@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from 'next/server'
 import { prisma } from '@/lib/prisma'
 import { getPatientSession, resolvePatientHospital } from '@/lib/patient-session'
+import { catalogScope, legacyCatalogBelongsTo } from '@/lib/patient-auth'
 
 export const dynamic = 'force-dynamic'
 
@@ -44,28 +45,32 @@ export async function POST(request: NextRequest) {
   }
 
   try {
-    const [vehicle, me] = await Promise.all([
-      prisma.appointment_booking_app_ambulance.findUnique({
-        where: { id: ambulanceId },
-        select: { id: true, name: true },
-      }),
-      prisma.appointment_booking_app_patient.findUnique({
-        where: { id: session.patientId },
-        select: { fullName: true, mobileNo: true, hospital_id: true },
-      }),
-    ])
-    if (!vehicle) {
-      return NextResponse.json({ success: false, message: 'Ambulance vehicle not found' }, { status: 404 })
-    }
+    const me = await prisma.appointment_booking_app_patient.findUnique({
+      where: { id: session.patientId },
+      select: { fullName: true, mobileNo: true, hospital_id: true },
+    })
     if (!me) {
       return NextResponse.json({ success: false, message: 'Not signed in' }, { status: 401 })
+    }
+    const hospitalId = await resolvePatientHospital(session, me.hospital_id)
+    const vehicle = await prisma.appointment_booking_app_ambulance.findFirst({
+      where: {
+        AND: [
+          { id: ambulanceId },
+          catalogScope(hospitalId, await legacyCatalogBelongsTo(hospitalId)),
+        ],
+      },
+      select: { id: true, name: true },
+    })
+    if (!vehicle) {
+      return NextResponse.json({ success: false, message: 'Ambulance vehicle not found' }, { status: 404 })
     }
 
     const created = await prisma.appointment_booking_app_ambulance_pickup.create({
       data: {
         ambulance_id: ambulanceId,
         patient_id: session.patientId,
-        hospital_id: await resolvePatientHospital(session, me.hospital_id),
+        hospital_id: hospitalId,
         name: me.fullName.slice(0, 100),
         phone_number: (phoneOverride || me.mobileNo).slice(0, 20),
         pickup_area: pickupArea,
