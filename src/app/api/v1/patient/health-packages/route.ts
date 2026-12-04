@@ -19,15 +19,33 @@ export async function GET(request: Request) {
     return NextResponse.json({ success: false, message: 'Not signed in' }, { status: 401 })
   }
 
-  const requested = Number(new URL(request.url).searchParams.get('hospital_id'))
+  const url = new URL(request.url)
+  const requested = Number(url.searchParams.get('hospital_id'))
+  const typeParam = (url.searchParams.get('type') || url.searchParams.get('packageType') || '').trim().toLowerCase()
+  const isDiagParam = url.searchParams.get('isDiagnostic')
+  const filterDiagnostic = typeParam === 'diagnostic' || isDiagParam === '1' || isDiagParam === 'true'
+  const filterNormal = typeParam === 'normal' || isDiagParam === '0' || isDiagParam === 'false'
+
   const hospitalId = await resolveCatalogHospital(
     session,
     Number.isInteger(requested) && requested > 0 ? requested : null
   )
 
   try {
+    const typeFilter = filterDiagnostic
+      ? [{ OR: [{ packageType: 'diagnostic' }, { isDiagnostic: 1 }] }]
+      : filterNormal
+        ? [{ AND: [{ OR: [{ packageType: 'normal' }, { packageType: null }, { packageType: '' }] }, { OR: [{ isDiagnostic: 0 }, { isDiagnostic: null }] }] }]
+        : []
+
     const rows = await prisma.appointment_booking_app_health_packages.findMany({
-      where: { AND: [{ OR: [{ isActive: 1 }, { isActive: null }] }, catalogScope(hospitalId, await legacyCatalogBelongsTo(hospitalId))] },
+      where: {
+        AND: [
+          { OR: [{ isActive: 1 }, { isActive: null }] },
+          catalogScope(hospitalId, await legacyCatalogBelongsTo(hospitalId)),
+          ...typeFilter,
+        ],
+      },
       include: {
         appointment_booking_app_package_services: {
           select: { id: true, serviceName: true, serviceDescription: true },
