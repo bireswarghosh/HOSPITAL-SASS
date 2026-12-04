@@ -140,7 +140,7 @@ export async function GET(request: NextRequest) {
                WHERE patient_id = $1 AND id = ANY($2::int[])`,
               patientId,
               ids
-            )
+            ).catch(() => [])
           : []
         const meetingById = new Map(meetings.map((m) => [m.id, m]))
 

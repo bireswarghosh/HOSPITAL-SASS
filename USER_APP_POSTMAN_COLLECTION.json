@@ -798,6 +798,18 @@
             "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
             "url": { "raw": "{{baseUrl}}/api/v1/patient/records?tab=diagnostic", "host": ["{{baseUrl}}"], "path": ["api", "v1", "patient", "records"], "query": [{ "key": "tab", "value": "diagnostic" }] }
           }
+        },
+        {
+          "name": "4. Check 5km Home Service Distance",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{accessToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": { "mode": "raw", "raw": "{\n  \"lat\": 22.5726,\n  \"lng\": 88.3639\n}" },
+            "url": { "raw": "{{baseUrl}}/api/v1/patient/check-distance", "host": ["{{baseUrl}}"], "path": ["api", "v1", "patient", "check-distance"] }
+          }
         }
       ]
     },

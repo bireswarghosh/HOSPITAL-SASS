@@ -451,7 +451,8 @@ curl -X GET "https://appstromate.vercel.app/api/v1/patient/records?tab=nursing" 
 
 ## Module 4: Diagnostic Bookings (Phase 4)
 
-- `GET /api/v1/patient/diagnostic-tests` — List hospital-scoped diagnostic tests
+- `GET /api/v1/patient/diagnostic-tests` — List hospital-scoped diagnostic tests (returns `id` / `TestId`, `name`, `code`, `rate`)
+- `POST /api/v1/patient/check-distance` — Check if patient coordinates (`lat`, `lng`) are within the 5 km home collection / home delivery radius
 - `POST /api/v1/patient/bookings/diagnostic` — Book a diagnostic test (`test_id`, `appointment_date`, `appointment_time`, `collection_type`: `center_visit` | `home_collection`, `address`)
 - `GET /api/v1/patient/records?tab=diagnostic` — My diagnostic bookings
 

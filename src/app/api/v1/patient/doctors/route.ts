@@ -75,7 +75,36 @@ export async function GET(request: Request) {
     )
     const ONLINE_VIDEO_LEGACY = new Set([2742, 252, 7448, 8477])
     const ONLINE_VIDEO_IDS = new Set([1, 37, 60, 68])
-    const doctors = rows.map((d) => {
+    let sourceRows = rows
+    if (sourceRows.length === 0) {
+      const masterRows = await prisma.$queryRawUnsafe<
+        Array<{ DoctorId: number; Doctor: string | null; Qualification: string | null; IndoorRate: unknown }>
+      >(
+        hospitalId === null
+          ? `SELECT "DoctorId", "Doctor", "Qualification", "IndoorRate" FROM doctormaster ORDER BY "Doctor" ASC LIMIT 100`
+          : includeLegacy
+            ? `SELECT "DoctorId", "Doctor", "Qualification", "IndoorRate" FROM doctormaster WHERE hospital_id = $1 OR hospital_id IS NULL ORDER BY "Doctor" ASC LIMIT 100`
+            : `SELECT "DoctorId", "Doctor", "Qualification", "IndoorRate" FROM doctormaster WHERE hospital_id = $1 ORDER BY "Doctor" ASC LIMIT 100`,
+        ...(hospitalId === null ? [] : [hospitalId])
+      )
+      sourceRows = masterRows.map((m) => ({
+        id: m.DoctorId,
+        doctor_name: m.Doctor ?? 'Doctor',
+        qualification: m.Qualification ?? null,
+        department_name: null,
+        online_rate: Number(m.IndoorRate ?? 0),
+        offline_rate: Number(m.IndoorRate ?? 0),
+        on_call: 'Yes',
+        experience: null,
+        area_of_expertise: null,
+        legacy_doctor_id: m.DoctorId,
+        photo: null,
+        photo_url: null,
+        profile_pic_status: null,
+      }))
+    }
+
+    const doctors = sourceRows.map((d) => {
       const onlineRate = Number(d.online_rate ?? 0)
       const onCall = String(d.on_call ?? '')
       const isOnlineVideo =

@@ -51,11 +51,18 @@ export async function POST(request: NextRequest) {
     const docs = await prisma.$queryRaw<Array<{ legacy_doctor_id: number | null; status: string | null; doctor_name: string | null }>>`
       SELECT legacy_doctor_id, status, doctor_name FROM telemedicine_doctors WHERE id = ${doctorId} LIMIT 1
     `
-    if (docs.length === 0 || !docs[0].legacy_doctor_id) {
-      return NextResponse.json({ success: false, message: 'Doctor not found' }, { status: 404 })
-    }
-    if (String(docs[0].status ?? 'on').toLowerCase() === 'off' || String(docs[0].status ?? '').toLowerCase() === 'inactive') {
+    let resolvedDoctorId = docs[0]?.legacy_doctor_id ?? null
+    if (docs.length > 0 && (String(docs[0].status ?? 'on').toLowerCase() === 'off' || String(docs[0].status ?? '').toLowerCase() === 'inactive')) {
       return NextResponse.json({ success: false, message: 'This doctor is currently not accepting appointments' }, { status: 400 })
+    }
+    if (!resolvedDoctorId) {
+      const master = await prisma.$queryRaw<Array<{ DoctorId: number }>>`
+        SELECT "DoctorId" FROM doctormaster WHERE "DoctorId" = ${doctorId} LIMIT 1
+      `
+      if (master.length > 0) resolvedDoctorId = master[0].DoctorId
+    }
+    if (!resolvedDoctorId) {
+      return NextResponse.json({ success: false, message: 'Doctor not found' }, { status: 404 })
     }
 
     const hospitalId = await resolvePatientHospital(session)
@@ -63,7 +70,7 @@ export async function POST(request: NextRequest) {
       data: {
         patient_id: session.patientId,
         hospital_id: hospitalId,
-        doctor_id: docs[0].legacy_doctor_id,
+        doctor_id: resolvedDoctorId,
         appointment_type: appointmentType.slice(0, 50),
         date,
         time: time.slice(0, 10),
