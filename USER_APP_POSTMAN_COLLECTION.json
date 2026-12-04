@@ -924,6 +924,44 @@
           }
         }
       ]
+    },
+    {
+      "name": "Module 9: Payments & All History",
+      "description": "Unified Razorpay Create Order, Verify Payment (Online or Cash), and All-in-One Booking History.",
+      "item": [
+        {
+          "name": "1. Create Razorpay Order",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{accessToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": { "mode": "raw", "raw": "{\n  \"booking_type\": \"ambulance\",\n  \"booking_id\": {{ambulanceBookingId}}\n}" },
+            "url": { "raw": "{{baseUrl}}/api/v1/patient/payments/create-order", "host": ["{{baseUrl}}"], "path": ["api", "v1", "patient", "payments", "create-order"] }
+          }
+        },
+        {
+          "name": "2. Verify Razorpay Payment (or Cash)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{accessToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": { "mode": "raw", "raw": "{\n  \"booking_type\": \"ambulance\",\n  \"booking_id\": {{ambulanceBookingId}},\n  \"payment_method\": \"razorpay\",\n  \"razorpay_order_id\": \"order_example123\",\n  \"razorpay_payment_id\": \"pay_example123\",\n  \"razorpay_signature\": \"signature_hmac_sha256\"\n}" },
+            "url": { "raw": "{{baseUrl}}/api/v1/patient/payments/verify", "host": ["{{baseUrl}}"], "path": ["api", "v1", "patient", "payments", "verify"] }
+          }
+        },
+        {
+          "name": "3. All History (Unified)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+            "url": { "raw": "{{baseUrl}}/api/v1/patient/records?tab=all", "host": ["{{baseUrl}}"], "path": ["api", "v1", "patient", "records"], "query": [{ "key": "tab", "value": "all" }] }
+          }
+        }
+      ]
     }
   ]
 }

@@ -8,6 +8,7 @@ import type { MeetingJoinPayload } from '@/lib/video-meetings'
 export const dynamic = 'force-dynamic'
 
 const TABS = [
+  'all',
   'profile',
   'appointments',
   'prescriptions',
@@ -242,6 +243,117 @@ export async function GET(request: NextRequest) {
             purchase_amount_paid: c.purchase_amount_paid,
             enrolled_members_count: 0,
           })),
+        })
+      }
+      case 'all': {
+        const [appointments, diagnostic, packages, nursing, ambulance, prescriptions] = await Promise.all([
+          prisma.appointment_booking_app_appointments.findMany({
+            where: { patient_id: patientId, ...inHospital },
+            include: { doctormaster: { select: { Doctor: true } } },
+            orderBy: { id: 'desc' },
+            take: 50,
+          }),
+          prisma.diagnostic_bookings.findMany({
+            where: { patient_id: patientId, ...inHospital },
+            orderBy: { id: 'desc' },
+            take: 50,
+          }),
+          prisma.appointment_booking_app_package_purchases.findMany({
+            where: { patientId, ...inHospital },
+            include: { appointment_booking_app_health_packages: { select: { packageName: true, packageType: true } } },
+            orderBy: { id: 'desc' },
+            take: 50,
+          }),
+          prisma.appointment_booking_app_nursing_bookings.findMany({
+            where: { patient_id: patientId, ...inHospital },
+            include: { appointment_booking_app_nursing_packages: { select: { package_name: true, price: true } } },
+            orderBy: { id: 'desc' },
+            take: 50,
+          }),
+          prisma.appointment_booking_app_ambulance_pickup.findMany({
+            where: { patient_id: patientId, ...inHospital },
+            include: { appointment_booking_app_ambulance: { select: { name: true } } },
+            orderBy: { id: 'desc' },
+            take: 50,
+          }),
+          prisma.appointment_booking_app_prescription_delivery.findMany({
+            where: { patient_id: patientId, ...inHospital },
+            orderBy: { id: 'desc' },
+            take: 50,
+          }),
+        ])
+        return NextResponse.json({
+          success: true,
+          tab: 'all',
+          history: {
+            appointments: appointments.map((a) => ({
+              id: a.id,
+              doctor: a.doctormaster?.Doctor ?? null,
+              appointment_type: a.appointment_type,
+              date: a.date,
+              time: a.time,
+              status: a.status,
+              booking_price: a.booking_price,
+              payment_method: a.payment_method,
+              transaction_id: a.transaction_id,
+            })),
+            diagnostic: diagnostic.map((d) => ({
+              id: d.id,
+              test_id: d.test_id,
+              appointment_date: d.appointment_date,
+              collection_type: d.collection_type,
+              status: d.status,
+              total_rate: d.total_rate,
+              advance_amount: d.advance_amount,
+              due_amount: d.due_amount,
+              razorpay_payment_id: d.razorpay_payment_id,
+              case_entry_id: d.case_entry_id,
+            })),
+            packages: packages.map((p) => ({
+              id: p.id,
+              package_id: p.packageId,
+              packageName: p.appointment_booking_app_health_packages?.packageName ?? null,
+              packageType: p.appointment_booking_app_health_packages?.packageType ?? 'normal',
+              amount: p.purchaseAmount,
+              payment_status: p.paymentStatus,
+              payment_method: p.paymentMethod,
+              created_at: p.purchaseDate,
+            })),
+            nursing: nursing.map((n) => ({
+              id: n.id,
+              package_name: n.appointment_booking_app_nursing_packages?.package_name ?? null,
+              price: n.appointment_booking_app_nursing_packages?.price ?? null,
+              start_date: n.start_date,
+              end_date: n.end_date,
+              status: n.status,
+              payment_status: n.payment_status,
+              payment_method: n.payment_method,
+              assigned_nurse_name: n.assigned_nurse_name,
+              assigned_nurse_phone: n.assigned_nurse_phone,
+            })),
+            ambulance: ambulance.map((r) => ({
+              id: r.id,
+              ambulance_name: r.appointment_booking_app_ambulance?.name ?? null,
+              pickup_area: r.pickup_area,
+              destination_area: r.destination_area,
+              status: r.status,
+              fare_amount: r.fare_amount,
+              payment_status: r.payment_status,
+              payment_method: r.payment_method,
+              transaction_id: r.transaction_id,
+              driver_name: r.driver_name,
+              driver_phone: r.driver_phone,
+              vehicle_number: r.vehicle_number,
+            })),
+            prescriptions: prescriptions.map((pr) => ({
+              id: pr.id,
+              delivery_type: pr.delivery_type,
+              home_delivery_location: pr.home_delivery_location,
+              status: pr.status,
+              prescription_image: pr.prescription_image,
+              createdAt: pr.createdAt,
+            })),
+          },
         })
       }
     }

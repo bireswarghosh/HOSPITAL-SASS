@@ -471,7 +471,7 @@ curl -X POST "https://appstromate.vercel.app/api/v1/patient/bookings/diagnostic"
 
 ## Module 5: Health Packages (Phase 5)
 
-- `GET /api/v1/patient/health-packages` — List hospital-scoped health packages
+- `GET /api/v1/patient/health-packages?type=normal` or `?type=diagnostic` — List hospital-scoped health packages (filter by `normal` or `diagnostic`)
 - `POST /api/v1/patient/bookings/package` — Purchase/book a health package (`package_id`, `payment_method`, `notes`)
 - `GET /api/v1/patient/records?tab=packages` — My package purchases
 
@@ -524,4 +524,34 @@ curl -X POST "https://appstromate.vercel.app/api/v1/patient/medicine-reminders" 
 
 ---
 
-> **Next Module (Pending your confirmation):** Tell me which module to add next!
+---
+
+## Module 9: Payments & All History (Phase 9)
+
+- `POST /api/v1/patient/payments/create-order` — Create a Razorpay order for any booking (`booking_type`: `"ambulance" | "nursing" | "diagnostic" | "package" | "appointment"`, `booking_id`, optional `amount`). Uses the booking's `hospital_id` Razorpay credentials.
+- `POST /api/v1/patient/payments/verify` — Verify Razorpay HMAC signature (`payment_method`: `"razorpay"`, `razorpay_order_id`, `razorpay_payment_id`, `razorpay_signature`) OR mark `"cash"` (`payment_method`: `"cash"`). Confirms the booking and notifies the hospital admin.
+- `GET /api/v1/patient/records?tab=all` — Unified **All History** endpoint returning `appointments`, `diagnostic`, `packages`, `nursing`, `ambulance`, and `prescriptions` together (in addition to per-module tabs).
+
+```bash
+curl -X POST "https://appstromate.vercel.app/api/v1/patient/payments/create-order" \
+  -H "Authorization: Bearer <ACCESS_TOKEN>" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "booking_type": "ambulance",
+    "booking_id": 1
+  }'
+```
+
+```bash
+curl -X POST "https://appstromate.vercel.app/api/v1/patient/payments/verify" \
+  -H "Authorization: Bearer <ACCESS_TOKEN>" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "booking_type": "ambulance",
+    "booking_id": 1,
+    "payment_method": "razorpay",
+    "razorpay_order_id": "order_xxx",
+    "razorpay_payment_id": "pay_xxx",
+    "razorpay_signature": "hmac_sha256_hex"
+  }'
+```

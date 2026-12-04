@@ -1,0 +1,214 @@
+import { NextResponse, type NextRequest } from 'next/server'
+import crypto from 'node:crypto'
+import { prisma } from '@/lib/prisma'
+import { getPatientSession } from '@/lib/patient-session'
+import { createHospitalNotification } from '@/lib/hospital-notifications'
+
+export const dynamic = 'force-dynamic'
+
+const BOOKING_TYPES = ['ambulance', 'nursing', 'diagnostic', 'package', 'appointment'] as const
+type BookingType = (typeof BOOKING_TYPES)[number]
+
+type RzpRow = { razorpay_secret: string | null }
+
+/**
+ * `POST /api/v1/patient/payments/verify` - verifies a Razorpay payment
+ * signature (or records a `cash` payment choice) for any User App booking
+ * (`ambulance`, `nursing`, `diagnostic`, `package`, `appointment`), updates the
+ * booking status/payment columns, and notifies the hospital dashboard.
+ */
+export async function POST(request: NextRequest) {
+  const session = await getPatientSession()
+  if (!session) {
+    return NextResponse.json({ success: false, message: 'Not signed in' }, { status: 401 })
+  }
+
+  let body: {
+    booking_type?: unknown
+    booking_id?: unknown
+    payment_method?: unknown
+    razorpay_order_id?: unknown
+    razorpay_payment_id?: unknown
+    razorpay_signature?: unknown
+    amount?: unknown
+  }
+  try {
+    body = await request.json()
+  } catch {
+    return NextResponse.json({ success: false, message: 'Invalid JSON body' }, { status: 400 })
+  }
+
+  const bookingTypeRaw = typeof body.booking_type === 'string' ? body.booking_type.trim().toLowerCase() : ''
+  if (!(BOOKING_TYPES as readonly string[]).includes(bookingTypeRaw)) {
+    return NextResponse.json(
+      { success: false, message: `booking_type must be one of: ${BOOKING_TYPES.join(', ')}` },
+      { status: 400 }
+    )
+  }
+  const bookingType = bookingTypeRaw as BookingType
+  const bookingId = Number(body.booking_id)
+  if (!Number.isInteger(bookingId) || bookingId <= 0) {
+    return NextResponse.json({ success: false, message: 'Valid booking_id is required' }, { status: 400 })
+  }
+
+  const paymentMode =
+    typeof body.payment_method === 'string' && body.payment_method.trim().toLowerCase() === 'cash'
+      ? 'cash'
+      : 'razorpay'
+
+  const orderId = typeof body.razorpay_order_id === 'string' ? body.razorpay_order_id.trim() : ''
+  const paymentId = typeof body.razorpay_payment_id === 'string' ? body.razorpay_payment_id.trim() : ''
+  const signature = typeof body.razorpay_signature === 'string' ? body.razorpay_signature.trim() : ''
+
+  if (paymentMode === 'razorpay' && (!orderId || !paymentId || !signature)) {
+    return NextResponse.json(
+      { success: false, message: 'razorpay_order_id, razorpay_payment_id, and razorpay_signature are required' },
+      { status: 400 }
+    )
+  }
+
+  try {
+    let hospitalId: number | null = session.hospitalId ?? null
+
+    if (bookingType === 'ambulance') {
+      const row = await prisma.appointment_booking_app_ambulance_pickup.findFirst({
+        where: { id: bookingId, patient_id: session.patientId },
+        select: { id: true, hospital_id: true, status: true },
+      })
+      if (!row) return NextResponse.json({ success: false, message: 'Ambulance booking not found' }, { status: 404 })
+      hospitalId = row.hospital_id ?? hospitalId
+    } else if (bookingType === 'nursing') {
+      const row = await prisma.appointment_booking_app_nursing_bookings.findFirst({
+        where: { id: bookingId, patient_id: session.patientId },
+        select: { id: true, hospital_id: true },
+      })
+      if (!row) return NextResponse.json({ success: false, message: 'Nursing booking not found' }, { status: 404 })
+      hospitalId = row.hospital_id ?? hospitalId
+    } else if (bookingType === 'diagnostic') {
+      const row = await prisma.diagnostic_bookings.findFirst({
+        where: { id: bookingId, patient_id: session.patientId },
+        select: { id: true, hospital_id: true, total_rate: true },
+      })
+      if (!row) return NextResponse.json({ success: false, message: 'Diagnostic booking not found' }, { status: 404 })
+      hospitalId = row.hospital_id ?? hospitalId
+    } else if (bookingType === 'package') {
+      const row = await prisma.appointment_booking_app_package_purchases.findFirst({
+        where: { id: bookingId, patientId: session.patientId },
+        select: { id: true, hospital_id: true },
+      })
+      if (!row) return NextResponse.json({ success: false, message: 'Package booking not found' }, { status: 404 })
+      hospitalId = row.hospital_id ?? hospitalId
+    } else if (bookingType === 'appointment') {
+      const row = await prisma.appointment_booking_app_appointments.findFirst({
+        where: { id: bookingId, patient_id: session.patientId },
+        select: { id: true, hospital_id: true },
+      })
+      if (!row) return NextResponse.json({ success: false, message: 'Appointment not found' }, { status: 404 })
+      hospitalId = row.hospital_id ?? hospitalId
+    }
+
+    if (paymentMode === 'razorpay') {
+      const rzpRows = await prisma.$queryRawUnsafe<RzpRow[]>(
+        hospitalId
+          ? `SELECT razorpay_secret
+               FROM appointment_booking_app_rozerpaysecrect
+              WHERE hospital_id = $1 OR hospital_id IS NULL
+              ORDER BY (hospital_id IS NULL) ASC, id DESC
+              LIMIT 1`
+          : `SELECT razorpay_secret
+               FROM appointment_booking_app_rozerpaysecrect
+              ORDER BY id DESC
+              LIMIT 1`,
+        ...(hospitalId ? [hospitalId] : [])
+      )
+      const secret = rzpRows[0]?.razorpay_secret
+      if (!secret) {
+        return NextResponse.json({ success: false, message: 'Razorpay secret not configured' }, { status: 400 })
+      }
+      const expected = crypto.createHmac('sha256', secret).update(`${orderId}|${paymentId}`).digest('hex')
+      if (expected !== signature) {
+        return NextResponse.json({ success: false, message: 'Invalid payment signature' }, { status: 400 })
+      }
+    }
+
+    const isCash = paymentMode === 'cash'
+    const newPaymentStatus = isCash ? 'cash_pending' : 'paid'
+    const newPaymentMethod = isCash ? 'Cash' : 'Razorpay'
+
+    if (bookingType === 'ambulance') {
+      await prisma.appointment_booking_app_ambulance_pickup.update({
+        where: { id: bookingId },
+        data: {
+          payment_status: newPaymentStatus,
+          payment_method: newPaymentMethod,
+          ...(isCash ? {} : { transaction_id: paymentId, status: 'confirmed' }),
+        },
+      })
+    } else if (bookingType === 'nursing') {
+      await prisma.appointment_booking_app_nursing_bookings.update({
+        where: { id: bookingId },
+        data: {
+          payment_status: newPaymentStatus,
+          payment_method: newPaymentMethod,
+          ...(isCash ? {} : { status: 'confirmed' }),
+        },
+      })
+    } else if (bookingType === 'diagnostic') {
+      const paidAmt = Number(body.amount)
+      await prisma.diagnostic_bookings.update({
+        where: { id: bookingId },
+        data: {
+          ...(isCash
+            ? {}
+            : {
+                status: 'confirmed',
+                razorpay_order_id: orderId,
+                razorpay_payment_id: paymentId,
+                ...(Number.isFinite(paidAmt) && paidAmt > 0 ? { advance_amount: paidAmt, due_amount: 0 } : {}),
+              }),
+        },
+      })
+      await prisma.$executeRaw`
+        UPDATE diagnostic_bookings SET payment_status = ${newPaymentStatus} WHERE id = ${bookingId}
+      `.catch(() => {})
+    } else if (bookingType === 'package') {
+      await prisma.appointment_booking_app_package_purchases.update({
+        where: { id: bookingId },
+        data: {
+          paymentStatus: newPaymentStatus,
+          paymentMethod: newPaymentMethod,
+          ...(isCash ? {} : { razorpayPaymentId: paymentId, razorpayOrderId: orderId }),
+        },
+      })
+    } else if (bookingType === 'appointment') {
+      await prisma.appointment_booking_app_appointments.update({
+        where: { id: bookingId },
+        data: {
+          payment_method: newPaymentMethod,
+          ...(isCash ? {} : { transaction_id: paymentId, status: 'confirmed' }),
+        },
+      })
+    }
+
+    await createHospitalNotification({
+      hospitalId,
+      category: `${bookingType}_payment`,
+      title: isCash ? `Cash Payment Selected (${bookingType})` : `Online Payment Received (${bookingType})`,
+      description: `${bookingType.toUpperCase()} booking #${bookingId} ${isCash ? 'marked for Cash payment' : `paid via Razorpay (${paymentId})`}.`,
+      bookingId,
+    })
+
+    return NextResponse.json({
+      success: true,
+      message: isCash ? 'Cash payment selected' : 'Payment verified and booking confirmed',
+      booking_type: bookingType,
+      booking_id: bookingId,
+      payment_status: newPaymentStatus,
+      payment_method: newPaymentMethod,
+      transaction_id: paymentId || null,
+    })
+  } catch (e) {
+    console.error('patient payments verify error:', e)
+    return NextResponse.json({ success: false, message: 'Could not verify payment' }, { status: 500 })
+  }
+}
