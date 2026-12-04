@@ -40,7 +40,11 @@ export async function GET() {
         status: d.status,
         createdAt: d.createdAt,
         prescription_image: d.prescription_image
-          ? `/uploads/prescriptions/${d.prescription_image}`
+          ? d.prescription_image.startsWith('http://') ||
+            d.prescription_image.startsWith('https://') ||
+            d.prescription_image.startsWith('/')
+            ? d.prescription_image
+            : `/uploads/prescriptions/${d.prescription_image}`
           : null,
       })),
     })
