@@ -54,6 +54,16 @@
       "key": "nurseId",
       "value": "1",
       "type": "string"
+    },
+    {
+      "key": "testId",
+      "value": "1",
+      "type": "string"
+    },
+    {
+      "key": "packageId",
+      "value": "1",
+      "type": "string"
     }
   ],
   "item": [
@@ -751,6 +761,18 @@
       "item": [
         {
           "name": "1. List Diagnostic Tests",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const json = pm.response.json();",
+                  "if (json.tests && json.tests.length > 0) pm.collectionVariables.set('testId', String(json.tests[0].id));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
           "request": {
             "method": "GET",
             "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
@@ -765,7 +787,7 @@
               { "key": "Authorization", "value": "Bearer {{accessToken}}" },
               { "key": "Content-Type", "value": "application/json" }
             ],
-            "body": { "mode": "raw", "raw": "{\n  \"test_id\": 1,\n  \"appointment_date\": \"2026-12-10\",\n  \"appointment_time\": \"09:30\",\n  \"collection_type\": \"center_visit\"\n}" },
+            "body": { "mode": "raw", "raw": "{\n  \"test_id\": {{testId}},\n  \"appointment_date\": \"2026-12-10\",\n  \"appointment_time\": \"09:30\",\n  \"collection_type\": \"center_visit\"\n}" },
             "url": { "raw": "{{baseUrl}}/api/v1/patient/bookings/diagnostic", "host": ["{{baseUrl}}"], "path": ["api", "v1", "patient", "bookings", "diagnostic"] }
           }
         },
@@ -785,6 +807,18 @@
       "item": [
         {
           "name": "1. List Health Packages",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const json = pm.response.json();",
+                  "if (json.packages && json.packages.length > 0) pm.collectionVariables.set('packageId', String(json.packages[0].id));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
           "request": {
             "method": "GET",
             "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
@@ -799,7 +833,7 @@
               { "key": "Authorization", "value": "Bearer {{accessToken}}" },
               { "key": "Content-Type", "value": "application/json" }
             ],
-            "body": { "mode": "raw", "raw": "{\n  \"package_id\": 1,\n  \"payment_method\": \"UPI\",\n  \"notes\": \"Morning fasting slot\"\n}" },
+            "body": { "mode": "raw", "raw": "{\n  \"package_id\": {{packageId}},\n  \"payment_method\": \"UPI\",\n  \"notes\": \"Morning fasting slot\"\n}" },
             "url": { "raw": "{{baseUrl}}/api/v1/patient/bookings/package", "host": ["{{baseUrl}}"], "path": ["api", "v1", "patient", "bookings", "package"] }
           }
         },
