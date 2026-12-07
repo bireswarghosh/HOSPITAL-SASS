@@ -224,7 +224,7 @@ export async function POST(request: NextRequest) {
 
   if (!registrationId) {
     const last = await prisma.patientregistration.findFirst({
-      where: { hospital_id: tenant.hospitalId, RegistrationId: { endsWith: `/${sessionYr}` } },
+      where: { RegistrationId: { endsWith: `/${sessionYr}` } },
       orderBy: { RegistrationId: 'desc' },
       select: { RegistrationId: true },
     })
@@ -250,7 +250,15 @@ export async function POST(request: NextRequest) {
     const dob = toDate(body.Dob)
     if (dob) createPat.Dob = dob
     else delete createPat.Dob
-    await prisma.patientregistration.create({ data: createPat as never })
+    try {
+      await prisma.patientregistration.create({ data: createPat as never })
+    } catch (err) {
+      console.error('POST /api/patient-visits patientregistration.create error:', err)
+      return NextResponse.json(
+        { success: false, message: err instanceof Error ? err.message : 'Failed to create patient registration' },
+        { status: 500 }
+      )
+    }
   }
 
   const visitFields = pick(body, VISIT_FIELDS)
@@ -271,11 +279,19 @@ export async function POST(request: NextRequest) {
     hospital_id: tenant.hospitalId,
   }
 
-  const visit = await prisma.patientvisit.create({ data: createVisit as never })
+  try {
+    const visit = await prisma.patientvisit.create({ data: createVisit as never })
 
-  return NextResponse.json({
-    success: true,
-    message: newReg ? 'Patient registered and visit created successfully' : 'Visit created successfully',
-    data: { PVisitId: visit.PVisitId, RegistrationId: registrationId, RegistrationNo: registrationNo },
-  }, { status: 201 })
+    return NextResponse.json({
+      success: true,
+      message: newReg ? 'Patient registered and visit created successfully' : 'Visit created successfully',
+      data: { PVisitId: visit.PVisitId, RegistrationId: registrationId, RegistrationNo: registrationNo },
+    }, { status: 201 })
+  } catch (err) {
+    console.error('POST /api/patient-visits patientvisit.create error:', err)
+    return NextResponse.json(
+      { success: false, message: err instanceof Error ? err.message : 'Failed to create patient visit' },
+      { status: 500 }
+    )
+  }
 }
