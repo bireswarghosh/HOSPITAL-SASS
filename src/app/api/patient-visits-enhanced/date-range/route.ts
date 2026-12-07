@@ -128,11 +128,26 @@ export async function GET(request: NextRequest) {
     toDate
   )
 
-  const data = rows.map((r) => ({
-    ...r,
-    Status: isCancelled(r.CancelYN) ? 'CANCELLED' : 'ACTIVE',
-    items: [],
-  }))
+  const data = rows.map((r) => {
+    let resolvedPaymentType = r.PaymentType
+    if (typeof r.paymentMethods === 'string' && r.paymentMethods.trim().startsWith('[')) {
+      try {
+        const parsed = JSON.parse(r.paymentMethods) as Array<{ type?: unknown }>
+        const firstType = Number(parsed[0]?.type)
+        if (Number.isInteger(firstType) && firstType >= 0) {
+          resolvedPaymentType = firstType
+        }
+      } catch {
+        // ignore invalid JSON
+      }
+    }
+    return {
+      ...r,
+      PaymentType: resolvedPaymentType,
+      Status: isCancelled(r.CancelYN) ? 'CANCELLED' : 'ACTIVE',
+      items: [],
+    }
+  })
 
   return NextResponse.json({
     success: true,

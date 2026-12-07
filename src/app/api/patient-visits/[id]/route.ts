@@ -141,6 +141,17 @@ export async function PUT(
   if (typeof visitFields.paymentMethods === 'object' && visitFields.paymentMethods !== null) {
     visitFields.paymentMethods = JSON.stringify(visitFields.paymentMethods)
   }
+  if (typeof visitFields.paymentMethods === 'string' && visitFields.paymentMethods.trim().startsWith('[')) {
+    try {
+      const parsed = JSON.parse(visitFields.paymentMethods) as Array<{ type?: unknown }>
+      const firstType = Number(parsed[0]?.type)
+      if (Number.isInteger(firstType) && firstType >= 0) {
+        visitFields.PaymentType = firstType
+      }
+    } catch {
+      // ignore invalid JSON
+    }
+  }
 
   // Do not allow changing identity/tenant fields via update
   delete visitFields.PVisitId
