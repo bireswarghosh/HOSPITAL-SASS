@@ -196,6 +196,16 @@ export async function POST(request: NextRequest) {
     const nextId = legacy.insertId && !pgHasLegacyId ? legacy.insertId : pgMax + 1
     const slNo = slRow?.next_sl ?? 1
 
+    let linkedDoctorId = legacy.insertId
+    if (!linkedDoctorId) {
+      const dm = await prisma.$queryRaw<Array<{ DoctorId: number }>>`
+        INSERT INTO doctormaster ("Doctor", "Qualification", "IndoorRate", hospital_id)
+        VALUES (${values.doctor_name}, ${values.qualification || null}, ${values.offline_rate || values.online_rate || 0}, ${session.hospitalId})
+        RETURNING "DoctorId"
+      `
+      linkedDoctorId = dm[0]?.DoctorId ?? null
+    }
+
     await prisma.$executeRaw`
       INSERT INTO telemedicine_doctors
         (id, sl_no, doctor_name, qualification, department_id, department_name, on_call,
@@ -209,7 +219,7 @@ export async function POST(request: NextRequest) {
          ${values.email || null}, ${values.phone || null}, ${values.username || null},
          ${values.password || null}, ${values.telemedicine_schedule}, ${values.experience || null},
          ${values.area_of_expertise || null}, ${values.max_daily_bookings},
-         ${values.booking_quota_config}, ${legacy.insertId}, NOW(), NOW(), ${session.hospitalId})
+         ${values.booking_quota_config}, ${linkedDoctorId}, NOW(), NOW(), ${session.hospitalId})
     `
 
     return NextResponse.json(

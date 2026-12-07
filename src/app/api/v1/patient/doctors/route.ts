@@ -51,6 +51,7 @@ export async function GET(request: Request) {
         photo: string | null
         photo_url: string | null
         profile_pic_status: string | null
+        telemedicine_schedule?: string | null
       }>
     >(
       `SELECT
@@ -66,7 +67,8 @@ export async function GET(request: Request) {
         legacy_doctor_id,
         photo,
         photo_url,
-        profile_pic_status
+        profile_pic_status,
+        telemedicine_schedule
       FROM telemedicine_doctors
       WHERE status = 'on'
       ${hospitalId === null ? '' : `AND (hospital_id = $1${includeLegacy ? ' OR hospital_id IS NULL' : ''})`}
@@ -106,7 +108,12 @@ export async function GET(request: Request) {
 
     const doctors = sourceRows.map((d) => {
       const onlineRate = Number(d.online_rate ?? 0)
+      const offlineRate = Number(d.offline_rate ?? 0)
       const onCall = String(d.on_call ?? '')
+      let parsedSchedule: unknown = null
+      if (d.telemedicine_schedule) {
+        try { parsedSchedule = JSON.parse(d.telemedicine_schedule) } catch { parsedSchedule = null }
+      }
       const isOnlineVideo =
         onlineRate > 0 ||
         onCall === 'On Call' ||
@@ -126,7 +133,10 @@ export async function GET(request: Request) {
         qualification: d.qualification ?? '',
         speciality: d.department_name ?? '',
         online_rate: onlineRate,
-        offline_rate: Number(d.offline_rate ?? 0),
+        offline_rate: offlineRate,
+        canBookOnline: onlineRate > 0,
+        canBookOffline: offlineRate > 0,
+        schedule: parsedSchedule,
         on_call: d.on_call ?? 'No',
         experience: d.experience ?? '',
         area_of_expertise: d.area_of_expertise ?? '',

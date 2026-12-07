@@ -48,18 +48,43 @@ export async function POST(request: NextRequest) {
   }
 
   try {
-    const docs = await prisma.$queryRaw<Array<{ legacy_doctor_id: number | null; status: string | null; doctor_name: string | null }>>`
-      SELECT legacy_doctor_id, status, doctor_name FROM telemedicine_doctors WHERE id = ${doctorId} LIMIT 1
+    const docs = await prisma.$queryRaw<
+      Array<{
+        legacy_doctor_id: number | null
+        status: string | null
+        doctor_name: string | null
+        online_rate: unknown
+        offline_rate: unknown
+      }>
+    >`
+      SELECT legacy_doctor_id, status, doctor_name, COALESCE(online_rate, 0)::float8 AS online_rate, COALESCE(offline_rate, 0)::float8 AS offline_rate
+        FROM telemedicine_doctors WHERE id = ${doctorId} LIMIT 1
     `
     let resolvedDoctorId = docs[0]?.legacy_doctor_id ?? null
-    if (docs.length > 0 && (String(docs[0].status ?? 'on').toLowerCase() === 'off' || String(docs[0].status ?? '').toLowerCase() === 'inactive')) {
-      return NextResponse.json({ success: false, message: 'This doctor is currently not accepting appointments' }, { status: 400 })
+    let bookingPrice = 0
+    const isVideoBooking = /video|online/i.test(appointmentType)
+    if (docs.length > 0) {
+      if (String(docs[0].status ?? 'on').toLowerCase() === 'off' || String(docs[0].status ?? '').toLowerCase() === 'inactive') {
+        return NextResponse.json({ success: false, message: 'This doctor is currently not accepting appointments' }, { status: 400 })
+      }
+      const onlineRate = Number(docs[0].online_rate ?? 0)
+      const offlineRate = Number(docs[0].offline_rate ?? 0)
+      if (isVideoBooking && onlineRate <= 0) {
+        return NextResponse.json({ success: false, message: 'Online video consultation is not available for this doctor (online rate is 0)' }, { status: 400 })
+      }
+      if (!isVideoBooking && offlineRate <= 0) {
+        return NextResponse.json({ success: false, message: 'Offline OPD visit is not available for this doctor (offline rate is 0)' }, { status: 400 })
+      }
+      bookingPrice = isVideoBooking ? onlineRate : offlineRate
     }
     if (!resolvedDoctorId) {
-      const master = await prisma.$queryRaw<Array<{ DoctorId: number }>>`
-        SELECT "DoctorId" FROM doctormaster WHERE "DoctorId" = ${doctorId} LIMIT 1
+      const master = await prisma.$queryRaw<Array<{ DoctorId: number; IndoorRate: unknown }>>`
+        SELECT "DoctorId", "IndoorRate" FROM doctormaster WHERE "DoctorId" = ${doctorId} LIMIT 1
       `
-      if (master.length > 0) resolvedDoctorId = master[0].DoctorId
+      if (master.length > 0) {
+        resolvedDoctorId = master[0].DoctorId
+        if (bookingPrice <= 0) bookingPrice = Number(master[0].IndoorRate ?? 0)
+      }
     }
     if (!resolvedDoctorId) {
       return NextResponse.json({ success: false, message: 'Doctor not found' }, { status: 404 })
@@ -78,8 +103,9 @@ export async function POST(request: NextRequest) {
         status: 'pending',
         cancel_reason: '',
         payment_method: 'cash',
+        booking_price: bookingPrice,
       },
-      select: { id: true, date: true, time: true, status: true, appointment_type: true },
+      select: { id: true, date: true, time: true, status: true, appointment_type: true, booking_price: true },
     })
 
     // Video consultations get their join link automatically. A provider

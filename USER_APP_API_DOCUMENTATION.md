@@ -529,6 +529,8 @@ curl -X POST "https://appstromate.vercel.app/api/v1/patient/medicine-reminders" 
 
 ## Module 9: Payments & All History (Phase 9)
 
+- `GET /api/v1/patient/doctors` — List hospital-scoped doctors with `online_rate`, `offline_rate`, `canBookOnline` (`online_rate > 0`), `canBookOffline` (`offline_rate > 0`), `schedule` (`telemedicine_schedule`), `speciality`, `qualification`, `photo`
+- `POST /api/v1/patient/bookings/appointment` — Book doctor appointment (`doctor_id`, `appointment_type`: `"video" | "clinic"`, `date`, `time`, `problem`). Rejects `video` if `online_rate <= 0` and rejects `clinic` if `offline_rate <= 0`.
 - `POST /api/v1/patient/payments/create-order` — Create a Razorpay order for any booking (`booking_type`: `"ambulance" | "nursing" | "diagnostic" | "package" | "appointment"`, `booking_id`, optional `amount`). Uses the booking's `hospital_id` Razorpay credentials.
 - `POST /api/v1/patient/payments/verify` — Verify Razorpay HMAC signature (`payment_method`: `"razorpay"`, `razorpay_order_id`, `razorpay_payment_id`, `razorpay_signature`) OR mark `"cash"` (`payment_method`: `"cash"`). Confirms the booking and notifies the hospital admin.
 - `GET /api/v1/patient/records?tab=all` — Unified **All History** endpoint returning `appointments`, `diagnostic`, `packages`, `nursing`, `ambulance`, and `prescriptions` together (in addition to per-module tabs).
