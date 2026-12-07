@@ -51,7 +51,7 @@ export async function GET(request: NextRequest) {
 
   const rows = await prisma.$queryRawUnsafe<OtherChargeRow[]>(
     `SELECT o."OutBillId", o."RegistrationId", o."OutBillNo", o."OutBillDate", o."Amount",
-            o."DiscAmt", o."GTotal", o."paidamt", o."dueamt", o."PaymentType", o."UserId",
+            o."DiscAmt", o."GTotal", o."paidamt", o."dueamt", o."PaymentType", o."paymentMethods", o."UserId",
             o."DoctorId", o."department", o."narration", o."BANK", o."Cheque",
             p."PatientName", p."PhoneNo", p."Age", p."Sex", p."Add1", p."RegistrationDate",
             p."RegistrationNo",

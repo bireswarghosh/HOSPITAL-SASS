@@ -214,6 +214,18 @@ export async function POST(request: NextRequest) {
     tenant.hospitalId
   )
 
+  if (body.paymentMethods !== undefined) {
+    const pmStr = typeof body.paymentMethods === 'string' ? body.paymentMethods : JSON.stringify(body.paymentMethods)
+    await prisma.$executeRaw`UPDATE "outdoorbillmst" SET "paymentMethods" = ${pmStr} WHERE "OutBillId" = ${outBillId} AND "hospital_id" = ${tenant.hospitalId}`
+    try {
+      const parsed = JSON.parse(pmStr) as Array<{ type?: unknown }>
+      const firstType = Number(parsed[0]?.type)
+      if (Number.isInteger(firstType) && firstType >= 0) {
+        await prisma.$executeRaw`UPDATE "outdoorbillmst" SET "PaymentType" = ${firstType} WHERE "OutBillId" = ${outBillId} AND "hospital_id" = ${tenant.hospitalId}`
+      }
+    } catch { /* ignore */ }
+  }
+
   for (const it of items) {
     await prisma.$queryRawUnsafe(
       `INSERT INTO "outdoorbilldtl" ("OutBillId","OtherChId","Qty","Amount","hospital_id")

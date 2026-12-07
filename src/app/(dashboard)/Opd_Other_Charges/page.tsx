@@ -345,6 +345,9 @@ export default function OpdOtherChargesPage() {
   const [items, setItems] = useState<BillItem[]>([])
   const [formError, setFormError] = useState('')
   const [saving, setSaving] = useState(false)
+  const [paymentRows, setPaymentRows] = useState<Array<{ type: string; amount: string; upiApp: string; utrNumber: string; bankName: string; chequeNumber: string }>>([
+    { type: '0', amount: '', upiApp: '', utrNumber: '', bankName: '', chequeNumber: '' },
+  ])
   const [loadingBill, setLoadingBill] = useState(false)
 
   // lookups
@@ -921,6 +924,10 @@ export default function OpdOtherChargesPage() {
       ansdoc: form.ansdoc === '' ? null : Number(form.ansdoc),
       department: form.department === '' ? null : Number(form.department),
       CompanyId: form.CompanyId === '' ? 0 : Number(form.CompanyId),
+      PaymentType: Number(paymentRows[0]?.type ?? form.PaymentType ?? 0),
+      BANK: paymentRows[0]?.bankName || paymentRows[0]?.upiApp || form.BANK || '',
+      Cheque: paymentRows[0]?.chequeNumber || paymentRows[0]?.utrNumber || form.Cheque || '',
+      paymentMethods: paymentRows,
       chargeItems: items.map((it) => ({
         OtherChId: it.OtherChId === '' ? null : Number(it.OtherChId),
         Rate: num(it.Rate),
@@ -2232,48 +2239,162 @@ export default function OpdOtherChargesPage() {
                   <section className="rounded-xl border border-slate-200 bg-white p-3">
                     <h6 className={secTitle}>Payment</h6>
                     <div className="mt-2 grid grid-cols-2 gap-2">
-                      <div>
-                        <label className={flabel}>Payment Method</label>
-                        <select
-                          value={form.PaymentType === 3 || form.PaymentType === 4 ? 1 : form.PaymentType}
-                          onChange={(e) => {
-                            const nextType = Number(e.target.value)
-                            set({
-                              PaymentType: nextType,
-                              ...(nextType === 0 ? { BANK: '', Cheque: '' } : {}),
-                            })
-                          }}
-                          disabled={readOnly}
-                          className={field}
-                        >
-                          <option value={0}>Cash</option>
-                          <option value={1}>UPI / Online</option>
-                          <option value={2}>Bank / Card / Cheque</option>
-                        </select>
+                      <div className="col-span-full space-y-2">
+                        <div className="flex items-center justify-between">
+                          <label className={flabel}>Payment Methods</label>
+                          {!readOnly ? (
+                            <button
+                              type="button"
+                              onClick={() =>
+                                setPaymentRows((prev) => [
+                                  ...prev,
+                                  { type: '0', amount: '', upiApp: '', utrNumber: '', bankName: '', chequeNumber: '' },
+                                ])
+                              }
+                              className="rounded-lg bg-sky-600 px-2.5 py-1 text-[11px] font-bold text-white hover:bg-sky-700"
+                            >
+                              + Add Payment
+                            </button>
+                          ) : null}
+                        </div>
+                        {paymentRows.map((pr, idx) => (
+                          <div key={idx} className="grid grid-cols-1 gap-2 rounded-xl border border-slate-200 bg-slate-50/70 p-2.5 sm:grid-cols-4">
+                            <div>
+                              <label className={flabel}>Type #{idx + 1}</label>
+                              <select
+                                value={pr.type === '3' || pr.type === '4' ? '1' : pr.type}
+                                onChange={(e) => {
+                                  const nextType = e.target.value
+                                  setPaymentRows((prev) =>
+                                    prev.map((row, i) => (i === idx ? { ...row, type: nextType } : row))
+                                  )
+                                  if (idx === 0) set({ PaymentType: Number(nextType) })
+                                }}
+                                disabled={readOnly}
+                                className={field}
+                              >
+                                <option value="0">Cash</option>
+                                <option value="1">UPI / Online</option>
+                                <option value="2">Bank / Card / Cheque</option>
+                              </select>
+                            </div>
+                            <div>
+                              <label className={flabel}>Amount</label>
+                              <input
+                                type="number"
+                                value={pr.amount}
+                                onChange={(e) => {
+                                  const val = e.target.value
+                                  setPaymentRows((prev) => {
+                                    const next = prev.map((row, i) => (i === idx ? { ...row, amount: val } : row))
+                                    const sum = next.reduce((s, r) => s + (Number(r.amount) || 0), 0)
+                                    if (sum > 0) set({ paidamt: sum })
+                                    return next
+                                  })
+                                }}
+                                placeholder={String(form.paidamt || 0)}
+                                disabled={readOnly}
+                                className={`${field} font-mono`}
+                              />
+                            </div>
+                            {pr.type === '1' || pr.type === '3' || pr.type === '4' ? (
+                              <>
+                                <div>
+                                  <label className={flabel}>UPI / Online App</label>
+                                  <input
+                                    value={pr.upiApp}
+                                    onChange={(e) =>
+                                      setPaymentRows((prev) =>
+                                        prev.map((row, i) => (i === idx ? { ...row, upiApp: e.target.value } : row))
+                                      )
+                                    }
+                                    placeholder="GPay / PhonePe"
+                                    disabled={readOnly}
+                                    className={field}
+                                  />
+                                </div>
+                                <div className="flex items-end gap-1.5">
+                                  <div className="flex-1">
+                                    <label className={flabel}>UTR / Transaction No</label>
+                                    <input
+                                      value={pr.utrNumber}
+                                      onChange={(e) =>
+                                        setPaymentRows((prev) =>
+                                          prev.map((row, i) => (i === idx ? { ...row, utrNumber: e.target.value } : row))
+                                        )
+                                      }
+                                      placeholder="UTR / Ref No"
+                                      disabled={readOnly}
+                                      className={`${field} font-mono`}
+                                    />
+                                  </div>
+                                  {!readOnly && paymentRows.length > 1 ? (
+                                    <button
+                                      type="button"
+                                      onClick={() => setPaymentRows((prev) => prev.filter((_, i) => i !== idx))}
+                                      className="mb-0.5 rounded-lg border border-red-200 bg-red-50 px-2 py-1.5 text-xs font-bold text-red-600 hover:bg-red-100"
+                                    >
+                                      ✕
+                                    </button>
+                                  ) : null}
+                                </div>
+                              </>
+                            ) : pr.type === '2' ? (
+                              <>
+                                <div>
+                                  <label className={flabel}>Bank Name</label>
+                                  <input
+                                    value={pr.bankName}
+                                    onChange={(e) =>
+                                      setPaymentRows((prev) =>
+                                        prev.map((row, i) => (i === idx ? { ...row, bankName: e.target.value } : row))
+                                      )
+                                    }
+                                    placeholder="Bank Name"
+                                    disabled={readOnly}
+                                    className={field}
+                                  />
+                                </div>
+                                <div className="flex items-end gap-1.5">
+                                  <div className="flex-1">
+                                    <label className={flabel}>Cheque / Card / Ref No</label>
+                                    <input
+                                      value={pr.chequeNumber}
+                                      onChange={(e) =>
+                                        setPaymentRows((prev) =>
+                                          prev.map((row, i) => (i === idx ? { ...row, chequeNumber: e.target.value } : row))
+                                        )
+                                      }
+                                      placeholder="Cheque / Card No"
+                                      disabled={readOnly}
+                                      className={`${field} font-mono`}
+                                    />
+                                  </div>
+                                  {!readOnly && paymentRows.length > 1 ? (
+                                    <button
+                                      type="button"
+                                      onClick={() => setPaymentRows((prev) => prev.filter((_, i) => i !== idx))}
+                                      className="mb-0.5 rounded-lg border border-red-200 bg-red-50 px-2 py-1.5 text-xs font-bold text-red-600 hover:bg-red-100"
+                                    >
+                                      ✕
+                                    </button>
+                                  ) : null}
+                                </div>
+                              </>
+                            ) : !readOnly && paymentRows.length > 1 ? (
+                              <div className="flex items-end sm:col-span-2">
+                                <button
+                                  type="button"
+                                  onClick={() => setPaymentRows((prev) => prev.filter((_, i) => i !== idx))}
+                                  className="rounded-lg border border-red-200 bg-red-50 px-2.5 py-1.5 text-xs font-bold text-red-600 hover:bg-red-100"
+                                >
+                                  Remove
+                                </button>
+                              </div>
+                            ) : null}
+                          </div>
+                        ))}
                       </div>
-                      {(form.PaymentType === 1 || form.PaymentType === 3 || form.PaymentType === 4) ? (
-                        <>
-                          <div>
-                            <label className={flabel}>UPI / Online App</label>
-                            <input value={form.BANK} onChange={(e) => set({ BANK: e.target.value })} placeholder="GPay / PhonePe / Paytm" disabled={readOnly} className={field} />
-                          </div>
-                          <div>
-                            <label className={flabel}>UTR / Transaction No</label>
-                            <input value={form.Cheque} onChange={(e) => set({ Cheque: e.target.value })} placeholder="UTR / Ref No" disabled={readOnly} className={`${field} font-mono`} />
-                          </div>
-                        </>
-                      ) : form.PaymentType === 2 ? (
-                        <>
-                          <div>
-                            <label className={flabel}>Bank Name</label>
-                            <input value={form.BANK} onChange={(e) => set({ BANK: e.target.value })} placeholder="Bank Name" disabled={readOnly} className={field} />
-                          </div>
-                          <div>
-                            <label className={flabel}>Cheque / Card / Ref No</label>
-                            <input value={form.Cheque} onChange={(e) => set({ Cheque: e.target.value })} placeholder="Cheque / Card No" disabled={readOnly} className={`${field} font-mono`} />
-                          </div>
-                        </>
-                      ) : null}
                       <div>
                         <label className={flabel}>Narration</label>
                         <input value={form.narration} onChange={(e) => set({ narration: e.target.value })} disabled={readOnly} className={field} />
