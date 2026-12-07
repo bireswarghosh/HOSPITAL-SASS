@@ -144,7 +144,7 @@ export function normalizeDetails(raw: unknown): OtBillDetailInput[] {
       return {
         OtItemId: coerceInt(r.OtItemId),
         Rate: rate,
-        Unit: coerceStr(r.Unit),
+        Unit: coerceStr(r.Unit)?.slice(0, 20) ?? null,
         Qty: qty,
         Amount: amount,
         SlNo: index + 1,
@@ -166,18 +166,18 @@ export function parseBillPayload(
   const itemTotal = details.reduce((sum, d) => sum + (d.Amount ?? 0), 0)
 
   return {
-    AdmitionId: coerceStr(body.AdmitionId),
-    BillDate: coerceDate(body.BillDate),
+    AdmitionId: coerceStr(body.AdmitionId)?.slice(0, 20) ?? null,
+    BillDate: coerceDate(body.BillDate) ?? new Date().toISOString().slice(0, 10),
     AnesthesiaDocId: coerceInt(body.AnesthesiaDocId),
     AnesthesiaAmt: anesthesiaAmt,
-    anttype: coerceStr(body.anttype),
+    anttype: coerceStr(body.anttype)?.slice(0, 20) ?? null,
     SergonDocId: coerceInt(body.SergonDocId),
     SergonDocAmt: sergonDocAmt,
     OthersDocId: coerceInt(body.OthersDocId),
     OthersDocAmt: othersDocAmt,
     OTId: coerceInt(body.OTId),
     OTSlotId: coerceNum(body.OTSlotId),
-    OTType: coerceStr(body.OTType),
+    OTType: coerceStr(body.OTType)?.slice(0, 20) ?? null,
     OtTypeId: coerceInt(body.OtTypeId),
     OTAmt: otAmt,
     OTHr: coerceInt(body.OTHr),
@@ -186,7 +186,7 @@ export function parseBillPayload(
     InstrumentAmt: coerceNum(body.InstrumentAmt) ?? 0,
     MedicineAmt: coerceNum(body.MedicineAmt) ?? 0,
     OthersCh: coerceNum(body.OthersCh) ?? 0,
-    Remarks: coerceStr(body.Remarks),
+    Remarks: coerceStr(body.Remarks)?.slice(0, 250) ?? null,
     ServiceCharge: serviceCharge,
     TotalAmt: itemTotal + anesthesiaAmt + sergonDocAmt + othersDocAmt + otAmt + serviceCharge,
   }

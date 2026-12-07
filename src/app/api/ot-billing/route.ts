@@ -193,20 +193,21 @@ export async function POST(request: NextRequest) {
         tenant.hospitalId
       )
 
-      for (const d of details) {
+      if (details.length > 0) {
+        const placeholders: string[] = []
+        const dParams: unknown[] = []
+        details.forEach((d, idx) => {
+          const base = idx * 9
+          placeholders.push(
+            `($${base + 1},$${base + 2},$${base + 3},$${base + 4},$${base + 5},$${base + 6},$${base + 7},$${base + 8},$${base + 9}::integer)`
+          )
+          dParams.push(otBillId, d.OtItemId, d.Rate, d.Unit, d.Qty, d.Amount, d.SlNo, d.Package, tenant.hospitalId)
+        })
         await tx.$executeRawUnsafe(
           `INSERT INTO "otbilldtl"
              ("OtBillId","OtItemId","Rate","Unit","Qty","Amount","SlNo","Package","hospital_id")
-           VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9::integer)`,
-          otBillId,
-          d.OtItemId,
-          d.Rate,
-          d.Unit,
-          d.Qty,
-          d.Amount,
-          d.SlNo,
-          d.Package,
-          tenant.hospitalId
+           VALUES ${placeholders.join(',')}`,
+          ...dParams
         )
       }
 

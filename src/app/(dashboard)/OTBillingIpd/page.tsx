@@ -920,6 +920,16 @@ export default function OTBillingIpdPage() {
       if (isEdit) {
         await load(page)
       } else if (createdId) {
+        const savedDate = form.BillDate || new Date().toISOString().slice(0, 10)
+        if ((startDate && savedDate < startDate) || (endDate && savedDate > endDate)) {
+          const nextStart = startDate && savedDate < startDate ? savedDate : startDate
+          const nextEnd = endDate && savedDate > endDate ? savedDate : endDate
+          setStartDate(nextStart)
+          setEndDate(nextEnd)
+          await load(1, { startDate: nextStart, endDate: nextEnd })
+        } else {
+          await load(1)
+        }
         // Land straight on the invoice that was just created.
         await openBill(createdId, 'view')
       } else {
