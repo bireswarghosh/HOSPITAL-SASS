@@ -112,6 +112,8 @@ export async function GET(request: NextRequest) {
     const matches = await prisma.patientregistration.findMany({
       where: patWhere,
       select: { RegistrationId: true },
+      orderBy: { RegistrationDate: 'desc' },
+      take: 200,
     })
     regIdFilter = matches.map((m) => m.RegistrationId)
     if (regIdFilter.length === 0) {

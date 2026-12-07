@@ -152,6 +152,7 @@ export function PatientAdmissionForm({
   const [cashless, setCashless] = useState<Lookup[]>([])
   const [referrals, setReferrals] = useState<Lookup[]>([])
   const [dayCare, setDayCare] = useState<Lookup[]>([])
+  const [dayCareRates, setDayCareRates] = useState<Record<string, string>>({})
   const [beds, setBeds] = useState<Record<string, unknown>[]>([])
   const [selBed, setSelBed] = useState('')
 
@@ -238,6 +239,13 @@ export function PatientAdmissionForm({
         setCashless(norm(cl, 'CashlessId', 'Cashless'))
         setReferrals(norm(ref, 'ReferalId', 'Referal'))
         setDayCare(norm(dc, 'DayCareId', 'DayCare'))
+        const dcRates: Record<string, string> = {}
+        const dcRows = Array.isArray(dc?.data) ? (dc.data as unknown as Record<string, unknown>[]) : []
+        dcRows.forEach((row) => {
+          const id = String(row.DayCareId ?? '')
+          if (id) dcRates[id] = String(row.Rate ?? '0')
+        })
+        setDayCareRates(dcRates)
       }
     )
   }, [])
@@ -330,6 +338,15 @@ export function PatientAdmissionForm({
       setPickerLoading(false)
     }
   }
+  useEffect(() => {
+    if (!showOPD) return
+    const timer = setTimeout(() => {
+      void searchOPD()
+    }, 300)
+    return () => clearTimeout(timer)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [opdQ, showOPD])
+
   const openIPDPicker = async () => {
     setShowIPD(true)
     setIpdQ('')
@@ -1690,14 +1707,27 @@ try {
                 </div>
                 <div className="flex items-center gap-1">
                   <label style={{ ...labelStyle, width: 80 }}>Day Care [Y/N]</label>
-                  <select name="DayCareYN" value={f.DayCareYN} onChange={(e) => setF((p) => ({ ...p, DayCareYN: e.target.value, DayCareId: e.target.value === 'N' || e.target.value === '' ? '' : p.DayCareId }))} style={{ ...inputStyle, width: 50, padding: '0 2px' }} disabled={mode === 'view'}>
+                  <select name="DayCareYN" value={f.DayCareYN} onChange={(e) => setF((p) => ({ ...p, DayCareYN: e.target.value, DayCareId: e.target.value === 'N' || e.target.value === '' ? '' : p.DayCareId, DayCareRate: e.target.value === 'N' || e.target.value === '' ? '0' : p.DayCareRate }))} style={{ ...inputStyle, width: 50, padding: '0 2px' }} disabled={mode === 'view'}>
                     <option value="">--</option>
                     <option value="Y">Y</option>
                     <option value="N">N</option>
                   </select>
                   <label style={labelStyle}>Particular</label>
                   {f.DayCareYN === 'Y' ? (
-                    <select name="DayCareId" value={f.DayCareId} onChange={(e) => set('DayCareId', e.target.value)} style={{ ...inputStyle, width: 120 }} disabled={mode === 'view'}>
+                    <select
+                      name="DayCareId"
+                      value={f.DayCareId}
+                      onChange={(e) => {
+                        const val = e.target.value
+                        setF((p) => ({
+                          ...p,
+                          DayCareId: val,
+                          DayCareRate: val ? (dayCareRates[val] ?? '0') : '0',
+                        }))
+                      }}
+                      style={{ ...inputStyle, width: 120 }}
+                      disabled={mode === 'view'}
+                    >
                       <option value="">--- Select ---</option>
                       {dayCare.map((d) => (
                         <option key={d.id} value={d.id}>{d.label}</option>
@@ -1712,7 +1742,7 @@ try {
                   <input
                     type="text"
                     disabled
-                    value={f.DayCareId ? dayCare.find((d) => d.id === f.DayCareId)?.label ? (dayCare.find((d) => d.id === f.DayCareId)?.id === f.DayCareId ? f.DayCareRate : f.DayCareRate) : f.DayCareRate : f.DayCareRate || '0'}
+                    value={f.DayCareRate || '0'}
                     style={inputStyle}
                   />
                   <label style={labelStyle}>Employee</label>
