@@ -25,12 +25,12 @@ function openPdf(doc: jsPDF) {
   window.open(url as unknown as string, '_blank')
 }
 
-function drawFooter(doc: jsPDF, W: number, H: number, pageNumber: number) {
+function drawFooter(doc: jsPDF, W: number, H: number, pageNumber: number, hospitalName?: string) {
   doc.setFillColor(15, 23, 42)
   doc.rect(0, H - 8, W, 8, 'F')
   doc.setTextColor(255, 255, 255)
   doc.setFontSize(7)
-  doc.text('Lords Health Care - OPD Report System', 14, H - 3)
+  doc.text(`${hospitalName?.trim() || 'Hospital Management System'} - OPD Report System`, 14, H - 3)
   doc.text(`Page ${pageNumber}`, W - 14, H - 3, { align: 'right' })
 }
 
@@ -164,7 +164,7 @@ Total Records: ${data.length}`
         13: { halign: 'right', cellWidth: 13 },
       },
       margin: { left: 10, right: 10 },
-      didDrawPage: (d) => drawFooter(doc, W, H, d.pageNumber),
+      didDrawPage: (d) => drawFooter(doc, W, H, d.pageNumber, settings?.hospitalName ?? undefined),
     })
 
     const finalY = lastTableY(doc) + 5
@@ -213,7 +213,7 @@ Total Records: ${data.length}`
       alternateRowStyles: { fillColor: [248, 249, 255] },
       columnStyles: { 0: { halign: 'center', cellWidth: 8 } },
       margin: { left: 10, right: 10 },
-      didDrawPage: (d) => drawFooter(doc, W, H, d.pageNumber),
+      didDrawPage: (d) => drawFooter(doc, W, H, d.pageNumber, settings?.hospitalName ?? undefined),
     })
   } else if (activeTab === 'cardReport') {
     const columns = [
@@ -267,7 +267,7 @@ Total Records: ${data.length}`
         11: { cellWidth: 17, halign: 'right', fontStyle: 'bold' },
       },
       margin: { left: 10, right: 10 },
-      didDrawPage: (d) => drawFooter(doc, W, H, d.pageNumber),
+      didDrawPage: (d) => drawFooter(doc, W, H, d.pageNumber, settings?.hospitalName ?? undefined),
     })
   } else {
     const columns = ['#', 'Reg ID', 'Patient', 'Phone', 'Age', 'Sex', 'Address', 'Reg Date', 'Bills']
@@ -292,7 +292,7 @@ Total Records: ${data.length}`
       alternateRowStyles: { fillColor: [248, 249, 255] },
       columnStyles: { 0: { halign: 'center', cellWidth: 8 } },
       margin: { left: 10, right: 10 },
-      didDrawPage: (d) => drawFooter(doc, W, H, d.pageNumber),
+      didDrawPage: (d) => drawFooter(doc, W, H, d.pageNumber, settings?.hospitalName ?? undefined),
     })
   }
 
