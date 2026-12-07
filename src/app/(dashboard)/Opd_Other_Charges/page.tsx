@@ -1097,17 +1097,23 @@ export default function OpdOtherChargesPage() {
           `<tr><td style="border:1px solid #000;padding:6px;">&nbsp;</td>` +
           `<td style="border:1px solid #000;padding:6px;">&nbsp;</td></tr>`
       ).join('')
+    const hospRes = await fetch('/api/hospital-settings').then((r) => r.json()).catch(() => null)
+    const hosp = hospRes?.data ?? hospRes?.settings ?? null
+    const hospName = hosp?.hospitalName || 'HOSPITAL MANAGEMENT SYSTEM'
+    const hospAddress = hosp?.address || hosp?.hospitalAddress || ''
+    const hospPhone = [hosp?.phone ? `Phone: ${hosp.phone}` : '', hosp?.helpline ? `HELPLINE: ${hosp.helpline}` : ''].filter(Boolean).join(' | ')
+    const hospLogo = hosp?.logoUrl || hosp?.logo || `${window.location.origin}/assets/lords.png`
     const pageHtml = (page: number) => {
       const chunk = items.slice(page * ROWS_PER_PAGE, page * ROWS_PER_PAGE + ROWS_PER_PAGE)
       const isLast = page === pageCount - 1
       const head =
         page === 0
           ? `<div style="display:flex;align-items:center;gap:12px;margin-bottom:4px;">` +
-            `<div><img src="${window.location.origin}/assets/lords.png" alt="logo" style="width:64px;" /></div>` +
+            `<div><img src="${esc(hospLogo)}" alt="logo" style="width:64px;object-fit:contain;" /></div>` +
             `<div style="flex:1;text-align:center;">` +
-            `<h2 style="margin:0;font-weight:bold;">LORDS HEALTH CARE</h2>` +
-            `<p style="margin:0;">13/3, Circular 2nd Bye Lane, Kona Expressway, Howrah - 711102, W.B.</p>` +
-            `<p style="margin:0;">Phone: 8272904444 | HELPLINE: 7003378414</p>` +
+            `<h2 style="margin:0;font-weight:bold;">${esc(hospName)}</h2>` +
+            (hospAddress ? `<p style="margin:0;">${esc(hospAddress)}</p>` : '') +
+            (hospPhone ? `<p style="margin:0;">${esc(hospPhone)}</p>` : '') +
             `</div>` +
             `<div style="width:64px;"></div>` +
             `</div>` +
