@@ -52,6 +52,7 @@ Do not add a route without JSDoc if it belongs to a user-facing section.
 ### 3. Scalable Performance & Database Indexing Guardrails
 - **Composite Indexes:** Every high-traffic multi-tenant table must have `(hospital_id, <date_or_created_at> DESC)` and `(hospital_id, <fk_col>)` indexes (see `SCALABLE_ARCHITECTURE_MASTER_PLAN.md` for the 12 active indexes already created).
 - **Connection Discipline:** Always reuse the singleton `prisma` from `src/lib/prisma.ts`; use a pooled `DATABASE_URL` in production; avoid N+1 queries inside loops and avoid `SELECT *` on tables with blob/text payloads.
+- **30-Year / Multi-Million-Row Query Rule:** Never wrap indexed date columns in SQL functions (`DATE(col)`), always bound date-range queries, cap `limit <= 1000`, and never run unindexed `SELECT *` across multi-decade tables (see `SCALABLE_ARCHITECTURE_MASTER_PLAN.md` Section 5).
 - **OPD Unified 3 Payment Methods:** Across `visit_entry`, `Opd_Other_Charges`, `opd-report-section`, PDFs, and grouping, always use the 3 canonical methods: `0 = Cash`, `1 = UPI / Online` (App + UTR), `2 = Bank / Card / Cheque` (Bank Name + Cheque/Card/Ref No), with `paymentMethods` JSON array synced to `PaymentType`.
 
 ### 4. Mandatory Workflow & Checklist for Every Module / URL

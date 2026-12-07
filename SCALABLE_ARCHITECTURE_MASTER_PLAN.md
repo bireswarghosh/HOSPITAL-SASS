@@ -56,6 +56,18 @@ Every high-volume multi-tenant table MUST filter by `hospital_id` first, followe
 
 ---
 
+## 5. 30-Year / Multi-Million Row Scale Rules (Zero-Latency PostgreSQL)
+
+When hospitals accumulate **28–30+ years of historical data** (millions to tens of millions of rows):
+
+1. **Mandatory Date-Range Bounds:** Every report, search, and list query MUST default to a narrow date window (today / 7 days / 30 days) and use `>= start::timestamp AND < (end::date + INTERVAL '1 day')` (never wrap indexed date columns in `DATE(col)` or `TO_CHAR(col, ...)`, which disables index usage!).
+2. **Keyset / Cursor Pagination Over Deep `OFFSET`:** For deep pagination on multi-million-row tables, prefer keyset cursors (`WHERE ("PVisitDate", "PVisitId") < ($1, $2)`) over large `OFFSET` scans.
+3. **Avoid Expensive `COUNT(*)` Scans:** On tables >1M rows, prefer `LIMIT limit + 1` (`hasMore`) or narrow indexed count queries rather than full-table `COUNT(*)`.
+4. **Composite B-Tree + Partitioning Readiness:** Maintain `(hospital_id, <date_col> DESC)` on every transactional table; when any single table exceeds 10M+ rows, partition by year (`RANGE ("PVisitDate")`) and archive/compress cold partitions without changing application queries.
+5. **Strict Multi-AI Handoff Compliance:** Any AI agent (Antigravity, OpenCode, Claude, Codex, etc.) working in `d:\ALL PROJECT\hospital sass` MUST read `AGENTS.md` and this file before writing any query or API route.
+
+---
+
 ## 4. Ordered Module-by-Module Master Checklist (Next Steps)
 
 1. **[DONE]** Booking App (`ambulance`, `nursing`, `diagnostic`, `packages`, `prescription-deliveries`, `doctor-wise-appointments`, `payments`, `records?tab=all`, `check-distance`).
