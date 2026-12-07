@@ -30,7 +30,8 @@ Do not add a route without JSDoc if it belongs to a user-facing section.
   - **Legacy Frontend:** `C:\Users\LENOVO\Desktop\lords soft  wear\loards_healthcare-DIGI-BOARD--FRONTEND-NEW-ONE`
   - **Legacy Backend (Node.js / Express + MySQL):** `C:\Users\LENOVO\Desktop\lords soft  wear\lords_backend`
 - **Legacy Live Production Domain:** `https://hospital.lordshealthcare.org/` (running live on the user's VPS with MySQL).
-- **CRITICAL SAFETY RULE:** **NEVER** modify, write to, or alter any files in `C:\Users\LENOVO\Desktop\lords soft  wear`, and **NEVER** send mutating/test requests to `https://hospital.lordshealthcare.org/`. That system is live in production and must be treated strictly as a **read-only reference**.
+- **Local Legacy MySQL SQL Dump (STRICTLY READ-ONLY):** `C:\Users\LENOVO\Downloads\db_flinalords_20261207_013039_mysql_data.sql\db_flinalords_20261207_013039_mysql_data.sql` (exact snapshot of the live legacy MySQL database & data; use this local dump for schema/data/value verification instead of touching the live VPS).
+- **CRITICAL SAFETY RULE:** **NEVER** modify, write to, or alter any files in `C:\Users\LENOVO\Desktop\lords soft  wear` or the SQL dump, and **NEVER** send mutating/test requests to `https://hospital.lordshealthcare.org/` or its live VPS MySQL. That system is live in production and must be treated strictly as a **read-only reference**.
 
 ### 2. New SaaS Project (`d:\ALL PROJECT\hospital sass`)
 - **Stack:** Next.js + PostgreSQL (migrated from the exact same MySQL database schema), live SaaS deployment at `https://appstromate.vercel.app`.
@@ -46,3 +47,8 @@ Do not add a route without JSDoc if it belongs to a user-facing section.
   - Legacy software served a single hospital (`LORDS`).
   - The SaaS platform serves **multiple hospitals / multiple branches** independently in one system.
   - Every table query, session, dashboard page, admin/super-admin action, and User App API must strictly scope and pass multi-tenant **`hospital_id`** (and `hospital_code` where applicable) so each branch/hospital sees and operates only on its own data—while preserving 100% identical feature behavior.
+
+### 3. Mandatory 3-Step Checklist for Every Module / URL
+1. **Memory Updated:** Keep this `AGENTS.md` project memory aligned with any new module rules or endpoints.
+2. **Old vs New Compare & Fix (`hospital_id` Multi-Tenant):** Compare the legacy route (`https://hospital.lordshealthcare.org/<route>` in `C:\Users\LENOVO\Desktop\lords soft  wear`) against the new SaaS route, fix every parity gap, and ensure multi-tenant `hospital_id` scoping on all queries, admin actions, and User App APIs.
+3. **Postman Collection + Docs + Test:** Update `USER_APP_POSTMAN_COLLECTION.json` (local), `USER_APP_API_DOCUMENTATION.md`, and push the module to Postman Cloud (`99dfec67-adf8-42ef-8e49-73f11af5ffb1`), then typecheck, deploy, and test. Any issue found during user testing is fixed immediately.
