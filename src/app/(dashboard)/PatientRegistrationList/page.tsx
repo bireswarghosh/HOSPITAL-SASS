@@ -10,10 +10,10 @@ import {
 import { swalAlert } from '@/lib/swal'
 
 type PatientRow = {
-  RegistrationId: string
-  RegistrationNo?: string | null
-  RegistrationDate?: string | Date | null
-  RegistrationTime?: string | null
+  AdmitionId: string
+  AdmitionNo?: string | null
+  AdmitionDate?: string | Date | null
+  AdmitionTime?: string | null
   PatientName?: string | null
   Age?: number | null
   AgeType?: string | null
@@ -24,7 +24,6 @@ type PatientRow = {
   Add3?: string | null
   GurdianName?: string | null
   DepartmentName?: string | null
-  BedDepartment?: string | null
   Bed?: string | null
   BedRate?: number | null
   DoctorName?: string | null
@@ -32,6 +31,7 @@ type PatientRow = {
   Status?: string | null
   CashLess?: string | null
   CashLessName?: string | null
+  BloodGroup?: string | null
 }
 
 type Paging = { page: number; limit: number; total: number; totalPages: number }
@@ -39,20 +39,20 @@ type Paging = { page: number; limit: number; total: number; totalPages: number }
 const SEARCH_TYPES = [
   'name',
   'phone',
-  'regno',
+  'reg',
   'bed',
   'doctor',
   'marketing',
-  'department',
+  'dept',
 ] as const
 const TYPE_LABEL: Record<string, string> = {
   name: 'Name',
   phone: 'Phone',
-  regno: 'Reg No',
+  reg: 'Reg No',
   bed: 'Bed',
   doctor: 'Doctor',
   marketing: 'Marketing Exec',
-  department: 'Department',
+  dept: 'Department',
 }
 
 function fmtDate(v: unknown): string {
@@ -138,20 +138,21 @@ export default function PatientRegistrationListPage() {
 
   const [barRow, setBarRow] = useState<PatientRow | null>(null)
   const [barLabel, setBarLabel] = useState('')
+  const [barCopies, setBarCopies] = useState(3)
 
   const fetchPage = useCallback(async (page: number, f: FilterParams) => {
     setLoading(true)
     setError('')
     saveFilters(f)
     const qs = new URLSearchParams({ page: String(page), limit: '20' })
-    if (f.stype) qs.set('type', f.stype)
-    if (f.q.trim()) qs.set('q', f.q.trim())
+    if (f.stype) qs.set('searchType', f.stype)
+    if (f.q.trim()) qs.set('search', f.q.trim())
     if (f.fromDate) qs.set('fromDate', f.fromDate)
     if (f.toDate) qs.set('toDate', f.toDate)
     try {
-      const res = await fetch(`/api/patient-registration-list?${qs.toString()}`).then((r) => r.json())
+      const res = await fetch(`/api/admissions?${qs.toString()}`).then((r) => r.json())
       if (!res.success) {
-        setError(res.message || 'Failed to load registrations')
+        setError(res.message || 'Failed to load admissions')
         return
       }
       setRows(res.data ?? [])
@@ -162,7 +163,7 @@ export default function PatientRegistrationListPage() {
         totalPages: res.pagination?.totalPages ?? 0,
       })
     } catch {
-      setError('Network error while loading registrations')
+      setError('Network error while loading admissions')
     } finally {
       setLoading(false)
     }
@@ -216,13 +217,13 @@ export default function PatientRegistrationListPage() {
 
   /* ---- exports (PDF/Word/Excel/CSV) ---- */
   const csvExport = () => {
-    const head = ['Reg No', 'Date', 'Patient Name', 'Age/Sex', 'Phone', 'Address', 'Department', 'Bed', 'Doctor', 'Marketing Exec', 'Status', 'Bed Rate']
+    const head = ['Admission No', 'Date', 'Patient Name', 'Age/Sex', 'Phone', 'Address', 'Department', 'Bed', 'Doctor', 'Marketing Exec', 'Status', 'Bed Rate']
     const lines = rows.map((r) =>
       [
-        r.RegistrationNo ?? r.RegistrationId, fmtDate(r.RegistrationDate), r.PatientName ?? '',
+        r.AdmitionNo ?? r.AdmitionId, fmtDate(r.AdmitionDate), r.PatientName ?? '',
         `${ageLabel(r)} / ${r.Sex ?? ''}`, r.PhoneNo ?? '', [r.Add1, r.Add2, r.Add3].filter(Boolean).join(' '),
         r.DepartmentName ?? '', r.Bed ?? '', r.DoctorName ?? '', r.MarketingExec ?? '',
-        r.Status ?? 'Active', r.BedRate != null ? String(r.BedRate) : '',
+        r.Status === 'O' ? 'Open' : r.Status === 'C' ? 'Closed' : '', r.BedRate != null ? String(r.BedRate) : '',
       ]
         .map((c) => `"${String(c ?? '').replace(/"/g, '""')}"`)
         .join(',')
@@ -235,18 +236,18 @@ export default function PatientRegistrationListPage() {
     URL.revokeObjectURL(a.href)
   }
   const excelExport = () => {
-    const head = ['Reg No', 'Date', 'Patient Name', 'Age/Sex', 'Phone', 'Address', 'Department', 'Bed', 'Doctor', 'Marketing Exec', 'Status', 'Bed Rate']
+    const head = ['Admission No', 'Date', 'Patient Name', 'Age/Sex', 'Phone', 'Address', 'Department', 'Bed', 'Doctor', 'Marketing Exec', 'Status', 'Bed Rate']
     const rowsHtml = rows
       .map(
         (r) =>
-          `<tr><td>${r.RegistrationNo ?? r.RegistrationId}</td><td>${fmtDate(r.RegistrationDate)}</td><td>${r.PatientName ?? ''}</td>` +
+          `<tr><td>${r.AdmitionNo ?? r.AdmitionId}</td><td>${fmtDate(r.AdmitionDate)}</td><td>${r.PatientName ?? ''}</td>` +
           `<td>${ageLabel(r)} / ${r.Sex ?? ''}</td><td>${r.PhoneNo ?? ''}</td><td>${[r.Add1, r.Add2, r.Add3].filter(Boolean).join(' ')}</td>` +
           `<td>${r.DepartmentName ?? ''}</td><td>${r.Bed ?? ''}</td><td>${r.DoctorName ?? ''}</td><td>${r.MarketingExec ?? ''}</td>` +
-          `<td>${r.Status ?? 'Active'}</td><td>${r.BedRate != null ? r.BedRate : ''}</td></tr>`
+          `<td>${r.Status === 'O' ? 'Open' : r.Status === 'C' ? 'Closed' : ''}</td><td>${r.BedRate != null ? r.BedRate : ''}</td></tr>`
       )
       .join('')
-    const html = `<html><head><meta charset="utf-8"><title>Patient Registration List</title></head><body>` +
-      `<h3>Patient Registration List</h3><table border="1"><tr>${head.map((h) => `<th>${h}</th>`).join('')}</tr>${rowsHtml}</table></body></html>`
+    const html = `<html><head><meta charset="utf-8"><title>Indoor Admission List</title></head><body>` +
+      `<h3>Indoor Admission List</h3><table border="1"><tr>${head.map((h) => `<th>${h}</th>`).join('')}</tr>${rowsHtml}</table></body></html>`
     const blob = new Blob([html], { type: 'application/vnd.ms-excel;charset=utf-8;' })
     const a = document.createElement('a')
     a.href = URL.createObjectURL(blob)
@@ -255,16 +256,16 @@ export default function PatientRegistrationListPage() {
     URL.revokeObjectURL(a.href)
   }
   const wordExport = () => {
-    const html = `<html xmlns:w="urn:schemas-microsoft-com:office:word"><head><meta charset="utf-8"><title>Patient Registration List</title></head><body>` +
-      `<h3>Patient Registration List</h3><table border="1" cellspacing="0" cellpadding="4" style="border-collapse:collapse;font-family:Arial;font-size:12px">` +
-      `<tr>${['Reg No', 'Date', 'Patient Name', 'Age/Sex', 'Phone', 'Address', 'Department', 'Bed', 'Doctor', 'Marketing Exec', 'Status', 'Bed Rate'].map((h) => `<th style="background:#f1f5ff;border:1px solid #999">${h}</th>`).join('')}</tr>` +
+    const html = `<html xmlns:w="urn:schemas-microsoft-com:office:word"><head><meta charset="utf-8"><title>Indoor Admission List</title></head><body>` +
+      `<h3>Indoor Admission List</h3><table border="1" cellspacing="0" cellpadding="4" style="border-collapse:collapse;font-family:Arial;font-size:12px">` +
+      `<tr>${['Admission No', 'Date', 'Patient Name', 'Age/Sex', 'Phone', 'Address', 'Department', 'Bed', 'Doctor', 'Marketing Exec', 'Status', 'Bed Rate'].map((h) => `<th style="background:#f1f5ff;border:1px solid #999">${h}</th>`).join('')}</tr>` +
       rows
         .map(
           (r) =>
-            `<tr><td>${r.RegistrationNo ?? r.RegistrationId}</td><td>${fmtDate(r.RegistrationDate)}</td><td>${r.PatientName ?? ''}</td>` +
+            `<tr><td>${r.AdmitionNo ?? r.AdmitionId}</td><td>${fmtDate(r.AdmitionDate)}</td><td>${r.PatientName ?? ''}</td>` +
             `<td>${ageLabel(r)} / ${r.Sex ?? ''}</td><td>${r.PhoneNo ?? ''}</td><td>${[r.Add1, r.Add2, r.Add3].filter(Boolean).join(' ')}</td>` +
             `<td>${r.DepartmentName ?? ''}</td><td>${r.Bed ?? ''}</td><td>${r.DoctorName ?? ''}</td><td>${r.MarketingExec ?? ''}</td>` +
-            `<td>${r.Status ?? 'Active'}</td><td>${r.BedRate != null ? r.BedRate : ''}</td></tr>`
+            `<td>${r.Status === 'O' ? 'Open' : r.Status === 'C' ? 'Closed' : ''}</td><td>${r.BedRate != null ? r.BedRate : ''}</td></tr>`
         )
         .join('') +
       `</table></body></html>`
@@ -290,7 +291,7 @@ export default function PatientRegistrationListPage() {
       <!DOCTYPE html>
       <html>
       <head>
-        <title>Patient Registration Report - Lords Health Care</title>
+        <title>Indoor Admission Report - Lords Health Care</title>
         <style>
           * { margin: 0; padding: 0; box-sizing: border-box; }
           body { font-family: 'Arial', sans-serif; font-size: 11px; color: #333; background: #fff; }
@@ -321,7 +322,7 @@ export default function PatientRegistrationListPage() {
       <body>
         <div class="header">
           <h1>🏥 LORDS HEALTH CARE</h1>
-          <h2>Patient Registration Report</h2>
+          <h2>Indoor Admission Report</h2>
           <p>A Unit of MJJ Enterprises Pvt. Ltd.</p>
         </div>
 
@@ -343,7 +344,7 @@ export default function PatientRegistrationListPage() {
         <table>
           <thead>
             <tr>
-              <th style="width:8%">Reg No</th>
+              <th style="width:8%">Admission No</th>
               <th style="width:7%">Date</th>
               <th style="width:12%">Patient Name</th>
               <th style="width:6%">Age/Sex</th>
@@ -362,18 +363,18 @@ export default function PatientRegistrationListPage() {
               .map(
                 (a) => `
               <tr>
-                <td><span class="reg-no">${a.RegistrationNo ?? a.RegistrationId ?? '-'}</span></td>
-                <td>${fmtDateRange(a.RegistrationDate)}<br><small style="color:#888">${a.RegistrationTime || ''}</small></td>
+                <td><span class="reg-no">${a.AdmitionNo ?? a.AdmitionId ?? '-'}</span></td>
+                <td>${fmtDateRange(a.AdmitionDate)}<br><small style="color:#888">${a.AdmitionTime || ''}</small></td>
                 <td><span class="patient-name">${a.PatientName || '-'}</span></td>
                 <td>${ageLabel(a)}/${a.Sex === 'M' ? '♂' : a.Sex === 'F' ? '♀' : (a.Sex || '')}</td>
                 <td>${a.PhoneNo || '-'}</td>
                 <td>${[a.Add1, a.Add2, a.Add3].filter(Boolean).join(', ') || '-'}</td>
-                <td>${a.DepartmentName ?? a.BedDepartment ?? '-'}</td>
+                <td>${a.DepartmentName ?? '-'}</td>
                 <td>${a.Bed || '-'}</td>
                 <td>${a.DoctorName || '-'}</td>
                 <td>${a.MarketingExec || '-'}</td>
                 <td>${a.CashLess === 'Y' ? `<span class="insurance-yes">${a.CashLessName || 'Yes'}</span>` : '—'}</td>
-                <td>${a.Status === 'O' ? `<span class="status-active">Active</span>` : a.Status ? `<span class="status-closed">Closed</span>` : '—'}</td>
+                <td>${a.Status === 'O' ? `<span class="status-active">Open</span>` : a.Status === 'C' ? `<span class="status-closed">Closed</span>` : '—'}</td>
               </tr>
             `
               )
@@ -382,7 +383,7 @@ export default function PatientRegistrationListPage() {
         </table>
 
         <div class="footer">
-          <p><strong>Lords Health Care</strong> | Patient Registration Report | Page 1 of 1</p>
+          <p><strong>Lords Health Care</strong> | Indoor Admission Report | Page 1 of 1</p>
           <p>This is a computer-generated report. For any queries, contact the administration.</p>
         </div>
       </body>
@@ -398,7 +399,60 @@ export default function PatientRegistrationListPage() {
 
   const openLabel = (r: PatientRow) => {
     setBarRow(r)
-    setBarLabel(r.RegistrationNo ?? r.RegistrationId)
+    setBarLabel(r.AdmitionNo ?? r.AdmitionId)
+    setBarCopies(3)
+  }
+
+  /** Prints the 60mm × 30.6mm barcode sticker, `barCopies` copies per sheet. */
+  const printSticker = async () => {
+    if (!barRow) return
+    const settings = await fetch('/api/hospital-settings')
+      .then((r) => r.json().catch(() => null))
+      .then((j) => (j?.success ? (j.data ?? {}) : {}))
+      .catch(() => ({}))
+    const hospitalName = String(settings.hospitalName || 'LORDS HEALTH CARE')
+    const patientId = barRow.AdmitionNo ?? barRow.AdmitionId
+    const patientName = barRow.PatientName ?? ''
+    const doctorName = barRow.DoctorName ? `Dr. ${barRow.DoctorName}` : ''
+    const admDate = fmtDate(barRow.AdmitionDate)
+    const gen = barRow.Sex === 'M' ? 'Male' : barRow.Sex === 'F' ? 'Female' : (barRow.Sex ?? '')
+    const bg = barRow.BloodGroup ?? ''
+    const bar = barcodeSvgMarkup(barLabel || patientId)
+    const one = `
+      <div class="sticker">
+        <div class="hospital">${escapeHtml(hospitalName)}</div>
+        ${bar}
+        <div class="row"><span class="k">Patient ID</span><span class="v bold">${escapeHtml(patientId)}</span></div>
+        <div class="row"><span class="k">Patient</span><span class="v">${escapeHtml(patientName)}</span></div>
+        <div class="row"><span class="k">Doctor</span><span class="v">${escapeHtml(doctorName)}</span></div>
+        <div class="row"><span class="k">Date of Adm.</span><span class="v">${escapeHtml(admDate)}</span></div>
+        <div class="row"><span class="k">Gen</span><span class="v">${escapeHtml(gen)}</span><span class="k"> / BG</span><span class="v">${escapeHtml(bg)}</span></div>
+      </div>`
+    const copies = Math.max(1, Math.min(50, Math.floor(barCopies) || 1))
+    const win = window.open('', '', 'width=900,height=700')
+    if (!win) {
+      swalAlert('Please allow popups to print the sticker.')
+      return
+    }
+    win.document.write(`<!DOCTYPE html><html><head><meta charset="utf-8"><title>Barcode Label</title>
+      <style>
+        @page { size: 60mm 30.6mm; margin: 0; }
+        * { box-sizing: border-box; }
+        body { margin: 0; font-family: Arial, sans-serif; }
+        .sticker { width: 60mm; height: 30.6mm; padding: 1mm 1.5mm; overflow: hidden; page-break-after: always; display: flex; flex-direction: column; justify-content: flex-start; }
+        .sticker:last-child { page-break-after: auto; }
+        .hospital { font-size: 8pt; font-weight: 800; text-align: center; line-height: 1; margin-bottom: .4mm; white-space: nowrap; overflow: hidden; }
+        .barcode { text-align: center; line-height: 0; margin-bottom: .3mm; }
+        .barcode svg { width: 100%; height: 8mm; }
+        .row { font-size: 6.2pt; line-height: 1.12; display: flex; gap: 1mm; white-space: nowrap; overflow: hidden; }
+        .k { color: #333; }
+        .v { color: #000; overflow: hidden; text-overflow: ellipsis; }
+        .bold { font-weight: 800; }
+      </style></head><body>${Array.from({ length: copies }, () => one).join('')}
+      <script>setTimeout(function(){ window.print(); setTimeout(function(){ window.close(); }, 200); }, 250);</script>
+      </body></html>`)
+    win.document.close()
+    win.focus()
   }
 
   const whatsApp = async (r: PatientRow) => {
@@ -442,11 +496,11 @@ export default function PatientRegistrationListPage() {
   /** Mirrors the legacy delete: admission + its bed and charge rows. */
   const deleteRow = async (r: PatientRow) => {
     const ok = window.confirm(
-      `Delete the admission for ${r.PatientName ?? r.RegistrationId}? This removes its bed and charge records.`
+      `Delete the admission for ${r.PatientName ?? r.AdmitionId}? This removes its bed and charge records.`
     )
     if (!ok) return
     try {
-      const j = await fetch(`/api/admissions/${encodeURIComponent(r.RegistrationId)}`, {
+      const j = await fetch(`/api/admissions/${encodeURIComponent(r.AdmitionId)}`, {
         method: 'DELETE',
       }).then((res) => res.json())
       if (!j.success) throw new Error(j.message || 'Delete failed')
@@ -480,16 +534,16 @@ export default function PatientRegistrationListPage() {
             </div>
             <div className="min-w-0">
               <p className="flex items-center gap-2 text-[11px] font-black uppercase tracking-[0.28em] text-sky-300">
-                Outdoor registry
+                Indoor registry
               </p>
               <h1 className="mt-1.5 text-2xl font-black tracking-tight sm:text-[28px]">
-                Patient Registration{' '}
+                Indoor Admission{' '}
                 <span className="bg-gradient-to-r from-sky-300 via-blue-300 to-cyan-300 bg-clip-text text-transparent">
                   List
                 </span>
               </h1>
               <p className="mt-1 text-[13px] text-slate-300 tabular-nums">
-                {loading ? 'Syncing…' : `${paging.total.toLocaleString('en-IN')} registered patients`}
+                {loading ? 'Syncing…' : `${paging.total.toLocaleString('en-IN')} admitted patients`}
               </p>
             </div>
           </div>
@@ -498,7 +552,7 @@ export default function PatientRegistrationListPage() {
             <button
               type="button"
               onClick={() => router.push('/PatientRegistrationDetail')}
-              title="New patient registration"
+              title="New indoor admission"
               className="inline-flex h-10 items-center gap-1.5 rounded-2xl bg-gradient-to-r from-amber-400 to-orange-500 px-4 text-xs font-black text-white shadow-lg shadow-amber-500/30 transition-all hover:brightness-110 active:scale-[0.98]"
             >
               <Plus className="h-3.5 w-3.5" strokeWidth={3} /> New Patient
@@ -644,7 +698,7 @@ export default function PatientRegistrationListPage() {
             <thead className="sticky top-0 z-10">
               <tr className="bg-gradient-to-r from-sky-950 via-blue-900 to-sky-950 text-left text-[10px] font-black uppercase tracking-[0.12em] text-white shadow-[0_2px_0_0_rgba(56,189,248,0.55)]">
                 <th className="px-3 py-3.5">Actions</th>
-                <th className="px-3 py-3.5">Reg No</th>
+                <th className="px-3 py-3.5">Admission No</th>
                 <th className="px-3 py-3.5">Date</th>
                 <th className="px-3 py-3.5">Patient Name</th>
                 <th className="px-3 py-3.5">Age/Sex</th>
@@ -686,21 +740,21 @@ export default function PatientRegistrationListPage() {
               ) : (
                 rows.map((r, i) => (
                   <tr
-                    key={r.RegistrationId}
+                    key={r.AdmitionId}
                     className={`group border-b border-slate-50 transition-colors last:border-0 ${i % 2 ? 'bg-slate-50/60' : 'bg-white'} hover:bg-sky-50/60`}
                   >
                     <td className="whitespace-nowrap px-2 py-2">
                       <div className="inline-flex items-center gap-1 rounded-xl bg-slate-100/80 p-1 ring-1 ring-slate-200/60 transition-colors group-hover:bg-white group-hover:shadow-sm">
-                        <button type="button" onClick={() => router.push(`/PatientRegistrationDetail?registrationId=${encodeURIComponent(r.RegistrationId)}&mode=view`)} title="View" className="rounded-lg p-1.5 text-slate-400 transition-all hover:bg-cyan-500 hover:text-white hover:shadow-md hover:shadow-cyan-500/30">
+                        <button type="button" onClick={() => router.push(`/PatientRegistrationDetail?admissionId=${encodeURIComponent(r.AdmitionId)}&mode=view`)} title="View" className="rounded-lg p-1.5 text-slate-400 transition-all hover:bg-cyan-500 hover:text-white hover:shadow-md hover:shadow-cyan-500/30">
                           <Eye className="h-3.5 w-3.5" />
                         </button>
-                        <button type="button" onClick={() => router.push(`/PatientRegistrationDetail?registrationId=${encodeURIComponent(r.RegistrationId)}&mode=edit`)} title="Edit" className="rounded-lg p-1.5 text-slate-400 transition-all hover:bg-orange-500 hover:text-white hover:shadow-md hover:shadow-orange-500/30">
+                        <button type="button" onClick={() => router.push(`/PatientRegistrationDetail?admissionId=${encodeURIComponent(r.AdmitionId)}&mode=edit`)} title="Edit" className="rounded-lg p-1.5 text-slate-400 transition-all hover:bg-orange-500 hover:text-white hover:shadow-md hover:shadow-orange-500/30">
                           <PencilLine className="h-3.5 w-3.5" />
                         </button>
                         <button type="button" onClick={() => router.push('/sampleReceipts')} title="MR (Medical Records)" className="rounded-lg px-1.5 py-1.5 text-[10px] font-black text-slate-400 transition-all hover:bg-emerald-500 hover:text-white hover:shadow-md hover:shadow-emerald-500/30">
                           MR
                         </button>
-                        <button type="button" onClick={() => router.push('/MoneyReceipt')} title="Receipt" className="rounded-lg p-1.5 text-slate-400 transition-all hover:bg-violet-500 hover:text-white hover:shadow-md hover:shadow-violet-500/30">
+                        <button type="button" onClick={() => router.push(`/initialFormData?admId=${encodeURIComponent(r.AdmitionId)}`)} title="Receipt" className="rounded-lg p-1.5 text-slate-400 transition-all hover:bg-violet-500 hover:text-white hover:shadow-md hover:shadow-violet-500/30">
                           <Receipt className="h-3.5 w-3.5" />
                         </button>
                         <button type="button" onClick={() => whatsApp(r)} title="Send WhatsApp" className="rounded-lg p-1.5 text-emerald-500 transition-all hover:bg-emerald-500 hover:text-white hover:shadow-md hover:shadow-emerald-500/30">
@@ -716,12 +770,12 @@ export default function PatientRegistrationListPage() {
                     </td>
                     <td className="px-3 py-2">
                       <span className="inline-block rounded-lg bg-sky-100 px-2 py-0.5 font-mono text-[11px] font-black text-sky-700">
-                        {r.RegistrationNo ?? r.RegistrationId}
+                        {r.AdmitionNo ?? r.AdmitionId}
                       </span>
                     </td>
                     <td className="whitespace-nowrap px-3 py-2 font-semibold text-slate-600 tabular-nums">
-                      {fmtDate(r.RegistrationDate)}
-                      <span className="block text-[10px] font-medium text-slate-400">{r.RegistrationTime}</span>
+                      {fmtDate(r.AdmitionDate)}
+                      <span className="block text-[10px] font-medium text-slate-400">{r.AdmitionTime}</span>
                     </td>
                     <td className="px-3 py-2">
                       <span className="flex items-center gap-2">
@@ -741,7 +795,7 @@ export default function PatientRegistrationListPage() {
                       {[r.Add1, r.Add2, r.Add3].filter(Boolean).join(', ') || '—'}
                     </td>
                     <td className="px-3 py-2 text-[11px] font-bold text-teal-700">
-                      {r.DepartmentName ?? r.BedDepartment ?? '—'}
+                      {r.DepartmentName ?? '—'}
                     </td>
                     <td className="px-3 py-2">
                       {r.Bed ? (
@@ -777,9 +831,9 @@ export default function PatientRegistrationListPage() {
                       {r.Status === 'O' ? (
                         <span className="inline-flex items-center gap-1 rounded-full bg-gradient-to-r from-emerald-500 to-teal-500 px-2.5 py-1 text-[10px] font-black text-white shadow-md shadow-emerald-500/25">
                           <span className="h-1 w-1 rounded-full bg-white" />
-                          Active
+                          Open
                         </span>
-                      ) : r.Status ? (
+                      ) : r.Status === 'C' ? (
                         <span className="inline-flex items-center gap-1 rounded-full bg-gradient-to-r from-rose-500 to-red-500 px-2.5 py-1 text-[10px] font-black text-white shadow-md shadow-rose-500/25">
                           <span className="h-1 w-1 rounded-full bg-white" />
                           Closed
@@ -832,7 +886,7 @@ export default function PatientRegistrationListPage() {
       {/* ================= Barcode sticker modal ================= */}
       {barRow && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/70 p-4 backdrop-blur-sm" onClick={() => setBarRow(null)}>
-          <div className="rise-in w-full max-w-[450px] overflow-hidden rounded-3xl bg-white shadow-2xl" onClick={(e) => e.stopPropagation()}>
+          <div className="rise-in w-full max-w-[470px] overflow-hidden rounded-3xl bg-white shadow-2xl" onClick={(e) => e.stopPropagation()}>
             <div className="relative overflow-hidden bg-gradient-to-r from-slate-700 via-slate-800 to-slate-700 px-5 py-4 text-white">
               <div className="relative flex items-center justify-between gap-3">
                 <div className="flex items-center gap-3">
@@ -841,7 +895,7 @@ export default function PatientRegistrationListPage() {
                   </span>
                   <div>
                     <h5 className="text-base font-black tracking-tight">Barcode Sticker</h5>
-                    <p className="truncate text-[11px] text-slate-300">{barRow.PatientName} · {barRow.RegistrationNo ?? barRow.RegistrationId}</p>
+                    <p className="truncate text-[11px] text-slate-300">{barRow.PatientName} · {barRow.AdmitionNo ?? barRow.AdmitionId}</p>
                   </div>
                 </div>
                 <button type="button" onClick={() => setBarRow(null)} aria-label="Close" className="rounded-xl p-2 text-slate-300 transition-colors hover:bg-white/10 hover:text-white">
@@ -851,23 +905,56 @@ export default function PatientRegistrationListPage() {
             </div>
             <div className="p-5">
               <div className="rounded-2xl border border-slate-200 bg-slate-50/60 p-3">
-                <p className="mb-2 text-[10px] font-black uppercase tracking-[0.14em] text-slate-400">Preview</p>
-                <div id="barcode-sticker" className="w-full rounded-xl border border-slate-900 bg-white p-2">
-                  <p className="text-center text-[11px] font-black tracking-wide">LORDS HEALTH CARE</p>
-                  <BarcodeSvg value={barLabel || barRow.RegistrationNo || barRow.RegistrationId} />
-                  <p className="mt-1 text-center text-[11px] font-black tabular-nums">
-                    {barRow.RegistrationNo ?? barRow.RegistrationId}
-                  </p>
-                  <p className="text-center text-[10px] font-bold">{barRow.PatientName}</p>
+                <p className="mb-2 text-[10px] font-black uppercase tracking-[0.14em] text-slate-400">Live preview · 60mm × 30.6mm</p>
+                <div id="barcode-sticker" className="w-[60mm] max-w-full rounded-md border border-slate-900 bg-white p-[1.5mm]">
+                  <p className="truncate text-center text-[9px] font-black leading-none tracking-wide">LORDS HEALTH CARE</p>
+                  <BarcodeSvg value={barLabel || barRow.AdmitionNo || barRow.AdmitionId} />
+                  <div className="space-y-[1px] text-[9px] leading-tight">
+                    <div className="flex justify-between gap-1">
+                      <span className="text-slate-500">Patient ID</span>
+                      <span className="truncate font-mono font-black">{barLabel || barRow.AdmitionNo || barRow.AdmitionId}</span>
+                    </div>
+                    <div className="flex justify-between gap-1">
+                      <span className="text-slate-500">Patient</span>
+                      <span className="truncate font-bold">{barRow.PatientName}</span>
+                    </div>
+                    <div className="flex justify-between gap-1">
+                      <span className="text-slate-500">Doctor</span>
+                      <span className="truncate font-semibold">{barRow.DoctorName ? `Dr. ${barRow.DoctorName}` : '—'}</span>
+                    </div>
+                    <div className="flex justify-between gap-1">
+                      <span className="text-slate-500">Adm. Date</span>
+                      <span className="font-semibold">{fmtDate(barRow.AdmitionDate)}</span>
+                    </div>
+                    <div className="flex justify-between gap-1">
+                      <span className="text-slate-500">Gen</span>
+                      <span className="font-semibold">{barRow.Sex === 'M' ? 'Male' : barRow.Sex === 'F' ? 'Female' : (barRow.Sex ?? '—')}</span>
+                      <span className="text-slate-500">BG</span>
+                      <span className="font-semibold">{barRow.BloodGroup ?? '—'}</span>
+                    </div>
+                  </div>
                 </div>
               </div>
-              <div className="mt-4">
-                <label className="mb-1.5 block text-[11px] font-black uppercase tracking-[0.14em] text-slate-400">Barcode value</label>
-                <input
-                  value={barLabel}
-                  onChange={(e) => setBarLabel(e.target.value)}
-                  className="w-full rounded-2xl border border-slate-200 bg-slate-50/60 px-4 py-2.5 font-mono text-[13px] font-bold shadow-sm outline-none transition-all focus:border-slate-400 focus:bg-white focus:ring-4 focus:ring-slate-100"
-                />
+              <div className="mt-4 grid grid-cols-[1fr_90px] gap-3">
+                <div>
+                  <label className="mb-1.5 block text-[11px] font-black uppercase tracking-[0.14em] text-slate-400">Barcode value</label>
+                  <input
+                    value={barLabel}
+                    onChange={(e) => setBarLabel(e.target.value)}
+                    className="w-full rounded-2xl border border-slate-200 bg-slate-50/60 px-4 py-2.5 font-mono text-[13px] font-bold shadow-sm outline-none transition-all focus:border-slate-400 focus:bg-white focus:ring-4 focus:ring-slate-100"
+                  />
+                </div>
+                <div>
+                  <label className="mb-1.5 block text-[11px] font-black uppercase tracking-[0.14em] text-slate-400">Copies</label>
+                  <input
+                    type="number"
+                    min={1}
+                    max={50}
+                    value={barCopies}
+                    onChange={(e) => setBarCopies(Number(e.target.value) || 1)}
+                    className="w-full rounded-2xl border border-slate-200 bg-slate-50/60 px-4 py-2.5 text-center font-mono text-[13px] font-bold shadow-sm outline-none transition-all focus:border-slate-400 focus:bg-white focus:ring-4 focus:ring-slate-100"
+                  />
+                </div>
               </div>
             </div>
             <div className="flex justify-end gap-2.5 border-t border-slate-100 bg-slate-50/70 px-5 py-3.5">
@@ -880,7 +967,7 @@ export default function PatientRegistrationListPage() {
               </button>
               <button
                 type="button"
-                onClick={() => window.print()}
+                onClick={printSticker}
                 className="inline-flex items-center gap-1.5 rounded-2xl bg-slate-900 px-5 py-2.5 text-[13px] font-black text-white shadow-lg transition-all hover:bg-gradient-to-r hover:from-slate-700 hover:to-slate-900 active:scale-[0.98]"
               >
                 <Printer className="h-4 w-4" /> Print Sticker
@@ -895,8 +982,7 @@ export default function PatientRegistrationListPage() {
   )
 }
 
-/** Thin, wide, borderless barcode (Code-128 style) for the sticker label. */
-function BarcodeSvg({ value }: { value: string }) {
+function barcodeBars(value: string) {
   const src = value || 'N/A'
   let h = 0
   for (const ch of src) h = (h * 31 + ch.charCodeAt(0)) % 9973
@@ -908,9 +994,29 @@ function BarcodeSvg({ value }: { value: string }) {
     bars.push({ x, w })
     x += w + 1
   }
-  const w = Math.min(380, x + 10)
+  return { src, bars, width: Math.min(380, x + 10) }
+}
+
+function escapeHtml(value: unknown) {
+  return String(value ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;')
+}
+
+function barcodeSvgMarkup(value: string) {
+  const { src, bars, width } = barcodeBars(value)
+  const rects = bars.map((b) => `<rect x="${b.x + 5}" y="2" width="${b.w}" height="28" fill="#000" />`).join('')
+  return `<div class="barcode"><svg width="100%" viewBox="0 0 ${width} 42" preserveAspectRatio="xMidYMid meet">${rects}<text x="50%" y="39" text-anchor="middle" font-size="9" font-weight="600" fill="#000" font-family="monospace">${escapeHtml(src)}</text></svg></div>`
+}
+
+/** Thin, wide, borderless barcode (Code-128 style) for the sticker label. */
+function BarcodeSvg({ value }: { value: string }) {
+  const { src, bars, width } = barcodeBars(value)
   return (
-    <svg width="100%" viewBox={`0 0 ${w} 42`} preserveAspectRatio="xMidYMid meet" aria-label={`Barcode ${value}`}>
+    <svg width="100%" viewBox={`0 0 ${width} 42`} preserveAspectRatio="xMidYMid meet" aria-label={`Barcode ${value}`}>
       {bars.map((b, i) => (
         <rect key={i} x={b.x + 5} y={2} width={b.w} height={28} fill="#000" />
       ))}

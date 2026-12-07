@@ -15,11 +15,17 @@ import { PatientAdmissionForm, type AdmissionFormApi } from '@/components/patien
  * scroll container (`.theme-scroll`) takes over, so a scrollbar appears only
  * when the form is actually taller than the card.
  */
-export function AdmissionFormShell({ backHref = '/PatientRegistrationList' }: { backHref?: string }) {
+export function AdmissionFormShell({
+  backHref = '/PatientRegistrationList',
+  initialAdmissionId,
+}: {
+  backHref?: string
+  initialAdmissionId?: string
+}) {
   const [formApi, setFormApi] = useState<AdmissionFormApi | null>(null)
   const params = useSearchParams()
-  const admissionView = Boolean(params.get('admissionId'))
-  const hasRegistration = Boolean(params.get('registrationId') || params.get('admissionId'))
+  const admissionId = initialAdmissionId || params.get('admissionId') || ''
+  const hasRegistration = Boolean(admissionId || params.get('registrationId'))
   const viewing = params.get('mode') === 'view'
   const label = viewing ? 'View' : hasRegistration ? 'Edit' : 'New'
 
@@ -47,9 +53,9 @@ export function AdmissionFormShell({ backHref = '/PatientRegistrationList' }: { 
           <button
             type="button"
             onClick={() => formApi?.setMode('edit')}
-            disabled={!formApi || formApi.mode === 'create' || admissionView}
+            disabled={!formApi || formApi.mode === 'create'}
             className={`rounded-lg px-3 py-1.5 text-xs font-bold transition-colors ${
-              !formApi || formApi.mode === 'create' || admissionView
+              !formApi || formApi.mode === 'create'
                 ? 'cursor-not-allowed bg-white/10 text-white/40'
                 : 'bg-white/15 text-white hover:bg-white/25'
             }`}
@@ -59,7 +65,7 @@ export function AdmissionFormShell({ backHref = '/PatientRegistrationList' }: { 
           <button
             type="button"
             onClick={() => formApi?.save()}
-            disabled={!formApi || formApi.saving || formApi.mode === 'view' || admissionView}
+            disabled={!formApi || formApi.saving || formApi.mode === 'view'}
             className={`rounded-lg px-3 py-1.5 text-xs font-bold transition-colors ${
               !formApi || formApi.saving || formApi.mode === 'view'
                 ? 'cursor-not-allowed bg-white/10 text-white/40'
@@ -91,7 +97,11 @@ export function AdmissionFormShell({ backHref = '/PatientRegistrationList' }: { 
       </div>
 
       <div className="flex min-h-0 flex-1 flex-col">
-        <PatientAdmissionForm embedded onApiChange={setFormApi} />
+        <PatientAdmissionForm
+          embedded
+          initialAdmissionId={initialAdmissionId || admissionId || undefined}
+          onApiChange={setFormApi}
+        />
       </div>
     </div>
   )

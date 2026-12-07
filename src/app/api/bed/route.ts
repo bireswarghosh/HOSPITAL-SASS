@@ -7,16 +7,18 @@ export async function GET(request: Request) {
   if (!session) return NextResponse.json({ success: false, message: 'Unauthorized' }, { status: 401 })
   const { searchParams } = new URL(request.url)
   const page = Math.max(1, parseInt(searchParams.get('page')||'1',10)||1)
-  const limit = Math.max(1, Math.min(100, parseInt(searchParams.get('limit')||'10',10)||10))
+  const limit = Math.max(1, Math.min(1000, parseInt(searchParams.get('limit')||'10',10)||10))
   const search = (searchParams.get('search')||'').trim()
   const departmentId = searchParams.get('departmentId')
+  const vacant = searchParams.get('vacant')
   const excludeZeroCh = searchParams.get('excludeZeroCh')==='1'
   const sortByRaw = searchParams.get('sortBy')||'BedId'
   const sortDir = searchParams.get('sortDir')==='desc' ? 'desc' : 'asc'
   const sortMap: Record<string, unknown> = { Department:'DepartmentId', Bed:'Bed', BedCh:'BedCh', Nursing:'AtttndantCh', RMO:'RMOCh', Total:'TotalCh', Status:'Vacant', BedId:'BedId' }
   const sortField = (sortMap[sortByRaw] as string) || 'BedId'
-  const filters: Array<Record<string, unknown>> = []
+  const filters: Array<Record<string, unknown>> = [{ hospital_id: session.hospitalId }]
   if (departmentId && departmentId !== '' && departmentId !== 'all') filters.push({ DepartmentId: Number(departmentId) })
+  if (vacant === 'Y' || vacant === 'N') filters.push({ Vacant: vacant })
   if (excludeZeroCh) filters.push({ BedCh: { gt: 0 } })
   if (search) filters.push({ OR: [{ Bed: { contains: search } }, { ShortName: { contains: search } }, { DepartmentId: Number(search)||undefined }].filter(Boolean) as Array<Record<string, unknown>> })
   const where = { AND: filters }

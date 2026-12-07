@@ -46,9 +46,11 @@ export type AdmissionFormApi = {
 
 export function PatientAdmissionForm({
   embedded = false,
+  initialAdmissionId,
   onApiChange,
 }: {
   embedded?: boolean
+  initialAdmissionId?: string
   onApiChange?: (api: AdmissionFormApi) => void
 }) {
   const light = embedded
@@ -96,12 +98,13 @@ export function PatientAdmissionForm({
 
   const searchParams = useSearchParams()
   const regParam = searchParams.get('registrationId') ?? ''
-  const admParam = searchParams.get('admissionId') ?? ''
+  const admParam = initialAdmissionId || searchParams.get('admissionId') || ''
   const modeParam = (searchParams.get('mode') as 'edit' | 'view' | null) ?? 'create'
   const [mode, setMode] = useState<'create' | 'edit' | 'view'>(
     regParam || admParam ? (modeParam === 'view' ? 'view' : 'edit') : 'create'
   )
   const regId = regParam
+  const [admId, setAdmId] = useState(admParam)
   const [loadError, setLoadError] = useState('')
   const [msg, setMsg] = useState<{ kind: 'ok' | 'err'; text: string } | null>(null)
   const [saving, setSaving] = useState(false)
@@ -110,7 +113,7 @@ export function PatientAdmissionForm({
     AdmitionNo: '', AdmitionDate: todayStr(), BillTime: '12:00', AdmitionTime: nowTime(),
     OPD: 'Y', OPDId: '', Booking: 'N', BookingId: '', PatientId: '', IPD: 'N', IPDId: '',
     PatientName: '', Add1: '', Add2: '', Add3: '', Occupation: '',
-    Dob: '', Age: '', AgeD: '', AgeN: '', PhoneNo: '', IdentNo: '', CardNo: '', AreaId: '', URN: '',
+    Dob: '', Age: '', AgeD: '', AgeN: '', AgeType: 'Y', PhoneNo: '', IdentNo: '', CardNo: '', AreaId: '', URN: '',
     Sex: 'M', MStatus: 'U', ReligionId: '', PanNo: '', District: '', Passport: 'INDIAN', Weight: '0',
     GurdianName: '', RelativeName: '', Company: 'N', CompanyId: '', Relation: '', RelativePhoneNo: '', AdmType: '0',
     DepartmentId: '', RefDr1: '', RefDr2: '', RefDr3: '', Referral: 'N', ReferralId: '0',
@@ -151,6 +154,20 @@ export function PatientAdmissionForm({
   const [dayCare, setDayCare] = useState<Lookup[]>([])
   const [beds, setBeds] = useState<Record<string, unknown>[]>([])
   const [selBed, setSelBed] = useState('')
+
+  // Booking picker
+  const [showBooking, setShowBooking] = useState(false)
+  const [bookingRows, setBookingRows] = useState<Record<string, unknown>[]>([])
+  const [bookingQ, setBookingQ] = useState('')
+  const [bookingLoading, setBookingLoading] = useState(false)
+
+  // Packages (up to 4 on the admission + JSON round-trip)
+  type SelectedPackage = { PackageId: string; PackageName: string; Rate: string }
+  const [packageOptions, setPackageOptions] = useState<{ id: string; label: string; rate: number }[]>([])
+  const [selectedPackages, setSelectedPackages] = useState<SelectedPackage[]>([])
+  const [showPackageModal, setShowPackageModal] = useState(false)
+  const [pkgPickId, setPkgPickId] = useState('')
+  const [pkgPickRate, setPkgPickRate] = useState('')
 
   // OPD / IPD picker drawers
   const [showOPD, setShowOPD] = useState(false)
@@ -223,6 +240,24 @@ export function PatientAdmissionForm({
         setDayCare(norm(dc, 'DayCareId', 'DayCare'))
       }
     )
+  }, [])
+
+  useEffect(() => {
+    fetch('/api/packages')
+      .then(toJSON)
+      .then((j) => {
+        const rows = Array.isArray(j?.data) ? (j!.data as Record<string, unknown>[]) : []
+        setPackageOptions(
+          rows
+            .map((p) => ({
+              id: String(p.PackageId ?? ''),
+              label: String(p.Package ?? ''),
+              rate: Number(p.Rate ?? 0) || 0,
+            }))
+            .filter((p) => p.id && p.label)
+        )
+      })
+      .catch(() => {})
   }, [])
 
   // Load existing registration (edit/view deep link)
@@ -375,16 +410,55 @@ export function PatientAdmissionForm({
     }
   }
 
+  /* ---------------------- Booking picker ---------------------- */
+  const loadBookings = async (q: string) => {
+    setBookingLoading(true)
+    try {
+      const qs = new URLSearchParams({ page: '1', limit: '50' })
+      if (q.trim()) qs.set('search', q.trim())
+      const j = await fetch(`/api/bookings/search?${qs.toString()}`).then(toJSON)
+      setBookingRows(Array.isArray(j?.data) ? (j!.data as Record<string, unknown>[]) : [])
+    } catch {
+      setBookingRows([])
+    } finally {
+      setBookingLoading(false)
+    }
+  }
+  const openBookingPicker = async () => {
+    if (mode === 'view') return
+    setShowBooking(true)
+    setBookingQ('')
+    await loadBookings('')
+  }
+  const selectBooking = (r: Record<string, unknown>) => {
+    const str = (v: unknown) => (v === null || v === undefined ? '' : String(v))
+    const bookingId = str(r.BookingId)
+    setShowBooking(false)
+    setF((prev) => ({
+      ...prev,
+      Booking: 'Y',
+      BookingId: bookingId,
+      PatientName: str(r.PatientName) || prev.PatientName,
+      Add1: str(r.Add1) || prev.Add1,
+      Add2: str(r.Add2) || prev.Add2,
+      Add3: str(r.Add3) || prev.Add3,
+      PhoneNo: str(r.Phone ?? r.PhoneNo) || prev.PhoneNo,
+      Age: str(r.Age) || prev.Age,
+      AgeType: str(r.AgeType) || prev.AgeType || 'Y',
+      Sex: str(r.Sex) || prev.Sex,
+    }))
+  }
+
   /* ---------------------- Admission deep link ---------------------- */
   // `/admissionreg?admissionId=<AdmitionId>&mode=view` opens an existing indoor
   // admission. The `registrationId` param above is a *patient registration* id,
   // which is why an admission id there used to end in "Not found".
   useEffect(() => {
-    if (!admParam) return
+    if (!admId) return
     let active = true
     const t = setTimeout(async () => {
       try {
-        const j = await fetch(`/api/admissions/${encodeURIComponent(admParam)}`).then(toJSON)
+        const j = await fetch(`/api/admissions/${encodeURIComponent(admId)}`).then(toJSON)
         const adm = (j?.data as { admission?: Record<string, unknown> } | undefined)?.admission
         if (!active) return
         if (!j?.success || !adm) {
@@ -392,29 +466,105 @@ export function PatientAdmissionForm({
           return
         }
         const str = (v: unknown) => (v === null || v === undefined ? '' : String(v))
+        const dt = (v: unknown) => (v ? str(v).slice(0, 10) : '')
         fillPatient(adm)
         setF((prev) => ({
           ...prev,
-          IPD: 'Y',
-          OPD: 'N',
-          IPDId: str(adm.AdmitionId),
-          PatientId: str(adm.AdmitionId),
+          IPD: str(adm.IPD) || 'Y',
+          OPDId: str(adm.OPDId),
+          IPDId: str(adm.IPDId) || str(adm.AdmitionId),
+          PatientId: str(adm.PatientId) || str(adm.AdmitionId),
           AdmitionNo: str(adm.AdmitionNo),
-          AdmitionDate: str(adm.AdmitionDate).slice(0, 10),
-          BedId: str(adm.BedId),
-          BedNo: str(adm.Bed),
-          DepartmentId: str(adm.DepartmentId),
-          AreaId: str(adm.AreaId),
+          AdmitionDate: dt(adm.AdmitionDate),
+          AdmitionTime: str(adm.AdmitionTime),
+          BillTime: str(adm.BillTime),
+          AgeType: str(adm.AgeType) || prev.AgeType || 'Y',
+          Age: str(adm.Age),
+          AgeD: str(adm.AgeD),
+          AgeN: str(adm.AgeN),
+          URN: str(adm.URN),
+          PanNo: str(adm.PanNo),
+          Passport: str(adm.Passport),
+          District: str(adm.District),
+          Occupation: str(adm.Occupation),
+          MStatus: str(adm.MStatus) || 'U',
+          ReligionId: str(adm.ReligionId),
           Company: str(adm.Company) || 'N',
           CompanyId: str(adm.CompanyId),
+          RelativeName: str(adm.RelativeName),
+          RelativePhoneNo: str(adm.RelativePhoneNo),
+          Relation: str(adm.Relation),
+          AdmType: str(adm.AdmType || '0'),
+          DepartmentId: str(adm.DepartmentId),
+          RefDr1: str(adm.UCDoctor1Id),
+          RefDr2: str(adm.UCDoctor2Id),
+          RefDr3: str(adm.UCDoctor3Id),
+          Referral: str(adm.Referral) || 'N',
+          ReferralId: str(adm.ReferralId || '0'),
+          DiseaseId: str(adm.DiseaseId),
+          RMOId: str(adm.RMOId),
+          Package: str(adm.Package) || 'N',
           CashLess: str(adm.CashLess) || 'Y',
           CashLessId: str(adm.CashLessId),
-          Remarks: str(adm.Remarks),
+          InsComp: str(adm.InsComp || '0'),
           SpRemarks: str(adm.SpRemarks),
-          MStatus: str(adm.MStatus) || 'U',
+          Remarks: str(adm.Remarks),
+          MEXECUTIVE: str(adm.MEXECUTIVE),
+          BedId: str(adm.BedId),
+          BedNo: str(adm.Bed),
+          BedRate: str(adm.BedRate || '0'),
+          DayCareYN: str(adm.DayCareYN) || 'N',
+          DayCareId: str(adm.DayCareId),
+          DietChartId: str(adm.DietChartId),
+          Employee: str(adm.Nameemp),
+          oprationdate: dt(adm.oprationdate),
+          optime: str(adm.optime),
+          optotinc: str(adm.optotinc),
+          optotherchargeinc: str(adm.optotherchargeinc),
+          optmediinc: str(adm.optmediinc),
+          optdiagoinc: str(adm.optdiagoinc),
+          AgeTypeD: str(adm.AgeTypeD),
+          AgeTypeN: str(adm.AgeTypeN),
           GurdianName: str(adm.GurdianName),
           Weight: str(adm.Weight ?? prev.Weight),
         }))
+        setMode((m) => (m === 'view' ? 'view' : 'edit'))
+
+        // Restore packages from the JSON list, or from the 4 slots.
+        const rows: SelectedPackage[] = []
+        const raw = str(adm.PackagesList)
+        if (raw) {
+          try {
+            const parsed = JSON.parse(raw)
+            if (Array.isArray(parsed)) {
+              for (const p of parsed as Record<string, unknown>[]) {
+                const id = String(p.PackageId ?? p.id ?? '')
+                if (!id) continue
+                rows.push({
+                  PackageId: id,
+                  PackageName: String(p.PackageName ?? p.Package ?? p.name ?? ''),
+                  Rate: String(p.Rate ?? p.PackageAmount ?? p.amount ?? '0'),
+                })
+              }
+            }
+          } catch {
+            /* not JSON — fall through to the slots */
+          }
+        }
+        if (rows.length === 0) {
+          const slotIds = [adm.PackageId, adm.PackageId2, adm.PackageId3, adm.PackageId4]
+          const slotAmts = [adm.PackageAmount, adm.PackageAmount2, adm.PackageAmount3, adm.PackageAmount4]
+          slotIds.forEach((sid, i) => {
+            const id = str(sid)
+            if (id) rows.push({ PackageId: id, PackageName: '', Rate: str(slotAmts[i] ?? '0') })
+          })
+        }
+        setSelectedPackages(rows)
+        if (rows.length > 0) {
+          const firstRate = String(Number(rows[0].Rate) || 0)
+          const total = rows.reduce((sum, p) => sum + (Number(p.Rate) || 0), 0)
+          setF((prev) => ({ ...prev, Package: 'Y', Pkg1Amt: firstRate, TotalPkg: String(total) }))
+        }
       } catch {
         if (active) setLoadError('Network error loading admission')
       }
@@ -423,7 +573,7 @@ export function PatientAdmissionForm({
       active = false
       clearTimeout(t)
     }
-  }, [admParam])
+  }, [admId])
 
   /* ---------------------- Doctor drawer ---------------------- */
   const openDoctorDrawer = (field: string) => {
@@ -435,30 +585,11 @@ export function PatientAdmissionForm({
   const doctorName = (id: string) => (id ? doctors.find((d) => d.id === id)?.label || '' : '')
 
   /* ---------------------- Bed drawer ---------------------- */
-  const openBedDrawer = async () => {
-    if (mode === 'view') return
-    if (!f.DepartmentId) {
-      swalAlert('Please select a Department first!')
-      return
-    }
-    setShowBedDrawer(true)
-    setBedQ('')
+  const loadBeds = async () => {
     setPickerLoading(true)
     try {
-      const qs = new URLSearchParams({ departmentId: f.DepartmentId, limit: '100', page: '1' })
-      const j = await fetch(`/api/bed?${qs.toString()}`).then(toJSON)
-      const all = Array.isArray(j?.data) ? (j!.data as Record<string, unknown>[]) : []
-      setBeds(all.filter((b) => String(b.Vacant ?? 'Y') === 'Y'))
-    } catch {
-      setBeds([])
-    } finally {
-      setPickerLoading(false)
-    }
-  }
-  const searchBeds = async () => {
-    setPickerLoading(true)
-    try {
-      const qs = new URLSearchParams({ departmentId: f.DepartmentId, limit: '100', page: '1' })
+      const qs = new URLSearchParams({ limit: '500', page: '1' })
+      if (f.DepartmentId) qs.set('departmentId', f.DepartmentId)
       if (bedQ.trim()) qs.set('search', bedQ.trim())
       const j = await fetch(`/api/bed?${qs.toString()}`).then(toJSON)
       const all = Array.isArray(j?.data) ? (j!.data as Record<string, unknown>[]) : []
@@ -469,6 +600,13 @@ export function PatientAdmissionForm({
       setPickerLoading(false)
     }
   }
+  const openBedDrawer = async () => {
+    if (mode === 'view') return
+    setShowBedDrawer(true)
+    setBedQ('')
+    await loadBeds()
+  }
+  const searchBeds = loadBeds
   const selectBed = (b: Record<string, unknown>) => {
     setF((prev) => ({ ...prev, BedId: String(b.BedId ?? ''), BedNo: String(b.Bed ?? ''), BedRate: String(b.BedCh ?? prev.BedRate) }))
     setSelBed(String(b.Bed ?? ''))
@@ -788,11 +926,114 @@ try {
     }, 250)
   }
 
+  /* ---------------------- Packages ---------------------- */
+  const applyPackageTotals = (rows: SelectedPackage[]) => {
+    const first = rows[0]
+    const total = rows.reduce((sum, p) => sum + (Number(p.Rate) || 0), 0)
+    setF((prev) => ({
+      ...prev,
+      Package: rows.length > 0 ? 'Y' : prev.Package,
+      Pkg1Amt: first ? String(Number(first.Rate) || 0) : '0',
+      TotalPkg: String(total),
+    }))
+  }
+  const addPackage = () => {
+    if (!pkgPickId) {
+      swalAlert('Please select a package')
+      return
+    }
+    if (selectedPackages.some((p) => p.PackageId === pkgPickId)) {
+      swalAlert('This package is already added')
+      return
+    }
+    if (selectedPackages.length >= 4) {
+      swalAlert('You can add at most 4 packages')
+      return
+    }
+    const opt = packageOptions.find((o) => o.id === pkgPickId)
+    const next = [
+      ...selectedPackages,
+      { PackageId: pkgPickId, PackageName: opt?.label ?? '', Rate: String(pkgPickRate || opt?.rate || 0) },
+    ]
+    setSelectedPackages(next)
+    applyPackageTotals(next)
+    setShowPackageModal(false)
+    setPkgPickId('')
+    setPkgPickRate('')
+  }
+  const removePackage = (index: number) => {
+    const next = selectedPackages.filter((_, i) => i !== index)
+    setSelectedPackages(next)
+    applyPackageTotals(next)
+  }
+
   /* ---------------------- Save ---------------------- */
   const save = async () => {
     setSaving(true)
     setMsg(null)
     try {
+      /* Legacy patient-registration edit (a `registrationId` deep link with no
+         admission id). Kept so older links keep working unchanged. */
+      if (regId && !admId) {
+        const payload: Record<string, unknown> = {
+          PatientName: f.PatientName,
+          Add1: f.Add1,
+          Add2: f.Add2,
+          Add3: f.Add3,
+          Occupation: f.Occupation,
+          Dob: f.Dob || null,
+          Age: f.Age ? Number(f.Age) : null,
+          AgeD: f.AgeD ? Number(f.AgeD) : null,
+          AgeN: f.AgeN ? Number(f.AgeN) : null,
+          Sex: f.Sex || null,
+          MStatus: f.MStatus || null,
+          PhoneNo: f.PhoneNo,
+          IdentNo: f.IdentNo,
+          CardNo: f.CardNo,
+          AreaId: f.AreaId ? Number(f.AreaId) : null,
+          ReligionId: f.ReligionId ? Number(f.ReligionId) : null,
+          GurdianName: f.GurdianName,
+          Weight: f.Weight ? Number(f.Weight) : 0,
+          SpecialityId: f.DepartmentId ? Number(f.DepartmentId) : null,
+          DoctorId: f.RefDr1 ? Number(f.RefDr1) : null,
+        }
+        const res = await fetch(`/api/patientregistration/${encodeURIComponent(regId)}`, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload),
+        }).then(toJSON)
+        if (!res?.success) {
+          setMsg({ kind: 'err', text: res?.message || 'Failed to save' })
+        } else {
+          const reg = String((res.data as Record<string, unknown>)?.RegistrationNo ?? (res.data as Record<string, unknown>)?.RegistrationId ?? '')
+          setMsg({ kind: 'ok', text: `Saved — Registration ${reg}` })
+          if (mode === 'create') setMode('view')
+        }
+        return
+      }
+
+      /* Indoor admission save (POST on create, PUT on edit). */
+      const missing: string[] = []
+      if (!f.PatientName.trim()) missing.push('Patient Name')
+      if (!f.AdmitionDate) missing.push('Admission Date')
+      if (!f.PhoneNo.trim()) missing.push('Phone')
+      if (!f.Sex) missing.push('Sex')
+      if (!f.DepartmentId) missing.push('Department')
+      if (!f.RefDr1) missing.push('Under Care Doctor')
+      if (!f.BedId) missing.push('Bed No.')
+      if (!f.DiseaseId) missing.push('Disease')
+      if (!f.RMOId) missing.push('R.M.O.')
+      if (missing.length > 0) {
+        setMsg({ kind: 'err', text: `Required: ${missing.join(', ')}` })
+        return
+      }
+
+      const int = (v: string) => (v == null || String(v).trim() === '' ? null : Number(v))
+      const flt = (v: string) => (v == null || String(v).trim() === '' ? 0 : Number(v))
+      const pkgs = selectedPackages.slice(0, 4)
+      const pkgAt = (i: number) => pkgs[i]?.PackageId ?? null
+      const pkgAmtAt = (i: number) => (pkgs[i] ? flt(pkgs[i].Rate) : null)
+
       const payload: Record<string, unknown> = {
         PatientName: f.PatientName,
         Add1: f.Add1,
@@ -803,35 +1044,97 @@ try {
         Age: f.Age ? Number(f.Age) : null,
         AgeD: f.AgeD ? Number(f.AgeD) : null,
         AgeN: f.AgeN ? Number(f.AgeN) : null,
+        AgeType: f.AgeType || 'Y',
         Sex: f.Sex || null,
         MStatus: f.MStatus || null,
         PhoneNo: f.PhoneNo,
         IdentNo: f.IdentNo,
         CardNo: f.CardNo,
-        AreaId: f.AreaId ? Number(f.AreaId) : null,
-        ReligionId: f.ReligionId ? Number(f.ReligionId) : null,
+        AreaId: int(f.AreaId),
+        ReligionId: int(f.ReligionId),
+        Company: f.Company,
+        CompanyId: int(f.CompanyId),
         GurdianName: f.GurdianName,
-        Weight: f.Weight ? Number(f.Weight) : 0,
-        SpecialityId: f.DepartmentId ? Number(f.DepartmentId) : null,
-        DoctorId: f.RefDr1 ? Number(f.RefDr1) : null,
+        Weight: f.Weight,
+        URN: f.URN,
+        PanNo: f.PanNo,
+        Passport: f.Passport,
+        District: f.District,
+        RelativeName: f.RelativeName,
+        RelativePhoneNo: f.RelativePhoneNo,
+        Relation: f.Relation,
+        AdmType: int(f.AdmType) ?? 0,
+        DepartmentId: int(f.DepartmentId),
+        UCDoctor1Id: int(f.RefDr1),
+        UCDoctor2Id: int(f.RefDr2),
+        UCDoctor3Id: int(f.RefDr3),
+        Referral: f.Referral || 'N',
+        ReferralId: int(f.ReferralId) ?? 0,
+        DiseaseId: int(f.DiseaseId),
+        RMOId: int(f.RMOId),
+        Package: f.Package || 'N',
+        PackageId: pkgAt(0),
+        PackageAmount: pkgAmtAt(0),
+        PackageId2: pkgAt(1),
+        PackageAmount2: pkgAmtAt(1),
+        PackageId3: pkgAt(2),
+        PackageAmount3: pkgAmtAt(2),
+        PackageId4: pkgAt(3),
+        PackageAmount4: pkgAmtAt(3),
+        PackagesList: pkgs.length > 0 ? JSON.stringify(pkgs) : null,
+        packagestart: pkgs.length > 0 ? f.AdmitionDate : null,
+        CashLess: f.CashLess || 'Y',
+        CashLessId: int(f.CashLessId),
+        InsComp: f.InsComp || '0',
+        SpRemarks: f.SpRemarks,
+        Remarks: f.Remarks,
+        MEXECUTIVE: int(f.MEXECUTIVE),
+        BedId: int(f.BedId),
+        BedRate: flt(f.BedRate),
+        DayCareYN: f.DayCareYN || 'N',
+        DayCareId: int(f.DayCareId),
+        DietChartId: int(f.DietChartId),
+        Nameemp: f.Employee,
+        oprationdate: f.oprationdate || null,
+        optime: f.optime || null,
+        optotinc: int(f.optotinc),
+        optotherchargeinc: int(f.optotherchargeinc),
+        optmediinc: int(f.optmediinc),
+        optdiagoinc: int(f.optdiagoinc),
+        AdmitionDate: f.AdmitionDate,
+        AdmitionTime: f.AdmitionTime,
+        BillTime: f.BillTime,
+        OPD: f.OPD,
+        OPDId: f.OPDId,
+        Booking: f.Booking,
+        BookingId: f.BookingId,
+        PatientId: f.PatientId,
+        IPD: f.IPD || 'Y',
+        IPDId: f.IPDId || f.AdmitionId || admId || '',
       }
-      const res =
-        regId && mode !== 'create'
-          ? await fetch(`/api/patientregistration/${encodeURIComponent(regId)}`, {
-              method: 'PUT',
-              headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify(payload),
-            }).then(toJSON)
-          : await fetch('/api/patientregistration', {
-              method: 'POST',
-              headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify(payload),
-            }).then(toJSON)
+
+      const res = admId
+        ? await fetch(`/api/admissions/${encodeURIComponent(admId)}`, {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload),
+          }).then(toJSON)
+        : await fetch('/api/admissions', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload),
+          }).then(toJSON)
+
       if (!res?.success) {
-        setMsg({ kind: 'err', text: res?.message || 'Failed to save' })
+        setMsg({ kind: 'err', text: res?.message || 'Failed to save admission' })
       } else {
-        const reg = String((res.data as Record<string, unknown>)?.RegistrationNo ?? (res.data as Record<string, unknown>)?.RegistrationId ?? '')
-        setMsg({ kind: 'ok', text: `Saved — Registration ${reg}` })
+        const data = (res.data ?? {}) as Record<string, unknown>
+        const newId = String(data.AdmitionId ?? admId ?? '')
+        const newNo = String(data.AdmitionNo ?? f.AdmitionNo ?? '')
+        if (newId) setAdmId(newId)
+        if (newNo) set('AdmitionNo', newNo)
+        if (newId) setF((prev) => ({ ...prev, IPDId: newId, PatientId: prev.PatientId || newId }))
+        setMsg({ kind: 'ok', text: `Saved — Admission ${newNo || newId}` })
         if (mode === 'create') setMode('view')
       }
     } catch {
@@ -876,12 +1179,7 @@ try {
     onApiChange?.({
       save: () => saveRef.current(),
       print: () => printRef.current(),
-      // An admission deep link is read-only: this form's Save only writes a
-      // patient registration, so allowing Edit there would create a duplicate.
-      setMode: (m) => {
-        if (admParam && m !== 'view') return
-        setModeRef.current(m)
-      },
+      setMode: (m) => setModeRef.current(m),
       mode,
       saving,
     })
@@ -1005,6 +1303,14 @@ try {
                 <div className="flex items-center gap-1">
                   <label style={labelStyle}>Booking [Y/N]</label>
                   {yn('Booking', f.Booking)}
+                  <button
+                    type="button"
+                    onClick={openBookingPicker}
+                    disabled={mode === 'view' || f.Booking !== 'Y'}
+                    style={{ ...btnPrimary, height: 24, fontSize: '0.7rem', padding: '0 5px', ...(mode === 'view' || f.Booking !== 'Y' ? btnPrimaryDisabled : {}) }}
+                  >
+                    ...
+                  </button>
                 </div>
                 </div>
               </div>
@@ -1049,7 +1355,12 @@ try {
                   <input type="date" name="Dob" value={f.Dob} onChange={(e) => set('Dob', e.target.value)} style={{ ...inputStyle, width: 95 }} disabled={mode === 'view'} />
                   <div className="flex items-center gap-1">
                     <label style={labelStyle}>Age</label>
-                    <input type="text" name="Age" value={f.Age} onChange={(e) => set('Age', e.target.value)} style={{ ...inputStyle, width: 45, textAlign: 'center' }} disabled={mode === 'view'} /> Y
+                    <input type="text" name="Age" value={f.Age} onChange={(e) => set('Age', e.target.value)} style={{ ...inputStyle, width: 45, textAlign: 'center' }} disabled={mode === 'view'} />
+                    <select name="AgeType" value={f.AgeType || 'Y'} onChange={(e) => set('AgeType', e.target.value)} style={{ ...inputStyle, width: 40, padding: '0 2px' }} disabled={mode === 'view'}>
+                      <option value="Y">Y</option>
+                      <option value="M">M</option>
+                      <option value="D">D</option>
+                    </select>
                     <input type="text" name="AgeD" value={f.AgeD} onChange={(e) => set('AgeD', e.target.value)} style={{ ...inputStyle, width: 45, textAlign: 'center' }} disabled={mode === 'view'} /> M
                     <input type="text" name="AgeN" value={f.AgeN} onChange={(e) => set('AgeN', e.target.value)} style={{ ...inputStyle, width: 45, textAlign: 'center' }} disabled={mode === 'view'} /> D
                   </div>
@@ -1278,9 +1589,45 @@ try {
                     <input className="w-1/2 min-w-0 flex-1" style={{ ...inputStyle, padding: '0 2px' }} readOnly />
                   )}
                 </div>
-                <div className="flex items-center gap-1">
-                  <label style={{ ...labelStyle, width: 90 }}>Package [Y/N]</label>
-                  {yn('Package', f.Package)}
+                <div className="flex flex-col gap-1">
+                  <div className="flex items-center gap-1">
+                    <label style={{ ...labelStyle, width: 90 }}>Package [Y/N]</label>
+                    {yn('Package', f.Package)}
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setPkgPickId('')
+                        setPkgPickRate('')
+                        setShowPackageModal(true)
+                      }}
+                      disabled={mode === 'view' || selectedPackages.length >= 4}
+                      style={{ ...btnPrimary, height: 24, fontSize: '0.7rem', padding: '0 6px', ...(mode === 'view' || selectedPackages.length >= 4 ? btnPrimaryDisabled : {}) }}
+                    >
+                      + Add
+                    </button>
+                  </div>
+                  {selectedPackages.length > 0 && (
+                    <div className="flex flex-col gap-0.5 pl-[94px]">
+                      {selectedPackages.map((p, i) => (
+                        <div key={`${p.PackageId}-${i}`} className="flex items-center gap-1.5 text-[11px]">
+                          <span className="max-w-[140px] truncate rounded bg-violet-100 px-1.5 py-0.5 font-bold text-violet-700">
+                            {packageOptions.find((o) => o.id === p.PackageId)?.label || p.PackageName || `Pkg ${p.PackageId}`}
+                          </span>
+                          <span className="font-mono font-semibold text-slate-600">₹{p.Rate || 0}</span>
+                          {mode !== 'view' && (
+                            <button
+                              type="button"
+                              onClick={() => removePackage(i)}
+                              title="Remove package"
+                              className="flex h-4 w-4 items-center justify-center rounded-full bg-red-100 text-[10px] font-black leading-none text-red-600 transition-colors hover:bg-red-500 hover:text-white"
+                            >
+                              ×
+                            </button>
+                          )}
+                        </div>
+                      ))}
+                    </div>
+                  )}
                 </div>
                 <div className="flex items-center gap-1">
                   <label style={{ ...labelStyle, width: 90 }}>CashLess [Y/N]</label>
@@ -1835,6 +2182,128 @@ try {
                 className="rounded-lg bg-emerald-600 px-4 py-2 text-sm font-bold text-white transition-colors hover:bg-emerald-500 disabled:opacity-60"
               >
                 {zoneSaving ? 'Saving…' : 'Save District'}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* ============ Booking selection popup ============ */}
+      {showBooking && (
+        <div className="fixed inset-0 z-[70] flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm" onClick={() => setShowBooking(false)}>
+          <div className="rise-in flex h-full max-h-[85vh] w-full max-w-[680px] flex-col overflow-hidden rounded-2xl bg-white shadow-2xl" onClick={(e) => e.stopPropagation()}>
+            <div className="relative flex shrink-0 items-center justify-between bg-gradient-to-r from-fuchsia-950 via-purple-900 to-fuchsia-900 px-5 py-3.5 text-white">
+              <div className="relative flex items-center gap-3">
+                <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-white/15 ring-1 ring-white/20">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="h-4.5 w-4.5"><path strokeLinecap="round" strokeLinejoin="round" d="M8 7V3m8 4V3M3 11h18M5 21h14a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2z" /></svg>
+                </span>
+                <div>
+                  <h3 className="text-sm font-black tracking-wide">Booking Selection</h3>
+                  <p className="text-[11px] text-purple-200">Pick a booking to fill patient details</p>
+                </div>
+              </div>
+              <button type="button" onClick={() => setShowBooking(false)} aria-label="Close" className="relative rounded-lg p-1.5 text-slate-300 transition-colors hover:bg-white/10 hover:text-white">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="h-5 w-5"><path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" /></svg>
+              </button>
+            </div>
+            <div className="theme-scroll min-h-0 flex-1 overflow-y-auto p-4">
+              <div className="mb-4 flex gap-2">
+                <input
+                  className="flex-1 rounded-xl border border-slate-200 bg-slate-50/60 px-3 py-2.5 text-sm font-medium shadow-sm outline-none transition-all placeholder:text-slate-400 focus:border-purple-400 focus:bg-white focus:ring-4 focus:ring-purple-100"
+                  placeholder="Search by name / phone / booking id…"
+                  value={bookingQ}
+                  onChange={(e) => setBookingQ(e.target.value)}
+                  onKeyDown={(e) => e.key === 'Enter' && loadBookings(bookingQ)}
+                />
+                <button type="button" onClick={() => loadBookings(bookingQ)} disabled={bookingLoading} className="inline-flex shrink-0 items-center gap-1.5 rounded-xl bg-purple-600 px-4 text-sm font-bold text-white shadow-md shadow-purple-500/30 transition-all hover:bg-purple-700 disabled:opacity-60">
+                  {bookingLoading ? 'Loading…' : 'Search'}
+                </button>
+              </div>
+              {bookingLoading ? (
+                <p className="py-10 text-center text-sm font-semibold text-slate-400">Loading bookings…</p>
+              ) : bookingRows.length === 0 ? (
+                <p className="py-10 text-center text-sm text-slate-400">No bookings found.</p>
+              ) : (
+                <div className="flex flex-col gap-2">
+                  {bookingRows.map((b, i) => {
+                    const selected = f.BookingId === String(b.BookingId ?? '')
+                    return (
+                      <button
+                        key={i}
+                        type="button"
+                        onClick={() => selectBooking(b)}
+                        className={`group flex w-full items-center gap-3 rounded-xl border px-3 py-2.5 text-left transition-all ${
+                          selected ? 'border-purple-500 bg-purple-50 shadow-md shadow-purple-500/10' : 'border-slate-200 bg-white hover:border-purple-300 hover:bg-purple-50/50'
+                        }`}
+                      >
+                        <span className="min-w-0 flex-1">
+                          <span className="flex items-center gap-2">
+                            <span className="truncate text-sm font-bold text-slate-800">{String(b.PatientName ?? '')}</span>
+                            <span className="shrink-0 rounded-md bg-purple-100 px-1.5 py-0.5 font-mono text-[10px] font-bold text-purple-700">{String(b.BookingId ?? '')}</span>
+                          </span>
+                          <span className="mt-0.5 flex items-center gap-2 text-[11px] text-slate-500">
+                            <span>{String(b.Phone ?? '')}</span>
+                            <span className="text-slate-300">·</span>
+                            <span className="font-mono">{String(b.BookingDate ?? '').slice(0, 10)}</span>
+                          </span>
+                        </span>
+                      </button>
+                    )
+                  })}
+                </div>
+              )}
+            </div>
+            <div className="flex shrink-0 items-center justify-between border-t border-slate-100 bg-slate-50/70 px-5 py-3">
+              <p className="text-[11px] font-semibold text-slate-500">{bookingRows.length} booking{bookingRows.length === 1 ? '' : 's'}</p>
+              <button type="button" onClick={() => setShowBooking(false)} className="rounded-xl bg-slate-900 px-4 py-2 text-xs font-bold text-white shadow-md transition-all hover:bg-slate-700">
+                Cancel
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* ============ Add Package modal ============ */}
+      {showPackageModal && (
+        <div className="fixed inset-0 z-[70] flex items-center justify-center bg-black/50 p-4" onClick={() => setShowPackageModal(false)}>
+          <div className="w-full max-w-[440px] rounded-2xl bg-white p-5 shadow-2xl" onClick={(e) => e.stopPropagation()}>
+            <h3 className="mb-4 text-base font-black text-slate-800">Add Package</h3>
+            <div className="space-y-3">
+              <div>
+                <label className="mb-1 block text-xs font-bold uppercase tracking-wider text-slate-500">Package</label>
+                <select
+                  value={pkgPickId}
+                  onChange={(e) => {
+                    const id = e.target.value
+                    const opt = packageOptions.find((o) => o.id === id)
+                    setPkgPickId(id)
+                    setPkgPickRate(opt ? String(opt.rate) : '')
+                  }}
+                  className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm font-semibold text-slate-800 outline-none focus:border-violet-500 focus:ring-2 focus:ring-violet-100"
+                >
+                  <option value="">-- Select package --</option>
+                  {packageOptions.map((p) => (
+                    <option key={p.id} value={p.id}>{p.label}</option>
+                  ))}
+                </select>
+              </div>
+              <div>
+                <label className="mb-1 block text-xs font-bold uppercase tracking-wider text-slate-500">Rate</label>
+                <input
+                  type="number"
+                  value={pkgPickRate}
+                  onChange={(e) => setPkgPickRate(e.target.value)}
+                  className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm font-semibold text-slate-800 outline-none focus:border-violet-500 focus:ring-2 focus:ring-violet-100"
+                  placeholder="0"
+                />
+              </div>
+            </div>
+            <div className="mt-5 flex justify-end gap-2">
+              <button type="button" onClick={() => setShowPackageModal(false)} className="rounded-lg border border-slate-200 px-4 py-2 text-sm font-bold text-slate-600 transition-colors hover:bg-slate-50">
+                Cancel
+              </button>
+              <button type="button" onClick={addPackage} className="rounded-lg bg-violet-600 px-4 py-2 text-sm font-bold text-white transition-colors hover:bg-violet-500">
+                Add
               </button>
             </div>
           </div>
