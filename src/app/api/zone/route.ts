@@ -12,7 +12,7 @@ export async function GET() {
   const rows = await prisma.$queryRaw<Array<{ ZoneId: number; Zone: string; hospital_id: number | null }>>`
     SELECT "ZoneId", "Zone", hospital_id
       FROM zone
-     WHERE hospital_id = ${hospitalId} OR hospital_id IS NULL
+     WHERE hospital_id = ${hospitalId}
      ORDER BY "ZoneId" ASC
   `
   return NextResponse.json({ success: true, data: rows })

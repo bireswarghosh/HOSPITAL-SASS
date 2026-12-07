@@ -18,14 +18,14 @@ export async function GET(request: NextRequest) {
   const data = await prisma.$queryRawUnsafe<Array<{ ReligionId: number; Religion: string; hospital_id: number | null }>>(
     `SELECT "ReligionId", "Religion", hospital_id
        FROM religion
-      WHERE (hospital_id = $1 OR hospital_id IS NULL)
+      WHERE hospital_id = $1
         ${q ? `AND "Religion" ILIKE $2` : ''}
       ORDER BY "ReligionId" ASC
       LIMIT $${q ? 3 : 2} OFFSET $${q ? 4 : 3}`,
     ...(q ? [hospitalId, `%${q}%`, limit, skip] : [hospitalId, limit, skip])
   )
   const countRows = await prisma.$queryRawUnsafe<Array<{ cnt: number }>>(
-    `SELECT COUNT(*)::int AS cnt FROM religion WHERE (hospital_id = $1 OR hospital_id IS NULL) ${q ? `AND "Religion" ILIKE $2` : ''}`,
+    `SELECT COUNT(*)::int AS cnt FROM religion WHERE hospital_id = $1 ${q ? `AND "Religion" ILIKE $2` : ''}`,
     ...(q ? [hospitalId, `%${q}%`] : [hospitalId])
   )
   const total = Number(countRows[0]?.cnt ?? 0)
