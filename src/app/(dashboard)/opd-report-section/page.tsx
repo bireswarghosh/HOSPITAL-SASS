@@ -1336,10 +1336,8 @@ export default function OpdReportSection() {
     if (activeTab !== 'visit' && activeTab !== 'otherCharges') return null
     const totals: PaymentBreakdown = { cash: 0, cheque: 0, card: 0, upi: 0, online: 0 }
     const addByMode = (mode: string, amount: number) => {
-      if (mode === 'UPI') totals.upi += amount
-      else if (mode === 'Cheque' || mode === 'Bank') totals.cheque += amount
-      else if (mode === 'Card') totals.card += amount
-      else if (mode === 'Online') totals.online += amount
+      if (mode === 'UPI / Online') totals.upi += amount
+      else if (mode === 'Bank / Card / Cheque') totals.cheque += amount
       else totals.cash += amount
     }
     filteredData.forEach((r) => {
@@ -1934,10 +1932,8 @@ export default function OpdReportSection() {
                 >
                   <option value="">All Payment</option>
                   <option value="0">Cash</option>
-                  <option value="1">Cheque</option>
-                  <option value="2">Card</option>
-                  <option value="3">UPI</option>
-                  <option value="4">Online</option>
+                  <option value="1">UPI / Online</option>
+                  <option value="2">Bank / Card / Cheque</option>
                 </select>
               </>
             )}

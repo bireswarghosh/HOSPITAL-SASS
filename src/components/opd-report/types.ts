@@ -116,33 +116,27 @@ export type PaymentBreakdown = {
 
 export const PAYMENT_LABELS: Record<string, string> = {
   '0': 'Cash',
-  '1': 'UPI',
-  '2': 'Cheque',
-  '3': 'UPI',
-  '4': 'Online',
+  '1': 'UPI / Online',
+  '2': 'Bank / Card / Cheque',
+  '3': 'UPI / Online',
+  '4': 'UPI / Online',
 }
 
 export function resolvePaymentModeName(
   type: unknown,
   item: Record<string, unknown> = {},
-  tab: TabId = 'visit'
-): 'Cash' | 'UPI' | 'Cheque' | 'Bank' | 'Card' | 'Online' {
+  _tab: TabId = 'visit'
+): 'Cash' | 'UPI / Online' | 'Bank / Card / Cheque' {
   const t = String(type ?? '').trim().toUpperCase()
-  if (tab === 'otherCharges') {
-    if (t === '0' || t === 'C' || t === 'CASH') return 'Cash'
-    if (t === '1' || t === 'CARD' || t === 'D') return 'Card'
-    if (t === '2' || t === 'CHEQUE' || t === 'CHECK') return 'Cheque'
-    if (t === '3' || t === '4' || t === 'ONLINE' || t === 'UPI') return 'Online'
-  }
   if (t === '0' || t === 'C' || t === 'CASH') return 'Cash'
-  if (t === '1' || t === '3' || t === 'UPI' || t === 'PHONE PE' || t === 'GPAY') return 'UPI'
-  if (t === '2' || t === 'CHEQUE' || t === 'CHECK') return 'Cheque'
-  if (t === 'BANK' || t === 'B') return 'Bank'
-  if (t === 'CARD' || t === 'D') return 'Card'
-  if (t === '4' || t === 'ONLINE') return 'Online'
-  if (item?.upiApp || item?.utrNumber) return 'UPI'
-  if (item?.chequeNumber) return 'Cheque'
-  if (item?.bankName) return 'Bank'
+  if (t === '1' || t === '3' || t === '4' || t === 'UPI' || t === 'ONLINE' || t === 'PHONE PE' || t === 'GPAY') {
+    return 'UPI / Online'
+  }
+  if (t === '2' || t === 'CHEQUE' || t === 'CHECK' || t === 'BANK' || t === 'B' || t === 'CARD' || t === 'D') {
+    return 'Bank / Card / Cheque'
+  }
+  if (item?.upiApp || item?.utrNumber) return 'UPI / Online'
+  if (item?.chequeNumber || item?.bankName) return 'Bank / Card / Cheque'
   return 'Cash'
 }
 

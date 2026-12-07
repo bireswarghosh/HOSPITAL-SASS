@@ -17,8 +17,8 @@ export function performGrouping(list: ReportRow[], key: string): GroupBuckets {
     }
     groups = {
       CASH: list.filter((r) => hasMode(r, ['Cash'])),
-      UPI: list.filter((r) => hasMode(r, ['UPI'])),
-      BANK: list.filter((r) => hasMode(r, ['Cheque', 'Bank', 'Card', 'Online'])),
+      'UPI / ONLINE': list.filter((r) => hasMode(r, ['UPI / Online'])),
+      'BANK / CARD / CHEQUE': list.filter((r) => hasMode(r, ['Bank / Card / Cheque'])),
     }
   } else if (key === 'doctor') {
     const uniqueDocs = [...new Set(list.map((r) => r.DoctorName).filter(Boolean))].sort()

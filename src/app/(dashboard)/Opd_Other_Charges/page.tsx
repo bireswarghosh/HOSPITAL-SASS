@@ -2233,27 +2233,47 @@ export default function OpdOtherChargesPage() {
                     <h6 className={secTitle}>Payment</h6>
                     <div className="mt-2 grid grid-cols-2 gap-2">
                       <div>
-                        <label className={flabel}>Receipt Type</label>
+                        <label className={flabel}>Payment Method</label>
                         <select
-                          value={form.PaymentType}
-                          onChange={(e) => set({ PaymentType: Number(e.target.value) })}
+                          value={form.PaymentType === 3 || form.PaymentType === 4 ? 1 : form.PaymentType}
+                          onChange={(e) => {
+                            const nextType = Number(e.target.value)
+                            set({
+                              PaymentType: nextType,
+                              ...(nextType === 0 ? { BANK: '', Cheque: '' } : {}),
+                            })
+                          }}
                           disabled={readOnly}
                           className={field}
                         >
                           <option value={0}>Cash</option>
-                          <option value={1}>Card</option>
-                          <option value={2}>Cheque</option>
-                          <option value={3}>Online</option>
+                          <option value={1}>UPI / Online</option>
+                          <option value={2}>Bank / Card / Cheque</option>
                         </select>
                       </div>
-                      <div>
-                        <label className={flabel}>Bank Name</label>
-                        <input value={form.BANK} onChange={(e) => set({ BANK: e.target.value })} disabled={readOnly} className={field} />
-                      </div>
-                      <div>
-                        <label className={flabel}>Cheque / Card</label>
-                        <input value={form.Cheque} onChange={(e) => set({ Cheque: e.target.value })} disabled={readOnly} className={`${field} font-mono`} />
-                      </div>
+                      {(form.PaymentType === 1 || form.PaymentType === 3 || form.PaymentType === 4) ? (
+                        <>
+                          <div>
+                            <label className={flabel}>UPI / Online App</label>
+                            <input value={form.BANK} onChange={(e) => set({ BANK: e.target.value })} placeholder="GPay / PhonePe / Paytm" disabled={readOnly} className={field} />
+                          </div>
+                          <div>
+                            <label className={flabel}>UTR / Transaction No</label>
+                            <input value={form.Cheque} onChange={(e) => set({ Cheque: e.target.value })} placeholder="UTR / Ref No" disabled={readOnly} className={`${field} font-mono`} />
+                          </div>
+                        </>
+                      ) : form.PaymentType === 2 ? (
+                        <>
+                          <div>
+                            <label className={flabel}>Bank Name</label>
+                            <input value={form.BANK} onChange={(e) => set({ BANK: e.target.value })} placeholder="Bank Name" disabled={readOnly} className={field} />
+                          </div>
+                          <div>
+                            <label className={flabel}>Cheque / Card / Ref No</label>
+                            <input value={form.Cheque} onChange={(e) => set({ Cheque: e.target.value })} placeholder="Cheque / Card No" disabled={readOnly} className={`${field} font-mono`} />
+                          </div>
+                        </>
+                      ) : null}
                       <div>
                         <label className={flabel}>Narration</label>
                         <input value={form.narration} onChange={(e) => set({ narration: e.target.value })} disabled={readOnly} className={field} />
