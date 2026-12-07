@@ -1,4 +1,4 @@
-import type { ReportRow } from './types'
+import { getRecordPaymentMethods, resolvePaymentModeName, type ReportRow } from './types'
 
 export type GroupBuckets = Record<string, ReportRow[]>
 
@@ -10,10 +10,15 @@ export function performGrouping(list: ReportRow[], key: string): GroupBuckets {
   let groups: GroupBuckets = {}
 
   if (key === 'payment') {
+    const hasMode = (r: ReportRow, modes: string[]) => {
+      const m = getRecordPaymentMethods(r as unknown as Record<string, unknown>)
+      if (m && m.length > 0) return m.some((x) => modes.includes(resolvePaymentModeName(x.type, x)))
+      return modes.includes(resolvePaymentModeName(r.PaymentType, r as unknown as Record<string, unknown>))
+    }
     groups = {
-      CASH: list.filter((r) => !['1', '2', '3', '4'].includes(String(r.PaymentType))),
-      UPI: list.filter((r) => String(r.PaymentType) === '3' || String(r.PaymentType) === '1'),
-      BANK: list.filter((r) => String(r.PaymentType) === '2' || String(r.PaymentType) === '4'),
+      CASH: list.filter((r) => hasMode(r, ['Cash'])),
+      UPI: list.filter((r) => hasMode(r, ['UPI'])),
+      BANK: list.filter((r) => hasMode(r, ['Cheque', 'Bank', 'Card', 'Online'])),
     }
   } else if (key === 'doctor') {
     const uniqueDocs = [...new Set(list.map((r) => r.DoctorName).filter(Boolean))].sort()

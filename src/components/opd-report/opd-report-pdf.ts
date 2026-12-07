@@ -2,7 +2,7 @@ import { jsPDF } from 'jspdf'
 import autoTable from 'jspdf-autotable'
 import { drawJsPDFHeader, type HospitalPrintSettings } from './print-header'
 import { chargeName, performGrouping } from './grouping'
-import { PAYMENT_LABELS, type ReportRow, type ReportSummary, type TabId } from './types'
+import { formatPaymentDisplay, PAYMENT_LABELS, type ReportRow, type ReportSummary, type TabId } from './types'
 
 function fmt(v: unknown) {
   return v != null ? Number(v).toFixed(2) : '0.00'
@@ -12,7 +12,8 @@ function formatDate(d: unknown) {
   return d ? new Date(String(d)).toLocaleDateString('en-IN') : '-'
 }
 
-function payLabel(v: unknown) {
+function payLabel(v: unknown, r?: ReportRow, tab: TabId = 'visit') {
+  if (r) return formatPaymentDisplay(r as unknown as Record<string, unknown>, tab)
   return PAYMENT_LABELS[String(v)] || 'Cash'
 }
 
@@ -130,7 +131,7 @@ Total Records: ${data.length}`
         r.PhoneNo || '',
         `${r.Age || '-'}/${r.Sex || '-'}`,
         formatDate(r.OutBillDate),
-        payLabel(r.PaymentType),
+        payLabel(r.PaymentType, r, 'otherCharges'),
         itemsText,
         fmt(r.Amount),
         fmt(r.DiscAmt),
@@ -193,7 +194,7 @@ Total Records: ${data.length}`
       r.DoctorName || '',
       r.VisitTypeName || '',
       formatDate(r.PVisitDate),
-      payLabel(r.PaymentType),
+      payLabel(r.PaymentType, r, 'visit'),
       fmt(r.Rate),
       fmt(r.RegCh),
       fmt(r.ServiceCh),
@@ -350,7 +351,7 @@ Print Time: ${new Date().toLocaleTimeString('en-US', { hour: '2-digit', minute: 
     getRowData = (r) => [
       r.OutBillNo || '-',
       r.OutBillDate ? String(r.OutBillDate).split('T')[0] : '-',
-      payLabel(r.PaymentType),
+      payLabel(r.PaymentType, r, activeTab),
       r.PatientName || '-',
       Number(r.paidamt || 0).toFixed(2),
       Number(r.dueamt || 0).toFixed(2),

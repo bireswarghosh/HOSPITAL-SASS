@@ -37,6 +37,9 @@ import {
 import {
   PAYMENT_LABELS,
   TABS,
+  formatPaymentDisplay,
+  getRecordPaymentMethods,
+  resolvePaymentModeName,
   type ChargeItem,
   type Doctor,
   type OtherCharge,
@@ -1014,7 +1017,8 @@ function todayISODate() {
   return new Date().toISOString().slice(0, 10)
 }
 
-function paymentLabel(v: unknown) {
+function paymentLabel(v: unknown, r?: ReportRow, tab: TabId = 'visit') {
+  if (r) return formatPaymentDisplay(r as unknown as Record<string, unknown>, tab)
   return PAYMENT_LABELS[String(v)] || 'Cash'
 }
 
@@ -1196,7 +1200,24 @@ export default function OpdReportSection() {
 
       if (filterUser) d = d.filter((r) => r.UserName === filterUser)
       if (filterVisitType) d = d.filter((r) => r.VisitTypeName === filterVisitType)
-      if (filterPayment) d = d.filter((r) => String(r.PaymentType) === filterPayment)
+      if (filterPayment) {
+        const targetLabel = resolvePaymentModeName(filterPayment, {}, activeTab).toLowerCase()
+        d = d.filter((r) => {
+          const methods = getRecordPaymentMethods(r as unknown as Record<string, unknown>)
+          if (methods && methods.length > 0) {
+            return methods.some(
+              (m) =>
+                String(m.type) === filterPayment ||
+                resolvePaymentModeName(m.type, m, activeTab).toLowerCase() === targetLabel
+            )
+          }
+          return (
+            String(r.PaymentType) === filterPayment ||
+            resolvePaymentModeName(r.PaymentType, r as unknown as Record<string, unknown>, activeTab).toLowerCase() ===
+              targetLabel
+          )
+        })
+      }
       if (searchText) {
         const s = searchText.toLowerCase()
         d = d.filter(
@@ -1314,14 +1335,24 @@ export default function OpdReportSection() {
   const paymentBreakdown = useMemo<PaymentBreakdown | null>(() => {
     if (activeTab !== 'visit' && activeTab !== 'otherCharges') return null
     const totals: PaymentBreakdown = { cash: 0, cheque: 0, card: 0, upi: 0, online: 0 }
+    const addByMode = (mode: string, amount: number) => {
+      if (mode === 'UPI') totals.upi += amount
+      else if (mode === 'Cheque' || mode === 'Bank') totals.cheque += amount
+      else if (mode === 'Card') totals.card += amount
+      else if (mode === 'Online') totals.online += amount
+      else totals.cash += amount
+    }
     filteredData.forEach((r) => {
-      const val = activeTab === 'visit' ? Number(r.RecAmt || 0) : Number(r.paidamt || 0)
-      const type = String(r.PaymentType)
-      if (type === '1') totals.cheque += val
-      else if (type === '2') totals.card += val
-      else if (type === '3') totals.upi += val
-      else if (type === '4') totals.online += val
-      else totals.cash += val
+      const methods = getRecordPaymentMethods(r as unknown as Record<string, unknown>)
+      if (methods && methods.length > 0) {
+        methods.forEach((m) => {
+          const amt = Number(m.amount || 0)
+          addByMode(resolvePaymentModeName(m.type, m, activeTab), amt)
+        })
+      } else {
+        const val = activeTab === 'visit' ? Number(r.RecAmt || 0) : Number(r.paidamt || 0)
+        addByMode(resolvePaymentModeName(r.PaymentType, r as unknown as Record<string, unknown>, activeTab), val)
+      }
     })
     return totals
   }, [filteredData, activeTab])
@@ -1376,7 +1407,7 @@ export default function OpdReportSection() {
         r.DoctorName || '',
         r.VisitTypeName || '',
         fmtDate(r.PVisitDate),
-        paymentLabel(r.PaymentType),
+        paymentLabel(r.PaymentType, r, 'visit'),
         r.Rate || 0,
         r.RegCh || 0,
         r.ServiceCh || 0,
@@ -1405,7 +1436,7 @@ export default function OpdReportSection() {
         r.PhoneNo || '',
         `${r.Age || '-'}/${r.Sex || '-'}`,
         fmtDate(r.OutBillDate),
-        paymentLabel(r.PaymentType),
+        paymentLabel(r.PaymentType, r, 'visit'),
         itemsText,
         r.Amount || 0,
         r.DiscAmt || 0,
@@ -2676,7 +2707,7 @@ function OtherChargesTable({
             </td>
             <td>{fmtDate(r.OutBillDate)}</td>
             <td>
-              <span className="badge-reg badge-reg-soft">{paymentLabel(r.PaymentType)}</span>
+              <span className="badge-reg badge-reg-soft">{paymentLabel(r.PaymentType, r, 'otherCharges')}</span>
             </td>
             <td style={{ minWidth: '220px', textAlign: 'left' }}>
               <ItemBreakdown items={r.items} />
@@ -2737,7 +2768,7 @@ function getRowCells(
         {td(r.VisitTypeName)}
         {td(fmtDate(r.PVisitDate))}
         <td>
-          <span className="badge-reg badge-reg-soft">{paymentLabel(r.PaymentType)}</span>
+          <span className="badge-reg badge-reg-soft">{paymentLabel(r.PaymentType, r, tab)}</span>
         </td>
         {td(n(r.Rate))}
         {td(n(r.RegCh))}
@@ -2776,7 +2807,7 @@ function getRowCells(
         {td(`${r.Age || '-'}/${r.Sex || '-'}`)}
         {td(fmtDate(r.OutBillDate))}
         <td>
-          <span className="badge-reg badge-reg-soft">{paymentLabel(r.PaymentType)}</span>
+          <span className="badge-reg badge-reg-soft">{paymentLabel(r.PaymentType, r, tab)}</span>
         </td>
         <td style={{ minWidth: '220px', textAlign: 'left' }}>
           <ItemBreakdown items={r.items} />

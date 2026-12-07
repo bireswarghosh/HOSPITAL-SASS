@@ -28,7 +28,9 @@ export type ReportRow = {
   SpecialityId?: number | null
   DoctorId?: number | null
   PaymentType?: number | string | null
+  BANK?: string | null
   Cheque?: string | null
+  paymentMethods?: string | Array<Record<string, unknown>> | null
   RecAmt?: number | null
   DueAmt?: number | null
   FinalRecAmt?: number | null
@@ -114,10 +116,67 @@ export type PaymentBreakdown = {
 
 export const PAYMENT_LABELS: Record<string, string> = {
   '0': 'Cash',
-  '1': 'Cheque',
-  '2': 'Card',
+  '1': 'UPI',
+  '2': 'Cheque',
   '3': 'UPI',
   '4': 'Online',
+}
+
+export function resolvePaymentModeName(
+  type: unknown,
+  item: Record<string, unknown> = {},
+  tab: TabId = 'visit'
+): 'Cash' | 'UPI' | 'Cheque' | 'Bank' | 'Card' | 'Online' {
+  const t = String(type ?? '').trim().toUpperCase()
+  if (tab === 'otherCharges') {
+    if (t === '0' || t === 'C' || t === 'CASH') return 'Cash'
+    if (t === '1' || t === 'CARD' || t === 'D') return 'Card'
+    if (t === '2' || t === 'CHEQUE' || t === 'CHECK') return 'Cheque'
+    if (t === '3' || t === '4' || t === 'ONLINE' || t === 'UPI') return 'Online'
+  }
+  if (t === '0' || t === 'C' || t === 'CASH') return 'Cash'
+  if (t === '1' || t === '3' || t === 'UPI' || t === 'PHONE PE' || t === 'GPAY') return 'UPI'
+  if (t === '2' || t === 'CHEQUE' || t === 'CHECK') return 'Cheque'
+  if (t === 'BANK' || t === 'B') return 'Bank'
+  if (t === 'CARD' || t === 'D') return 'Card'
+  if (t === '4' || t === 'ONLINE') return 'Online'
+  if (item?.upiApp || item?.utrNumber) return 'UPI'
+  if (item?.chequeNumber) return 'Cheque'
+  if (item?.bankName) return 'Bank'
+  return 'Cash'
+}
+
+export function getRecordPaymentMethods(
+  r: Record<string, unknown> | null | undefined
+): Array<Record<string, unknown>> | null {
+  let pm: unknown = r?.paymentMethods
+  if (typeof pm === 'string') {
+    try {
+      pm = JSON.parse(pm)
+    } catch {
+      pm = null
+    }
+  }
+  if (Array.isArray(pm) && pm.length > 0) {
+    return pm as Array<Record<string, unknown>>
+  }
+  return null
+}
+
+export function formatPaymentDisplay(
+  r: Record<string, unknown> | null | undefined,
+  tab: TabId = 'visit'
+): string {
+  const methods = getRecordPaymentMethods(r)
+  if (methods && methods.length > 1) {
+    return methods
+      .map((m) => `${resolvePaymentModeName(m.type, m, tab)}: ${m.amount ?? 0}`)
+      .join(' / ')
+  }
+  if (methods && methods.length === 1) {
+    return resolvePaymentModeName(methods[0].type, methods[0], tab)
+  }
+  return resolvePaymentModeName(r?.PaymentType, r ?? {}, tab)
 }
 
 export const TABS: { id: TabId; label: string; icon: string }[] = [
