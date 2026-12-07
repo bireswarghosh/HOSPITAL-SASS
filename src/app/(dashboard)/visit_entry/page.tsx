@@ -1137,8 +1137,8 @@ export default function VisitEntryPage() {
                   onChange={(e) => updatePaymentRow(idx, { type: e.target.value })}
                 >
                   <option value="0">Cash</option>
-                  <option value="1">UPI</option>
-                  <option value="2">Cheque</option>
+                  <option value="1">UPI / Online</option>
+                  <option value="2">Bank / Card / Cheque</option>
                 </select>
               </Field>
             </div>
