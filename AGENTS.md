@@ -23,7 +23,7 @@ Do not add a route without JSDoc if it belongs to a user-facing section.
 
 ---
 
-## Project Memory: Legacy Single-Hospital Production Reference & Multi-Tenant SaaS Rules
+## Project Memory: Legacy Reference, Multi-Tenant SaaS & Scalable Architecture
 
 ### 1. Legacy Production System (STRICTLY READ-ONLY)
 - **Local Reference Path:** `C:\Users\LENOVO\Desktop\lords soft  wear` *(note the two spaces in `soft  wear`)*
@@ -34,7 +34,8 @@ Do not add a route without JSDoc if it belongs to a user-facing section.
 - **CRITICAL SAFETY RULE:** **NEVER** modify, write to, or alter any files in `C:\Users\LENOVO\Desktop\lords soft  wear` or the SQL dump, and **NEVER** send mutating/test requests to `https://hospital.lordshealthcare.org/` or its live VPS MySQL. That system is live in production and must be treated strictly as a **read-only reference**.
 
 ### 2. New SaaS Project (`d:\ALL PROJECT\hospital sass`)
-- **Stack:** Next.js + PostgreSQL (migrated from the exact same MySQL database schema), live SaaS deployment at `https://appstromate.vercel.app`.
+- **Stack:** Next.js 16 + Prisma + PostgreSQL (`db.prisma.io`), live SaaS deployment at `https://appstromate.vercel.app`.
+- **Master Architecture & Indexing Plan:** Always follow [SCALABLE_ARCHITECTURE_MASTER_PLAN.md](./SCALABLE_ARCHITECTURE_MASTER_PLAN.md).
 - **Zero Business Logic Change (100% Exact Parity):**
   - The legacy codebase is 100% working production software. **Do not change even 1% of the business logic, calculations, validations, workflows, or database behavior.**
   - Whenever the user gives a legacy URL such as `https://hospital.lordshealthcare.org/<page-route>`, inspect the **complete end-to-end slice** for `<page-route>` in `C:\Users\LENOVO\Desktop\lords soft  wear`:
@@ -43,12 +44,17 @@ Do not add a route without JSDoc if it belongs to a user-facing section.
     3. Backend Express routes, controllers, middleware & business logic in `lords_backend`
     4. Underlying MySQL tables/queries vs. our Prisma/PostgreSQL schema
   - Clone the **exact same functions and business logic** into Next.js (`d:\ALL PROJECT\hospital sass`).
-- **The ONLY Architectural Difference — Multi-Tenancy (`hospital_id` / `hospital_code`):**
+- **Strict Multi-Tenancy (`hospital_id` / `hospital_code` — ZERO Global Leakage):**
   - Legacy software served a single hospital (`LORDS`).
   - The SaaS platform serves **multiple hospitals / multiple branches** independently in one system.
-  - Every table query, session, dashboard page, admin/super-admin action, and User App API must strictly scope and pass multi-tenant **`hospital_id`** (and `hospital_code` where applicable) so each branch/hospital sees and operates only on its own data—while preserving 100% identical feature behavior.
+  - Every table query (`SELECT`, `INSERT`, `UPDATE`, `DELETE`), session, master dropdown, dashboard page, print receipt/PDF header, admin/super-admin action, and User App API must strictly scope by **`hospital_id = tenant.hospitalId`** — never expose global (`hospital_id IS NULL`) rows across tenants.
 
-### 3. Mandatory 3-Step Checklist for Every Module / URL
-1. **Memory Updated:** Keep this `AGENTS.md` project memory aligned with any new module rules or endpoints.
-2. **Old vs New Compare & Fix (`hospital_id` Multi-Tenant):** Compare the legacy route (`https://hospital.lordshealthcare.org/<route>` in `C:\Users\LENOVO\Desktop\lords soft  wear`) against the new SaaS route, fix every parity gap, and ensure multi-tenant `hospital_id` scoping on all queries, admin actions, and User App APIs.
-3. **Postman Collection + Docs + Test:** Update `USER_APP_POSTMAN_COLLECTION.json` (local), `USER_APP_API_DOCUMENTATION.md`, and push the module to Postman Cloud (`99dfec67-adf8-42ef-8e49-73f11af5ffb1`), then typecheck, deploy, and test. Any issue found during user testing is fixed immediately.
+### 3. Scalable Performance & Database Indexing Guardrails
+- **Composite Indexes:** Every high-traffic multi-tenant table must have `(hospital_id, <date_or_created_at> DESC)` and `(hospital_id, <fk_col>)` indexes (see `SCALABLE_ARCHITECTURE_MASTER_PLAN.md` for the 12 active indexes already created).
+- **Connection Discipline:** Always reuse the singleton `prisma` from `src/lib/prisma.ts`; use a pooled `DATABASE_URL` in production; avoid N+1 queries inside loops and avoid `SELECT *` on tables with blob/text payloads.
+- **OPD Unified 3 Payment Methods:** Across `visit_entry`, `Opd_Other_Charges`, `opd-report-section`, PDFs, and grouping, always use the 3 canonical methods: `0 = Cash`, `1 = UPI / Online` (App + UTR), `2 = Bank / Card / Cheque` (Bank Name + Cheque/Card/Ref No), with `paymentMethods` JSON array synced to `PaymentType`.
+
+### 4. Mandatory Workflow & Checklist for Every Module / URL
+1. **Read & Align:** Check `AGENTS.md` + `SCALABLE_ARCHITECTURE_MASTER_PLAN.md` + Legacy source (`lords soft  wear` + local SQL dump).
+2. **Old vs New Compare & Fix (`hospital_id` + Indexes):** Fix every parity gap, enforce strict `hospital_id` scoping on all queries and masters, and add composite `(hospital_id, ...)` indexes for any newly touched high-volume table.
+3. **Postman Collection + Docs + Typecheck + Push Live:** Update `USER_APP_POSTMAN_COLLECTION.json` & `USER_APP_API_DOCUMENTATION.md` (when User App APIs are touched), run `npx tsc --noEmit`, `git commit`, and `git push origin main`.
