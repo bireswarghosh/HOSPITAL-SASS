@@ -183,12 +183,23 @@ export async function POST(request: NextRequest) {
     return s ? s : null
   }
 
+  let resolvedPaymentType = toInt(body.PaymentType) ?? 0
+  let pmStr: string | null = null
+  if (body.paymentMethods !== undefined) {
+    pmStr = typeof body.paymentMethods === 'string' ? body.paymentMethods : JSON.stringify(body.paymentMethods)
+    try {
+      const parsed = JSON.parse(pmStr) as Array<{ type?: unknown }>
+      const firstType = Number(parsed[0]?.type)
+      if (Number.isInteger(firstType) && firstType >= 0) resolvedPaymentType = firstType
+    } catch { /* ignore */ }
+  }
+
   await prisma.$queryRawUnsafe(
     `INSERT INTO "outdoorbillmst"
      ("OutBillId","RegistrationId","OutBillNo","OutBillDate","Amount","UserId","DoctorId",
-      "DiscAmt","GTotal","otbookdate","otbooktime","paidamt","dueamt","PaymentType",
+      "DiscAmt","GTotal","otbookdate","otbooktime","paidamt","dueamt","PaymentType","paymentMethods",
       "BANK","Cheque","CompanyId","refdoc","assdoc","ansdoc","department","narration","hospital_id")
-     VALUES ($1,$2,$3,$4::date,$5,$6,$7,$8,$9,$10::date,$11,$12,$13,$14,$15,$16,$17,$18,$19,$20,$21,$22,$23::integer)`,
+     VALUES ($1,$2,$3,$4::date,$5,$6,$7,$8,$9,$10::date,$11,$12,$13,$14,$15,$16,$17,$18,$19,$20,$21,$22,$23,$24::integer)`,
     outBillId,
     regId,
     str(body.OutBillNo) ?? outBillId,
@@ -202,7 +213,8 @@ export async function POST(request: NextRequest) {
     str(body.otbooktime),
     paid,
     toNum(body.dueamt) ?? 0,
-    toInt(body.PaymentType) ?? 0,
+    resolvedPaymentType,
+    pmStr,
     str(body.BANK),
     str(body.Cheque),
     toInt(body.CompanyId) ?? 0,
@@ -214,27 +226,17 @@ export async function POST(request: NextRequest) {
     tenant.hospitalId
   )
 
-  if (body.paymentMethods !== undefined) {
-    const pmStr = typeof body.paymentMethods === 'string' ? body.paymentMethods : JSON.stringify(body.paymentMethods)
-    await prisma.$executeRaw`UPDATE "outdoorbillmst" SET "paymentMethods" = ${pmStr} WHERE "OutBillId" = ${outBillId} AND "hospital_id" = ${tenant.hospitalId}`
-    try {
-      const parsed = JSON.parse(pmStr) as Array<{ type?: unknown }>
-      const firstType = Number(parsed[0]?.type)
-      if (Number.isInteger(firstType) && firstType >= 0) {
-        await prisma.$executeRaw`UPDATE "outdoorbillmst" SET "PaymentType" = ${firstType} WHERE "OutBillId" = ${outBillId} AND "hospital_id" = ${tenant.hospitalId}`
-      }
-    } catch { /* ignore */ }
-  }
-
-  for (const it of items) {
+  if (items.length > 0) {
+    const placeholders: string[] = []
+    const itemParams: unknown[] = []
+    items.forEach((it, idx) => {
+      const base = idx * 5
+      placeholders.push(`($${base + 1},$${base + 2},$${base + 3},$${base + 4},$${base + 5}::integer)`)
+      itemParams.push(outBillId, toInt(it.OtherChId), toNum(it.Qty) ?? 1, toNum(it.Amount) ?? 0, tenant.hospitalId)
+    })
     await prisma.$queryRawUnsafe(
-      `INSERT INTO "outdoorbilldtl" ("OutBillId","OtherChId","Qty","Amount","hospital_id")
-       VALUES ($1,$2,$3,$4,$5::integer)`,
-      outBillId,
-      toInt(it.OtherChId),
-      toNum(it.Qty) ?? 1,
-      toNum(it.Amount) ?? 0,
-      tenant.hospitalId
+      `INSERT INTO "outdoorbilldtl" ("OutBillId","OtherChId","Qty","Amount","hospital_id") VALUES ${placeholders.join(',')}`,
+      ...itemParams
     )
   }
 

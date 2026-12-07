@@ -135,28 +135,34 @@ export async function PUT(request: NextRequest, context: Ctx) {
     tenant.hospitalId
   )
   const items = (Array.isArray(body.chargeItems) ? body.chargeItems : []) as Record<string, unknown>[]
-  for (const it of items) {
+  if (items.length > 0) {
+    const placeholders: string[] = []
+    const itemParams: unknown[] = []
+    items.forEach((it, idx) => {
+      const base = idx * 5
+      placeholders.push(`($${base + 1},$${base + 2},$${base + 3},$${base + 4},$${base + 5}::integer)`)
+      itemParams.push(billId, toInt(it.OtherChId), toNum(it.Qty) ?? 1, toNum(it.Amount) ?? 0, tenant.hospitalId)
+    })
     await prisma.$queryRawUnsafe(
-      `INSERT INTO "outdoorbilldtl" ("OutBillId","OtherChId","Qty","Amount","hospital_id")
-       VALUES ($1,$2,$3,$4,$5::integer)`,
-      billId,
-      toInt(it.OtherChId),
-      toNum(it.Qty) ?? 1,
-      toNum(it.Amount) ?? 0,
-      tenant.hospitalId
+      `INSERT INTO "outdoorbilldtl" ("OutBillId","OtherChId","Qty","Amount","hospital_id") VALUES ${placeholders.join(',')}`,
+      ...itemParams
     )
   }
 
   if (body.paymentMethods !== undefined) {
     const pmStr = typeof body.paymentMethods === 'string' ? body.paymentMethods : JSON.stringify(body.paymentMethods)
-    await prisma.$executeRaw`UPDATE "outdoorbillmst" SET "paymentMethods" = ${pmStr} WHERE "OutBillId" = ${billId} AND "hospital_id" = ${tenant.hospitalId}`
+    let firstType: number | null = null
     try {
       const parsed = JSON.parse(pmStr) as Array<{ type?: unknown }>
-      const firstType = Number(parsed[0]?.type)
-      if (Number.isInteger(firstType) && firstType >= 0) {
-        await prisma.$executeRaw`UPDATE "outdoorbillmst" SET "PaymentType" = ${firstType} WHERE "OutBillId" = ${billId} AND "hospital_id" = ${tenant.hospitalId}`
-      }
+      const n = Number(parsed[0]?.type)
+      if (Number.isInteger(n) && n >= 0) firstType = n
     } catch { /* ignore */ }
+    await prisma.$executeRaw`
+      UPDATE "outdoorbillmst"
+         SET "paymentMethods" = ${pmStr},
+             "PaymentType" = COALESCE(${firstType}, "PaymentType")
+       WHERE "OutBillId" = ${billId} AND "hospital_id" = ${tenant.hospitalId}
+    `
   }
 
   return NextResponse.json({ success: true, data: { OutBillId: billId } })

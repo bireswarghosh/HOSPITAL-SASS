@@ -23,7 +23,7 @@ export async function GET(request: NextRequest) {
 
   const { searchParams } = new URL(request.url)
   const page = Math.max(1, parseInt(searchParams.get('page') ?? '1', 10) || 1)
-  const limit = Math.min(10000, Math.max(1, parseInt(searchParams.get('limit') ?? '100', 10) || 100))
+  const limit = Math.min(1000, Math.max(1, parseInt(searchParams.get('limit') ?? '100', 10) || 100))
   const offset = (page - 1) * limit
 
   const singleDate = toISODateString(searchParams.get('date'))

@@ -49,6 +49,10 @@ Every high-volume multi-tenant table MUST filter by `hospital_id` first, followe
 2. **No N+1 Queries:** Always batch with `IN (...)` or `LEFT JOIN` + `GROUP BY` (never query inside a `for` loop).
 3. **Mandatory Pagination:** Every list API must enforce `page` + `limit` (default `50–100`, max `500` or explicit export cap).
 4. **Strict `hospital_id` Isolation:** Every `GET`, `POST`, `PUT`, `DELETE` must scope by `tenant.hospitalId` (`OR hospital_id IS NULL` is forbidden on tenant-owned masters and transactions).
+5. **1-vCPU / Low-RAM VPS Readiness:**
+   - Batch all multi-item inserts (`INSERT INTO ... VALUES (...),(...)`) instead of `for` loops over DB queries.
+   - Cap list query limits (`<= 500–1000` rows per request) so memory stays flat on 1 vCPU / 1–2 GB RAM VPS instances.
+   - Keep `connection_limit` bounded (e.g. `5–10` per Node process) via PgBouncer / pooled `DATABASE_URL`.
 
 ---
 
