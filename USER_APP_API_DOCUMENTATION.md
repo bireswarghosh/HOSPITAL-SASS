@@ -299,8 +299,6 @@ curl -X POST "https://appstromate.vercel.app/api/v1/patient-auth/signout" \
 
 ---
 
----
-
 ## Module 2: Ambulance (Phase 2)
 
 All Ambulance User App endpoints require `Authorization: Bearer <ACCESS_TOKEN>` and are automatically scoped to the patient's home hospital (`hospital_id`).
@@ -415,8 +413,6 @@ curl -X GET "https://appstromate.vercel.app/api/v1/patient/bookings/ambulance/1/
 
 ---
 
----
-
 ## Module 3: Nursing Care (Phase 3)
 
 All Nursing Care User App endpoints require `Authorization: Bearer <ACCESS_TOKEN>` and are automatically scoped to the patient's home hospital (`hospital_id`).
@@ -488,59 +484,486 @@ curl -X GET "https://appstromate.vercel.app/api/v1/patient/records?tab=nursing" 
 
 ---
 
----
-
 ## Module 4: Diagnostic Bookings (Phase 4)
 
-- `GET /api/v1/patient/diagnostic-tests` — List hospital-scoped diagnostic tests (returns `id` / `TestId`, `name`, `code`, `rate`)
-- `POST /api/v1/patient/check-distance` — Check if patient coordinates (`lat`, `lng`) are within the 5 km home collection / home delivery radius
-- `POST /api/v1/patient/bookings/diagnostic` — Book a diagnostic test (`test_id`, `appointment_date`, `appointment_time`, `collection_type`: `center_visit` | `home_collection`, `address`)
-- `GET /api/v1/patient/records?tab=diagnostic` — My diagnostic bookings
+All Diagnostic endpoints require `Authorization: Bearer <ACCESS_TOKEN>` and are automatically scoped to the patient's home hospital (`hospital_id`).
+
+---
+
+### 1. List Diagnostic Tests
+Returns the hospital's active diagnostic test master (`tests[]`), never another tenant's rows.
+
+- **Endpoint:** `GET /api/v1/patient/diagnostic-tests`
+- **Query:** optional `?hospital_id=1` (defaults to the patient's home hospital)
+- **Auth:** `Authorization: Bearer <ACCESS_TOKEN>`
+
+```bash
+curl -X GET "https://appstromate.vercel.app/api/v1/patient/diagnostic-tests" \
+  -H "Authorization: Bearer <ACCESS_TOKEN>" \
+  -H "Accept: application/json"
+```
+
+**Success Response (`200 OK`):**
+```json
+{
+  "success": true,
+  "tests": [
+    {
+      "id": 12,
+      "name": "Complete Blood Count (CBC)",
+      "code": "CBC",
+      "rate": 350,
+      "delivery": "Same Day",
+      "deliveryAfter": 6,
+      "subDepartmentId": 4
+    },
+    {
+      "id": 27,
+      "name": "Lipid Profile",
+      "code": "LIPID",
+      "rate": 600,
+      "delivery": "Next Day",
+      "deliveryAfter": 24,
+      "subDepartmentId": 4
+    }
+  ]
+}
+```
+
+---
+
+### 2. Check 5 km Home Collection Radius
+Validates the patient's GPS coordinates against the hospital's home-collection / home-delivery radius before a `home_collection` booking is allowed.
+
+- **Endpoint:** `POST /api/v1/patient/check-distance`
+- **Auth:** `Authorization: Bearer <ACCESS_TOKEN>`
+- **Required Fields:** `lat`, `lng`
+- **Optional Fields:** `hospital_id`
+
+```bash
+curl -X POST "https://appstromate.vercel.app/api/v1/patient/check-distance" \
+  -H "Authorization: Bearer <ACCESS_TOKEN>" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "lat": 22.5726,
+    "lng": 88.3639
+  }'
+```
+
+**Success Response (`200 OK`) — inside radius:**
+```json
+{
+  "success": true,
+  "data": {
+    "distance_km": 3.42,
+    "max_radius_km": 5,
+    "is_allowed": true,
+    "hospital_location": {
+      "lat": 22.5534,
+      "lng": 88.3108,
+      "address": "13/3, Circular 2nd Bye Lane, Kona Expressway, Shibpur, Howrah-711102"
+    },
+    "message": "Address is within 3.42 km (Service radius limit: 5 km). Home service is available!"
+  }
+}
+```
+
+**Success Response (`200 OK`) — outside radius:**
+```json
+{
+  "success": true,
+  "data": {
+    "distance_km": 12.87,
+    "max_radius_km": 5,
+    "is_allowed": false,
+    "hospital_location": {
+      "lat": 22.5534,
+      "lng": 88.3108,
+      "address": "13/3, Circular 2nd Bye Lane, Kona Expressway, Shibpur, Howrah-711102"
+    },
+    "message": "Address is 12.87 km away, which exceeds our 5 km doorstep radius. Please choose Hospital / Center Visit."
+  }
+}
+```
+
+---
+
+### 3. Book Diagnostic Test
+Creates a `pending` row in `diagnostic_bookings` with the master `rate` (never a client-supplied amount). The lab confirms the slot afterwards.
+
+- **Endpoint:** `POST /api/v1/patient/bookings/diagnostic`
+- **Auth:** `Authorization: Bearer <ACCESS_TOKEN>`
+- **Required Fields:** `test_id`, `appointment_date` (`YYYY-MM-DD`, today or future)
+- **Optional Fields:** `appointment_time` (`HH:mm`), `collection_type` (`center_visit` default | `home_collection`), `address` (required when `collection_type = home_collection`)
 
 ```bash
 curl -X POST "https://appstromate.vercel.app/api/v1/patient/bookings/diagnostic" \
   -H "Authorization: Bearer <ACCESS_TOKEN>" \
   -H "Content-Type: application/json" \
   -d '{
-    "test_id": 1,
+    "test_id": 12,
     "appointment_date": "2026-12-10",
     "appointment_time": "09:30",
-    "collection_type": "center_visit"
+    "collection_type": "home_collection",
+    "address": "14B Park Street, Kolkata 700016"
   }'
+```
+
+**Success Response (`201 Created`):**
+```json
+{
+  "success": true,
+  "message": "Complete Blood Count (CBC) booked successfully",
+  "booking": {
+    "id": 311,
+    "test_id": 12,
+    "status": "pending",
+    "appointment_date": "2026-12-10T00:00:00.000Z",
+    "appointment_time": "1970-01-01T09:30:00.000Z"
+  }
+}
+```
+
+> `appointment_time` is a time-only value stored as a `DateTime`; the app should read only the `HH:mm` part.
+
+**Error Responses:**
+| Status | Body `message` | Cause |
+|---|---|---|
+| `400` | `Test and appointment date are required` | `test_id` / `appointment_date` missing or invalid |
+| `400` | `Collection address is required` | `collection_type = home_collection` without `address` |
+| `400` | `Date cannot be in the past` | `appointment_date` before today |
+| `404` | `Test not found` | Test id not in this hospital's active master |
+| `401` | `Not signed in` | Missing / expired Bearer token |
+
+---
+
+### 4. My Diagnostic Bookings
+Returns the signed-in patient's diagnostic bookings, newest first.
+
+- **Endpoint:** `GET /api/v1/patient/records?tab=diagnostic`
+- **Auth:** `Authorization: Bearer <ACCESS_TOKEN>`
+
+```bash
+curl -X GET "https://appstromate.vercel.app/api/v1/patient/records?tab=diagnostic" \
+  -H "Authorization: Bearer <ACCESS_TOKEN>" \
+  -H "Accept: application/json"
+```
+
+**Success Response (`200 OK`):**
+```json
+{
+  "success": true,
+  "tab": "diagnostic",
+  "data": [
+    {
+      "id": 311,
+      "test_id": 12,
+      "patient_id": 140,
+      "hospital_id": 1,
+      "name": "Akash",
+      "phone": "9876543210",
+      "status": "confirmed",
+      "collection_type": "home_collection",
+      "collection_address": "14B Park Street, Kolkata 700016",
+      "total_rate": 350,
+      "advance_amount": 350,
+      "due_amount": 0,
+      "razorpay_order_id": "order_xxx",
+      "razorpay_payment_id": "pay_xxx",
+      "receipt_no": null,
+      "case_entry_id": null,
+      "case_entry_status": null,
+      "booking_date": "2026-12-08T10:12:45.000Z",
+      "appointment_date": "2026-12-10T00:00:00.000Z",
+      "appointment_time": "1970-01-01T09:30:00.000Z",
+      "diagnostic_prescription": null
+    }
+  ]
+}
 ```
 
 ---
 
 ## Module 5: Health Packages (Phase 5)
 
-- `GET /api/v1/patient/health-packages?type=normal` or `?type=diagnostic` — List hospital-scoped health packages (filter by `normal` or `diagnostic`)
-- `POST /api/v1/patient/bookings/package` — Purchase/book a health package (`package_id`, `payment_method`, `notes`)
-- `GET /api/v1/patient/records?tab=packages` — My package purchases
+All Health Package endpoints require `Authorization: Bearer <ACCESS_TOKEN>` and are hospital-scoped.
+
+---
+
+### 1. List Health Packages
+Returns the hospital's active packages with their included services.
+
+- **Endpoint:** `GET /api/v1/patient/health-packages`
+- **Query:** `?type=normal` or `?type=diagnostic` (omit for all), optional `?hospital_id=1`
+- **Auth:** `Authorization: Bearer <ACCESS_TOKEN>`
+
+```bash
+curl -X GET "https://appstromate.vercel.app/api/v1/patient/health-packages?type=normal" \
+  -H "Authorization: Bearer <ACCESS_TOKEN>" \
+  -H "Accept: application/json"
+```
+
+**Success Response (`200 OK`):**
+```json
+{
+  "success": true,
+  "packages": [
+    {
+      "id": 5,
+      "packageName": "Full Body Health Checkup",
+      "packagePrice": 2499,
+      "packageDescription": "Complete preventive screening for adults.",
+      "packageType": "normal",
+      "packageImage": "/uploads/packages/full-body.png",
+      "services": [
+        {
+          "id": 18,
+          "serviceName": "CBC",
+          "serviceDescription": "Complete blood count"
+        },
+        {
+          "id": 19,
+          "serviceName": "Lipid Profile",
+          "serviceDescription": "Cholesterol panel"
+        }
+      ]
+    }
+  ]
+}
+```
+
+---
+
+### 2. Book Health Package
+Creates a `pending` purchase in `appointment_booking_app_package_purchases`. The amount is always the master `packagePrice`.
+
+- **Endpoint:** `POST /api/v1/patient/bookings/package`
+- **Auth:** `Authorization: Bearer <ACCESS_TOKEN>`
+- **Required Fields:** `package_id`
+- **Optional Fields:** `payment_method` (`Cash` default | `UPI` | `Card` | `Online`), `notes`
 
 ```bash
 curl -X POST "https://appstromate.vercel.app/api/v1/patient/bookings/package" \
   -H "Authorization: Bearer <ACCESS_TOKEN>" \
   -H "Content-Type: application/json" \
   -d '{
-    "package_id": 1,
+    "package_id": 5,
     "payment_method": "UPI",
     "notes": "Morning fasting slot"
   }'
+```
+
+**Success Response (`201 Created`):**
+```json
+{
+  "success": true,
+  "message": "Full Body Health Checkup booked successfully",
+  "booking": {
+    "id": 64,
+    "purchaseAmount": 2499,
+    "paymentStatus": "pending",
+    "purchaseDate": "2026-12-08T10:20:11.000Z"
+  }
+}
+```
+
+**Error Responses:**
+| Status | Body `message` |
+|---|---|
+| `400` | `Package is required` |
+| `404` | `Package not found` |
+| `409` | `This package is no longer available` |
+
+---
+
+### 3. My Package Purchases
+- **Endpoint:** `GET /api/v1/patient/records?tab=packages`
+- **Auth:** `Authorization: Bearer <ACCESS_TOKEN>`
+
+```bash
+curl -X GET "https://appstromate.vercel.app/api/v1/patient/records?tab=packages" \
+  -H "Authorization: Bearer <ACCESS_TOKEN>" \
+  -H "Accept: application/json"
+```
+
+**Success Response (`200 OK`):**
+```json
+{
+  "success": true,
+  "tab": "packages",
+  "purchases": [
+    {
+      "id": 64,
+      "packageId": 5,
+      "hospital_id": 1,
+      "package": {
+        "packageName": "Full Body Health Checkup",
+        "packageType": "normal"
+      },
+      "purchaseAmount": 2499,
+      "paymentMethod": "UPI",
+      "paymentStatus": "paid",
+      "notes": "Morning fasting slot",
+      "purchaseDate": "2026-12-08T10:20:11.000Z"
+    }
+  ]
+}
 ```
 
 ---
 
 ## Module 6: Prescription Delivery (Phase 6)
 
-- `GET /api/v1/patient/prescription-deliveries` — List my prescription delivery requests
-- `POST /api/v1/patient/prescription-deliveries` — Create delivery request (`multipart/form-data`: `delivery_type`, `home_delivery_location`, `home_delivery_address`, `prescription_image`)
+All Prescription Delivery endpoints require `Authorization: Bearer <ACCESS_TOKEN>`.
+
+---
+
+### 1. My Prescription Deliveries
+Returns the signed-in patient's own delivery requests, newest first (max 100).
+
+- **Endpoint:** `GET /api/v1/patient/prescription-deliveries`
+- **Auth:** `Authorization: Bearer <ACCESS_TOKEN>`
+
+```bash
+curl -X GET "https://appstromate.vercel.app/api/v1/patient/prescription-deliveries" \
+  -H "Authorization: Bearer <ACCESS_TOKEN>" \
+  -H "Accept: application/json"
+```
+
+**Success Response (`200 OK`):**
+```json
+{
+  "success": true,
+  "deliveries": [
+    {
+      "id": 21,
+      "delivery_type": "home_delivery",
+      "home_delivery_location": "Park Street",
+      "home_delivery_address": "14B Park Street, Kolkata 700016",
+      "status": "pending",
+      "createdAt": "2026-12-08T10:31:02.000Z",
+      "prescription_image": "/uploads/prescriptions/rx-1723100000000-123.png"
+    }
+  ]
+}
+```
+
+---
+
+### 2. Request Prescription Delivery
+Accepts `multipart/form-data` (not JSON).
+
+- **Endpoint:** `POST /api/v1/patient/prescription-deliveries`
+- **Auth:** `Authorization: Bearer <ACCESS_TOKEN>`
+- **Form Fields (required):** `name`, `phone_number`
+- **Form Fields (delivery type):** `delivery_type` = `home_delivery` (default) | `hospital_pickup`
+- **Form Fields (required for `home_delivery`):** `home_delivery_location`, `home_delivery_address`
+- **File (optional):** `prescription_image` — `jpeg` / `jpg` / `png` / `pdf`, max **5 MB**
+
+```bash
+curl -X POST "https://appstromate.vercel.app/api/v1/patient/prescription-deliveries" \
+  -H "Authorization: Bearer <ACCESS_TOKEN>" \
+  -F "name=Akash" \
+  -F "phone_number=9876543210" \
+  -F "delivery_type=home_delivery" \
+  -F "home_delivery_location=Park Street" \
+  -F "home_delivery_address=14B Park Street, Kolkata 700016" \
+  -F "prescription_image=@./prescription.png"
+```
+
+**Success Response (`201 Created`):**
+```json
+{
+  "success": true,
+  "message": "Prescription delivery requested",
+  "delivery": {
+    "id": 21,
+    "delivery_type": "home_delivery",
+    "status": "pending",
+    "createdAt": "2026-12-08T10:31:02.000Z",
+    "prescription_image": "/uploads/prescriptions/rx-1723100000000-123.png"
+  }
+}
+```
+
+**Error Responses:**
+| Status | Body `message` |
+|---|---|
+| `400` | `Name and phone number are required` |
+| `400` | `Invalid delivery type` |
+| `400` | `Location and address are required for home delivery` |
+| `400` | `File must be at most 5 MB` / unsupported file type |
 
 ---
 
 ## Module 7: Medicine Reminders (Phase 7)
 
-- `GET /api/v1/patient/medicine-reminders` — List my reminders
-- `POST /api/v1/patient/medicine-reminders` — Create reminder (`medicine_name`, `dosage`, `frequency`, `times`, `start_date`, `end_date`, `notes`, `active`)
+All Medicine Reminder endpoints require `Authorization: Bearer <ACCESS_TOKEN>`. Every reminder is stamped with the patient's `hospital_id`.
+
+**Validation rules**
+- `medicine_name` — required, max 150 chars
+- `dosage` — optional, max 100 chars
+- `frequency` — `daily` | `weekly` | `custom` (default `daily`)
+- `days` — required for `weekly` (any of `mon tue wed thu fri sat sun`)
+- `times` — **1 to 10** entries, each `HH:mm` (24-hour). Returned sorted.
+- `start_date` / `end_date` — `YYYY-MM-DD`, `end_date` cannot precede `start_date`
+- `notes` — optional, max 300 chars
+
+---
+
+### 1. List Medicine Reminders
+- **Endpoint:** `GET /api/v1/patient/medicine-reminders`
+- **Query:** optional `?active=true` or `?active=false`
+- **Auth:** `Authorization: Bearer <ACCESS_TOKEN>`
+
+```bash
+curl -X GET "https://appstromate.vercel.app/api/v1/patient/medicine-reminders?active=true" \
+  -H "Authorization: Bearer <ACCESS_TOKEN>" \
+  -H "Accept: application/json"
+```
+
+**Success Response (`200 OK`):**
+```json
+{
+  "success": true,
+  "count": 1,
+  "reminders": [
+    {
+      "id": 9,
+      "patient_id": 140,
+      "medicine_name": "Metformin",
+      "dosage": "500 mg",
+      "frequency": "daily",
+      "days": [],
+      "times": ["08:00", "20:00"],
+      "start_date": "2026-12-03",
+      "end_date": "2026-12-31",
+      "notes": "After food",
+      "active": true,
+      "created_by": "patient",
+      "created_at": "2026-12-03T06:10:00.000Z",
+      "updated_at": "2026-12-03T06:10:00.000Z",
+      "logs": [
+        {
+          "id": 44,
+          "scheduled_for": "2026-12-08T08:00:00.000Z",
+          "status": "taken",
+          "taken_at": "2026-12-08T08:03:12.000Z",
+          "note": "after food"
+        }
+      ]
+    }
+  ]
+}
+```
+
+> `logs` contains only the **last 7 days** of dose history (newest first).
+
+---
+
+### 2. Create Medicine Reminder
+- **Endpoint:** `POST /api/v1/patient/medicine-reminders`
+- **Auth:** `Authorization: Bearer <ACCESS_TOKEN>`
 
 ```bash
 curl -X POST "https://appstromate.vercel.app/api/v1/patient/medicine-reminders" \
@@ -552,55 +975,421 @@ curl -X POST "https://appstromate.vercel.app/api/v1/patient/medicine-reminders" 
     "frequency": "daily",
     "times": ["08:00", "20:00"],
     "start_date": "2026-12-03",
+    "end_date": "2026-12-31",
     "notes": "After food",
     "active": true
   }'
+```
+
+**Weekly example body:** `"frequency": "weekly", "days": ["mon", "wed", "fri"]`
+
+**Success Response (`201 Created`):**
+```json
+{
+  "success": true,
+  "message": "Medicine reminder saved. You will be notified at the times you set.",
+  "reminder": {
+    "id": 9,
+    "patient_id": 140,
+    "medicine_name": "Metformin",
+    "dosage": "500 mg",
+    "frequency": "daily",
+    "days": [],
+    "times": ["08:00", "20:00"],
+    "start_date": "2026-12-03",
+    "end_date": "2026-12-31",
+    "notes": "After food",
+    "active": true,
+    "created_by": "patient",
+    "created_at": "2026-12-03T06:10:00.000Z",
+    "updated_at": "2026-12-03T06:10:00.000Z"
+  }
+}
+```
+
+---
+
+### 3. Update / Pause a Reminder
+Partial update — send only the fields that change. `{ "active": false }` pauses the reminder without deleting its dose history.
+
+- **Endpoint:** `PATCH /api/v1/patient/medicine-reminders/{id}`
+- **Auth:** `Authorization: Bearer <ACCESS_TOKEN>`
+
+```bash
+curl -X PATCH "https://appstromate.vercel.app/api/v1/patient/medicine-reminders/9" \
+  -H "Authorization: Bearer <ACCESS_TOKEN>" \
+  -H "Content-Type: application/json" \
+  -d '{ "active": false }'
+```
+
+**Success Response (`200 OK`):**
+```json
+{
+  "success": true,
+  "message": "Reminder updated",
+  "reminder": {
+    "id": 9,
+    "patient_id": 140,
+    "medicine_name": "Metformin",
+    "dosage": "500 mg",
+    "frequency": "daily",
+    "days": [],
+    "times": ["08:00", "20:00"],
+    "start_date": "2026-12-03",
+    "end_date": "2026-12-31",
+    "notes": "After food",
+    "active": false,
+    "created_by": "patient",
+    "created_at": "2026-12-03T06:10:00.000Z",
+    "updated_at": "2026-12-08T10:45:00.000Z"
+  }
+}
+```
+
+---
+
+### 4. Delete a Reminder
+- **Endpoint:** `DELETE /api/v1/patient/medicine-reminders/{id}`
+- **Auth:** `Authorization: Bearer <ACCESS_TOKEN>`
+
+```bash
+curl -X DELETE "https://appstromate.vercel.app/api/v1/patient/medicine-reminders/9" \
+  -H "Authorization: Bearer <ACCESS_TOKEN>"
+```
+
+**Success Response (`200 OK`):**
+```json
+{
+  "success": true,
+  "message": "Reminder deleted"
+}
+```
+
+> Dose history rows are removed by the foreign-key cascade.
+
+---
+
+### 5. Record a Dose
+- **Endpoint:** `POST /api/v1/patient/medicine-reminders/{id}/log`
+- **Auth:** `Authorization: Bearer <ACCESS_TOKEN>`
+- **Fields:** `status` = `taken` (default) | `skipped` | `snoozed`, `scheduled_for` (ISO date-time), `note` (max 200 chars)
+
+```bash
+curl -X POST "https://appstromate.vercel.app/api/v1/patient/medicine-reminders/9/log" \
+  -H "Authorization: Bearer <ACCESS_TOKEN>" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "status": "taken",
+    "scheduled_for": "2026-12-08T08:00:00",
+    "note": "after food"
+  }'
+```
+
+**Success Response (`201 Created`):**
+```json
+{
+  "success": true,
+  "message": "Dose marked taken",
+  "log": {
+    "id": 44,
+    "reminder_id": 9,
+    "scheduled_for": "2026-12-08T08:00:00.000Z",
+    "status": "taken",
+    "taken_at": "2026-12-08T08:03:12.000Z",
+    "note": "after food",
+    "created_at": "2026-12-08T08:03:12.000Z"
+  }
+}
+```
+
+---
+
+### 6. Dose History (Last 30 Logs)
+- **Endpoint:** `GET /api/v1/patient/medicine-reminders/{id}/log`
+- **Auth:** `Authorization: Bearer <ACCESS_TOKEN>`
+
+```bash
+curl -X GET "https://appstromate.vercel.app/api/v1/patient/medicine-reminders/9/log" \
+  -H "Authorization: Bearer <ACCESS_TOKEN>" \
+  -H "Accept: application/json"
+```
+
+**Success Response (`200 OK`):**
+```json
+{
+  "success": true,
+  "logs": [
+    {
+      "id": 44,
+      "reminder_id": 9,
+      "scheduled_for": "2026-12-08T08:00:00.000Z",
+      "status": "taken",
+      "taken_at": "2026-12-08T08:03:12.000Z",
+      "note": "after food",
+      "created_at": "2026-12-08T08:03:12.000Z"
+    }
+  ]
+}
 ```
 
 ---
 
 ## Module 8: Blood Availability & App Banners (Phase 8)
 
-- `GET /api/v1/patient/blood-availability?stateCode=19&districtCode=342&bloodGroup=all` — Live blood bank stock
-- `GET /api/v1/patient/app-banners` — Active home-screen banners for the patient's hospital
+All endpoints require `Authorization: Bearer <ACCESS_TOKEN>`.
 
 ---
 
+### 1. Blood Availability Districts
+Live district list from the Government of India **eRaktKosh** service for the selected state.
+
+- **Endpoint:** `GET /api/v1/patient/blood-availability/districts?stateCode=19`
+- **Auth:** `Authorization: Bearer <ACCESS_TOKEN>`
+
+```bash
+curl -X GET "https://appstromate.vercel.app/api/v1/patient/blood-availability/districts?stateCode=19" \
+  -H "Authorization: Bearer <ACCESS_TOKEN>" \
+  -H "Accept: application/json"
+```
+
+**Success Response (`200 OK`):**
+```json
+{
+  "success": true,
+  "data": [
+    { "id": "342", "name": "Kolkata" },
+    { "id": "344", "name": "Howrah" }
+  ]
+}
+```
+
 ---
 
-## Module 9: Payments & All History (Phase 9)
+### 2. Blood Availability (Live Stock)
+Proxy to eRaktKosh live stock search. Results are cached for **60 seconds**.
 
-- `GET /api/v1/patient/doctors` — List hospital-scoped doctors with `online_rate`, `offline_rate`, `canBookOnline` (`online_rate > 0`), `canBookOffline` (`offline_rate > 0`), `schedule` (`telemedicine_schedule`), `speciality`, `qualification`, `photo`
-- `POST /api/v1/patient/bookings/appointment` — Book doctor appointment (`doctor_id`, `appointment_type`: `"video" | "clinic"`, `date`, `time`, `problem`). Rejects `video` if `online_rate <= 0` and rejects `clinic` if `offline_rate <= 0`.
-- `POST /api/v1/patient/payments/create-order` — Create a Razorpay order for any booking (`booking_type`: `"ambulance" | "nursing" | "diagnostic" | "package" | "appointment"`, `booking_id`, optional `amount`). Uses the booking's `hospital_id` Razorpay credentials.
-- `POST /api/v1/patient/payments/verify` — Verify Razorpay HMAC signature (`payment_method`: `"razorpay"`, `razorpay_order_id`, `razorpay_payment_id`, `razorpay_signature`) OR mark `"cash"` (`payment_method`: `"cash"`). Confirms the booking and notifies the hospital admin.
-- `GET /api/v1/patient/records?tab=all` — Unified **All History** endpoint returning `appointments`, `diagnostic`, `packages`, `nursing`, `ambulance`, and `prescriptions` together (in addition to per-module tabs).
+- **Endpoint:** `GET /api/v1/patient/blood-availability`
+- **Query:** `stateCode` (default `19`), `districtCode` (default `-1`), `bloodGroup` (default `all`; accepts `11`–`18`, `22`, `23`), `bloodComponent` (default `11`)
+- **Auth:** `Authorization: Bearer <ACCESS_TOKEN>`
+
+```bash
+curl -X GET "https://appstromate.vercel.app/api/v1/patient/blood-availability?stateCode=19&districtCode=342&bloodGroup=all" \
+  -H "Authorization: Bearer <ACCESS_TOKEN>" \
+  -H "Accept: application/json"
+```
+
+**Success Response (`200 OK`):**
+```json
+{
+  "success": true,
+  "data": [
+    {
+      "id": "WB01234",
+      "name": "Central Blood Bank",
+      "address": "12 Park Street, Kolkata, West Bengal - 700016",
+      "phone": "033-22223333",
+      "email": "info@centralbloodbank.org",
+      "type": "Government",
+      "available": true,
+      "availabilityText": "APos: 12 BPos: 8 OPos: 5 ABPos: 3 ANeg: 1 BNeg: 0 ONeg: 2 ABNeg: 0",
+      "counts": {
+        "APos": 12,
+        "BPos": 8,
+        "OPos": 5,
+        "ABPos": 3,
+        "ANeg": 1,
+        "BNeg": 0,
+        "ONeg": 2,
+        "ABNeg": 0
+      },
+      "updatedAt": "2026-12-08T09:55:00.000Z",
+      "category": "Government"
+    }
+  ],
+  "meta": {
+    "stateCode": "19",
+    "districtCode": "342",
+    "bloodGroup": "all",
+    "bloodComponent": "11",
+    "count": 1,
+    "fetchedAt": "2026-12-08T10:50:12.000Z",
+    "cached": false
+  }
+}
+```
+
+**Error Responses:**
+| Status | Body `message` | Cause |
+|---|---|---|
+| `400` | `Invalid blood group` / `Invalid blood component` / `Invalid state or district` | Bad query values |
+| `502` | `eRaktKosh returned 5xx` or upstream error text | Government service unreachable |
+
+---
+
+### 3. App Home Banners
+Active banners for the patient's hospital, ordered by `sort_order`.
+
+- **Endpoint:** `GET /api/v1/patient/app-banners`
+- **Auth:** `Authorization: Bearer <ACCESS_TOKEN>`
+
+```bash
+curl -X GET "https://appstromate.vercel.app/api/v1/patient/app-banners" \
+  -H "Authorization: Bearer <ACCESS_TOKEN>" \
+  -H "Accept: application/json"
+```
+
+**Success Response (`200 OK`):**
+```json
+{
+  "success": true,
+  "banners": [
+    {
+      "id": 3,
+      "title": "Free Health Checkup Camp",
+      "description": "Book your slot for 12th December",
+      "image_url": "/uploads/banners/camp.png",
+      "sort_order": 1
+    }
+  ]
+}
+```
+
+---
+
+## Module 9: Doctor Appointments, Payments & All History (Phase 9)
+
+All endpoints require `Authorization: Bearer <ACCESS_TOKEN>`.
+
+---
+
+### 1. List Doctors
+Returns the hospital roster with public fields only (`online_rate`, `offline_rate`, booking flags, schedule, photo).
+
+- **Endpoint:** `GET /api/v1/patient/doctors`
+- **Query:** optional `?hospital_id=1`
+- **Auth:** `Authorization: Bearer <ACCESS_TOKEN>`
+
+```bash
+curl -X GET "https://appstromate.vercel.app/api/v1/patient/doctors" \
+  -H "Authorization: Bearer <ACCESS_TOKEN>" \
+  -H "Accept: application/json"
+```
+
+**Success Response (`200 OK`):**
+```json
+{
+  "success": true,
+  "doctors": [
+    {
+      "id": 1,
+      "doctor_name": "Dr. A. K. Roy",
+      "qualification": "MBBS, MD (Medicine)",
+      "speciality": "General Medicine",
+      "online_rate": 500,
+      "offline_rate": 700,
+      "canBookOnline": true,
+      "canBookOffline": true,
+      "schedule": {
+        "mon": ["10:00-13:00"],
+        "wed": ["17:00-20:00"]
+      },
+      "on_call": "Yes",
+      "experience": "12 years",
+      "area_of_expertise": "Diabetes, Hypertension",
+      "legacy_doctor_id": 2742,
+      "photo": "/api/v1/patient/doctors/1/photo?token=<ACCESS_TOKEN>",
+      "photo_url": "/api/v1/patient/doctors/1/photo?token=<ACCESS_TOKEN>",
+      "image": "/api/v1/patient/doctors/1/photo?token=<ACCESS_TOKEN>",
+      "hasPhoto": true,
+      "isOnlineVideo": true
+    }
+  ],
+  "total": 1,
+  "onlineVideoCount": 1
+}
+```
+
+> `canBookOnline` = `online_rate > 0`, `canBookOffline` = `offline_rate > 0`. Hide the video button when `canBookOnline` is `false`.
+
+---
+
+### 2. Book Doctor Appointment
+Books a `video` or `clinic` visit for the signed-in patient and creates the video meeting automatically for online visits.
+
+- **Endpoint:** `POST /api/v1/patient/bookings/appointment`
+- **Auth:** `Authorization: Bearer <ACCESS_TOKEN>`
+- **Required Fields:** `doctor_id`, `appointment_type` (`video` | `clinic`), `date` (`YYYY-MM-DD`, today or future), `time` (`HH:mm`)
+- **Optional Fields:** `problem` (max 255 chars)
+
+```bash
+curl -X POST "https://appstromate.vercel.app/api/v1/patient/bookings/appointment" \
+  -H "Authorization: Bearer <ACCESS_TOKEN>" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "doctor_id": 1,
+    "appointment_type": "video",
+    "date": "2026-12-12",
+    "time": "11:30",
+    "problem": "Recurring fever for 3 days"
+  }'
+```
+
+**Success Response (`201 Created`):**
+```json
+{
+  "success": true,
+  "message": "Appointment booked successfully",
+  "appointment": {
+    "id": 912,
+    "date": "2026-12-12T00:00:00.000Z",
+    "time": "11:30",
+    "status": "pending",
+    "appointment_type": "video",
+    "booking_price": 500
+  }
+}
+```
+
+**Error Responses:**
+| Status | Body `message` |
+|---|---|
+| `400` | `doctor_id, appointment_type, date and time are required` |
+| `400` | `Appointment date cannot be in the past` |
+| `400` | `This doctor is currently not accepting appointments` |
+| `400` | `Online video consultation is not available for this doctor (online rate is 0)` |
+| `400` | `Offline OPD visit is not available for this doctor (offline rate is 0)` |
+| `404` | `Doctor not found` |
+
+---
+
+### 3. Create Razorpay Order
+Creates a Razorpay order for any booking, using the **booking's hospital** Razorpay credentials.
+
+- **Endpoint:** `POST /api/v1/patient/payments/create-order`
+- **Auth:** `Authorization: Bearer <ACCESS_TOKEN>`
+- **Required Fields:** `booking_type` (`ambulance` | `nursing` | `diagnostic` | `package` | `appointment`), `booking_id`
+- **Optional Fields:** `amount` (positive override; otherwise auto-computed from the booking)
 
 ```bash
 curl -X POST "https://appstromate.vercel.app/api/v1/patient/payments/create-order" \
   -H "Authorization: Bearer <ACCESS_TOKEN>" \
   -H "Content-Type: application/json" \
   -d '{
-    "booking_type": "ambulance",
-    "booking_id": 1
+    "booking_type": "appointment",
+    "booking_id": 912
   }'
 ```
 
-```bash
-curl -X POST "https://appstromate.vercel.app/api/v1/patient/payments/verify" \
-  -H "Authorization: Bearer <ACCESS_TOKEN>" \
-  -H "Content-Type: application/json" \
-  -d '{
-    "booking_type": "ambulance",
-    "booking_id": 1,
-    "payment_method": "razorpay",
-    "razorpay_order_id": "order_xxx",
-    "razorpay_payment_id": "pay_xxx",
-    "razorpay_signature": "hmac_sha256_hex"
-  }'
-```
+**Auto-computed amount by booking type**
+| `booking_type` | Amount used |
+|---|---|
+| `ambulance` | `fare_amount` |
+| `nursing` | package `advance_booking_price`, else package `price` |
+| `diagnostic` | `due_amount`, else `total_rate` |
+| `package` | `purchaseAmount` |
+| `appointment` | `booking_price` |
 
-**Create Order Response (`200 OK`):**
+**Success Response (`200 OK`):**
 ```json
 {
   "success": true,
@@ -614,7 +1403,41 @@ curl -X POST "https://appstromate.vercel.app/api/v1/patient/payments/verify" \
 }
 ```
 
-**Verify Payment Response (`200 OK`):**
+**Error Responses:**
+| Status | Body `message` |
+|---|---|
+| `400` | `booking_type must be one of: ambulance, nursing, diagnostic, package, appointment` |
+| `400` | `Valid booking_id is required` |
+| `400` | `Booking amount is not set yet; provide a positive amount or wait for admin fare assignment` |
+| `400` | `Razorpay payment gateway is not configured for this hospital` |
+| `404` | `<Type> booking not found` (booking belongs to another patient) |
+| `502` | Razorpay error description |
+
+---
+
+### 4. Verify Razorpay Payment (or Cash)
+Verifies the HMAC-SHA256 signature, or records a **cash** choice (`cash_pending`), then notifies the hospital dashboard.
+
+- **Endpoint:** `POST /api/v1/patient/payments/verify`
+- **Auth:** `Authorization: Bearer <ACCESS_TOKEN>`
+- **Required (Razorpay):** `booking_type`, `booking_id`, `payment_method: "razorpay"`, `razorpay_order_id`, `razorpay_payment_id`, `razorpay_signature`
+- **Required (Cash):** `booking_type`, `booking_id`, `payment_method: "cash"`
+
+```bash
+curl -X POST "https://appstromate.vercel.app/api/v1/patient/payments/verify" \
+  -H "Authorization: Bearer <ACCESS_TOKEN>" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "booking_type": "ambulance",
+    "booking_id": 87,
+    "payment_method": "razorpay",
+    "razorpay_order_id": "order_xxx",
+    "razorpay_payment_id": "pay_xxx",
+    "razorpay_signature": "hmac_sha256_hex"
+  }'
+```
+
+**Success Response (`200 OK`) — Razorpay:**
 ```json
 {
   "success": true,
@@ -626,3 +1449,153 @@ curl -X POST "https://appstromate.vercel.app/api/v1/patient/payments/verify" \
   "transaction_id": "pay_xxx"
 }
 ```
+
+**Success Response (`200 OK`) — Cash:**
+```json
+{
+  "success": true,
+  "message": "Cash payment selected",
+  "booking_type": "ambulance",
+  "booking_id": 87,
+  "payment_status": "cash_pending",
+  "payment_method": "Cash",
+  "transaction_id": null
+}
+```
+
+**Error Responses:**
+| Status | Body `message` |
+|---|---|
+| `400` | `razorpay_order_id, razorpay_payment_id, and razorpay_signature are required` |
+| `400` | `Invalid payment signature` |
+| `400` | `Razorpay secret not configured` |
+| `404` | `<Type> booking not found` |
+
+---
+
+### 5. All History (Unified)
+Returns every booking type in one payload (each list capped at the latest 50 rows).
+
+- **Endpoint:** `GET /api/v1/patient/records?tab=all`
+- **Auth:** `Authorization: Bearer <ACCESS_TOKEN>`
+
+```bash
+curl -X GET "https://appstromate.vercel.app/api/v1/patient/records?tab=all" \
+  -H "Authorization: Bearer <ACCESS_TOKEN>" \
+  -H "Accept: application/json"
+```
+
+**Success Response (`200 OK`):**
+```json
+{
+  "success": true,
+  "tab": "all",
+  "history": {
+    "appointments": [
+      {
+        "id": 912,
+        "doctor": "Dr. A. K. Roy",
+        "appointment_type": "video",
+        "date": "2026-12-12T00:00:00.000Z",
+        "time": "11:30",
+        "status": "confirmed",
+        "booking_price": 500,
+        "payment_method": "Razorpay",
+        "transaction_id": "pay_xxx"
+      }
+    ],
+    "diagnostic": [
+      {
+        "id": 311,
+        "test_id": 12,
+        "appointment_date": "2026-12-10T00:00:00.000Z",
+        "collection_type": "home_collection",
+        "status": "confirmed",
+        "total_rate": 350,
+        "advance_amount": 350,
+        "due_amount": 0,
+        "razorpay_payment_id": "pay_xxx",
+        "case_entry_id": null
+      }
+    ],
+    "packages": [
+      {
+        "id": 64,
+        "package_id": 5,
+        "packageName": "Full Body Health Checkup",
+        "packageType": "normal",
+        "amount": 2499,
+        "payment_status": "paid",
+        "payment_method": "UPI",
+        "created_at": "2026-12-08T10:20:11.000Z"
+      }
+    ],
+    "nursing": [
+      {
+        "id": 33,
+        "package_name": "Post-operative Care",
+        "price": 3500,
+        "start_date": "2026-12-10T00:00:00.000Z",
+        "end_date": "2026-12-15T00:00:00.000Z",
+        "status": "confirmed",
+        "payment_status": "paid",
+        "payment_method": "Razorpay",
+        "assigned_nurse_name": "Sister Maya",
+        "assigned_nurse_phone": "9830011223"
+      }
+    ],
+    "ambulance": [
+      {
+        "id": 87,
+        "ambulance_name": "Ambulance ICU",
+        "pickup_area": "Park Street, Kolkata",
+        "destination_area": "Alipore, Kolkata",
+        "status": "completed",
+        "fare_amount": 1400,
+        "payment_status": "paid",
+        "payment_method": "Razorpay",
+        "transaction_id": "pay_xxx",
+        "driver_name": "Dipak Kumar",
+        "driver_phone": "9832778899",
+        "vehicle_number": "WB 12 CD 9012"
+      }
+    ],
+    "prescriptions": [
+      {
+        "id": 21,
+        "delivery_type": "home_delivery",
+        "home_delivery_location": "Park Street",
+        "status": "pending",
+        "prescription_image": "rx-1723100000000-123.png",
+        "createdAt": "2026-12-08T10:31:02.000Z"
+      }
+    ]
+  }
+}
+```
+
+---
+
+## Common Notes for the App Developer
+
+1. **Base URL** — `https://appstromate.vercel.app` (staging/production). Keep `{baseUrl}/api/v1` as the API root.
+2. **Auth header** — every Module 2–9 request needs `Authorization: Bearer <access_token>`. The access token lives **1 hour**; call `POST /api/v1/patient-auth/refresh` with the `refresh_token` before expiry.
+3. **Tenant scoping** — the token carries the hospital; every response is already filtered by `hospital_id`. Never send `hospital_id` to read another tenant.
+4. **Money format** — all amounts are **rupees (decimal)**, never paise; `amount_paise` is returned only by `payments/create-order` for Razorpay checkout.
+5. **Dates** — `YYYY-MM-DD` in requests; responses return ISO-8601 UTC strings. Time-only values (`appointment_time`) are stored as `1970-01-01T<HH:mm>` — read the `HH:mm` part only.
+6. **Status values** — `pending` → `confirmed` → `completed`, or `cancelled`. `payment_status`: `unpaid` | `pending` | `cash_pending` | `paid`.
+7. **Environment** — Razorpay `key_id` comes from the backend; never hardcode keys in the app.
+
+### Error Envelope
+Every failure uses the same shape:
+```json
+{ "success": false, "message": "Human readable reason" }
+```
+| Status | Meaning |
+|---|---|
+| `400` | Validation failed — show `message` next to the field |
+| `401` | Token missing/expired — refresh or re-login |
+| `404` | Booking/id not found (or belongs to another patient) |
+| `409` | Record no longer available (e.g. package deactivated) |
+| `500` | Server error — retry, then contact support |
+| `502` | Upstream failure (Razorpay / eRaktKosh) |

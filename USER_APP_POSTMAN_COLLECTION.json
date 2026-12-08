@@ -1,7 +1,7 @@
 {
   "info": {
     "name": "Appstromed User App (Patient App)",
-    "description": "Incremental Postman Collection for Appstromed User App (Patient App). Currently includes Module 1: Authentication. More modules will be added step-by-step.",
+    "description": "Appstromed User App (Patient App) — 9 modules, 42 requests. Set {{accessToken}} after signin/signup; see USER_APP_API_DOCUMENTATION.md for full request/response examples.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
@@ -62,6 +62,21 @@
     },
     {
       "key": "packageId",
+      "value": "1",
+      "type": "string"
+    },
+    {
+      "key": "reminderId",
+      "value": "1",
+      "type": "string"
+    },
+    {
+      "key": "doctorId",
+      "value": "1",
+      "type": "string"
+    },
+    {
+      "key": "appointmentBookingId",
       "value": "1",
       "type": "string"
     }
@@ -775,8 +790,24 @@
           ],
           "request": {
             "method": "GET",
-            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
-            "url": { "raw": "{{baseUrl}}/api/v1/patient/diagnostic-tests", "host": ["{{baseUrl}}"], "path": ["api", "v1", "patient", "diagnostic-tests"] }
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/patient/diagnostic-tests",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "patient",
+                "diagnostic-tests"
+              ]
+            }
           }
         },
         {
@@ -784,19 +815,62 @@
           "request": {
             "method": "POST",
             "header": [
-              { "key": "Authorization", "value": "Bearer {{accessToken}}" },
-              { "key": "Content-Type", "value": "application/json" }
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
             ],
-            "body": { "mode": "raw", "raw": "{\n  \"test_id\": {{testId}},\n  \"appointment_date\": \"2026-12-10\",\n  \"appointment_time\": \"09:30\",\n  \"collection_type\": \"center_visit\"\n}" },
-            "url": { "raw": "{{baseUrl}}/api/v1/patient/bookings/diagnostic", "host": ["{{baseUrl}}"], "path": ["api", "v1", "patient", "bookings", "diagnostic"] }
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"test_id\": {{testId}},\n  \"appointment_date\": \"2026-12-10\",\n  \"appointment_time\": \"09:30\",\n  \"collection_type\": \"center_visit\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/patient/bookings/diagnostic",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "patient",
+                "bookings",
+                "diagnostic"
+              ]
+            }
           }
         },
         {
           "name": "3. My Diagnostic Bookings",
           "request": {
             "method": "GET",
-            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
-            "url": { "raw": "{{baseUrl}}/api/v1/patient/records?tab=diagnostic", "host": ["{{baseUrl}}"], "path": ["api", "v1", "patient", "records"], "query": [{ "key": "tab", "value": "diagnostic" }] }
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/patient/records?tab=diagnostic",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "patient",
+                "records"
+              ],
+              "query": [
+                {
+                  "key": "tab",
+                  "value": "diagnostic"
+                }
+              ]
+            }
           }
         },
         {
@@ -804,11 +878,31 @@
           "request": {
             "method": "POST",
             "header": [
-              { "key": "Authorization", "value": "Bearer {{accessToken}}" },
-              { "key": "Content-Type", "value": "application/json" }
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
             ],
-            "body": { "mode": "raw", "raw": "{\n  \"lat\": 22.5726,\n  \"lng\": 88.3639\n}" },
-            "url": { "raw": "{{baseUrl}}/api/v1/patient/check-distance", "host": ["{{baseUrl}}"], "path": ["api", "v1", "patient", "check-distance"] }
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"lat\": 22.5726,\n  \"lng\": 88.3639\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/patient/check-distance",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "patient",
+                "check-distance"
+              ]
+            }
           }
         }
       ]
@@ -833,8 +927,24 @@
           ],
           "request": {
             "method": "GET",
-            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
-            "url": { "raw": "{{baseUrl}}/api/v1/patient/health-packages", "host": ["{{baseUrl}}"], "path": ["api", "v1", "patient", "health-packages"] }
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/patient/health-packages",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "patient",
+                "health-packages"
+              ]
+            }
           }
         },
         {
@@ -842,19 +952,62 @@
           "request": {
             "method": "POST",
             "header": [
-              { "key": "Authorization", "value": "Bearer {{accessToken}}" },
-              { "key": "Content-Type", "value": "application/json" }
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
             ],
-            "body": { "mode": "raw", "raw": "{\n  \"package_id\": {{packageId}},\n  \"payment_method\": \"UPI\",\n  \"notes\": \"Morning fasting slot\"\n}" },
-            "url": { "raw": "{{baseUrl}}/api/v1/patient/bookings/package", "host": ["{{baseUrl}}"], "path": ["api", "v1", "patient", "bookings", "package"] }
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"package_id\": {{packageId}},\n  \"payment_method\": \"UPI\",\n  \"notes\": \"Morning fasting slot\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/patient/bookings/package",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "patient",
+                "bookings",
+                "package"
+              ]
+            }
           }
         },
         {
           "name": "3. My Package Purchases",
           "request": {
             "method": "GET",
-            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
-            "url": { "raw": "{{baseUrl}}/api/v1/patient/records?tab=packages", "host": ["{{baseUrl}}"], "path": ["api", "v1", "patient", "records"], "query": [{ "key": "tab", "value": "packages" }] }
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/patient/records?tab=packages",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "patient",
+                "records"
+              ],
+              "query": [
+                {
+                  "key": "tab",
+                  "value": "packages"
+                }
+              ]
+            }
           }
         }
       ]
@@ -867,38 +1020,103 @@
           "name": "1. My Prescription Deliveries",
           "request": {
             "method": "GET",
-            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
-            "url": { "raw": "{{baseUrl}}/api/v1/patient/prescription-deliveries", "host": ["{{baseUrl}}"], "path": ["api", "v1", "patient", "prescription-deliveries"] }
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/patient/prescription-deliveries",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "patient",
+                "prescription-deliveries"
+              ]
+            }
           }
         },
         {
           "name": "2. Request Prescription Delivery",
           "request": {
             "method": "POST",
-            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              }
+            ],
             "body": {
               "mode": "formdata",
               "formdata": [
-                { "key": "delivery_type", "value": "home_delivery", "type": "text" },
-                { "key": "home_delivery_location", "value": "Kolkata", "type": "text" },
-                { "key": "home_delivery_address", "value": "14B Park Street, Kolkata", "type": "text" }
+                {
+                  "key": "delivery_type",
+                  "value": "home_delivery",
+                  "type": "text"
+                },
+                {
+                  "key": "home_delivery_location",
+                  "value": "Kolkata",
+                  "type": "text"
+                },
+                {
+                  "key": "home_delivery_address",
+                  "value": "14B Park Street, Kolkata",
+                  "type": "text"
+                }
               ]
             },
-            "url": { "raw": "{{baseUrl}}/api/v1/patient/prescription-deliveries", "host": ["{{baseUrl}}"], "path": ["api", "v1", "patient", "prescription-deliveries"] }
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/patient/prescription-deliveries",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "patient",
+                "prescription-deliveries"
+              ]
+            }
           }
         }
       ]
     },
     {
       "name": "Module 7: Medicine Reminders",
-      "description": "List & Create Patient Medicine Reminders.",
       "item": [
         {
           "name": "1. List Medicine Reminders",
           "request": {
             "method": "GET",
-            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
-            "url": { "raw": "{{baseUrl}}/api/v1/patient/medicine-reminders", "host": ["{{baseUrl}}"], "path": ["api", "v1", "patient", "medicine-reminders"] }
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/patient/medicine-reminders?active=true",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "patient",
+                "medicine-reminders"
+              ],
+              "query": [
+                {
+                  "key": "active",
+                  "value": "true"
+                }
+              ]
+            }
           }
         },
         {
@@ -906,71 +1124,409 @@
           "request": {
             "method": "POST",
             "header": [
-              { "key": "Authorization", "value": "Bearer {{accessToken}}" },
-              { "key": "Content-Type", "value": "application/json" }
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
             ],
-            "body": { "mode": "raw", "raw": "{\n  \"medicine_name\": \"Metformin\",\n  \"dosage\": \"500 mg\",\n  \"frequency\": \"daily\",\n  \"times\": [\"08:00\", \"20:00\"],\n  \"start_date\": \"2026-12-03\",\n  \"notes\": \"After food\",\n  \"active\": true\n}" },
-            "url": { "raw": "{{baseUrl}}/api/v1/patient/medicine-reminders", "host": ["{{baseUrl}}"], "path": ["api", "v1", "patient", "medicine-reminders"] }
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"medicine_name\": \"Metformin\",\n  \"dosage\": \"500 mg\",\n  \"frequency\": \"daily\",\n  \"times\": [\n    \"08:00\",\n    \"20:00\"\n  ],\n  \"start_date\": \"2026-12-03\",\n  \"end_date\": \"2026-12-31\",\n  \"notes\": \"After food\",\n  \"active\": true\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/patient/medicine-reminders",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "patient",
+                "medicine-reminders"
+              ]
+            }
+          }
+        },
+        {
+          "name": "3. Update / Pause Reminder",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"active\": false\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/patient/medicine-reminders/{{reminderId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "patient",
+                "medicine-reminders",
+                "{{reminderId}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "4. Delete Reminder",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/patient/medicine-reminders/{{reminderId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "patient",
+                "medicine-reminders",
+                "{{reminderId}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "5. Record a Dose",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"taken\",\n  \"scheduled_for\": \"2026-12-08T08:00:00\",\n  \"note\": \"after food\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/patient/medicine-reminders/{{reminderId}}/log",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "patient",
+                "medicine-reminders",
+                "{{reminderId}}",
+                "log"
+              ]
+            }
+          }
+        },
+        {
+          "name": "6. Dose History (Last 30)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/patient/medicine-reminders/{{reminderId}}/log",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "patient",
+                "medicine-reminders",
+                "{{reminderId}}",
+                "log"
+              ]
+            }
           }
         }
       ]
     },
     {
       "name": "Module 8: Blood Availability & App Content",
-      "description": "Blood Availability & Home Screen Banners.",
       "item": [
         {
-          "name": "1. Blood Availability",
+          "name": "1. Blood Availability Districts",
           "request": {
             "method": "GET",
-            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
-            "url": { "raw": "{{baseUrl}}/api/v1/patient/blood-availability?stateCode=19&districtCode=342&bloodGroup=all", "host": ["{{baseUrl}}"], "path": ["api", "v1", "patient", "blood-availability"], "query": [{ "key": "stateCode", "value": "19" }, { "key": "districtCode", "value": "342" }, { "key": "bloodGroup", "value": "all" }] }
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/patient/blood-availability/districts?stateCode=19",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "patient",
+                "blood-availability",
+                "districts"
+              ],
+              "query": [
+                {
+                  "key": "stateCode",
+                  "value": "19"
+                }
+              ]
+            }
           }
         },
         {
-          "name": "2. App Home Banners",
+          "name": "2. Blood Availability (Live Stock)",
           "request": {
             "method": "GET",
-            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
-            "url": { "raw": "{{baseUrl}}/api/v1/patient/app-banners", "host": ["{{baseUrl}}"], "path": ["api", "v1", "patient", "app-banners"] }
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/patient/blood-availability?stateCode=19&districtCode=342&bloodGroup=all&bloodComponent=11",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "patient",
+                "blood-availability"
+              ],
+              "query": [
+                {
+                  "key": "stateCode",
+                  "value": "19"
+                },
+                {
+                  "key": "districtCode",
+                  "value": "342"
+                },
+                {
+                  "key": "bloodGroup",
+                  "value": "all"
+                },
+                {
+                  "key": "bloodComponent",
+                  "value": "11"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "3. App Home Banners",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/patient/app-banners",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "patient",
+                "app-banners"
+              ]
+            }
           }
         }
       ]
     },
     {
-      "name": "Module 9: Payments & All History",
-      "description": "Unified Razorpay Create Order, Verify Payment (Online or Cash), and All-in-One Booking History.",
+      "name": "Module 9: Doctor Appointments, Payments & All History",
       "item": [
         {
-          "name": "1. Create Razorpay Order",
-          "request": {
-            "method": "POST",
-            "header": [
-              { "key": "Authorization", "value": "Bearer {{accessToken}}" },
-              { "key": "Content-Type", "value": "application/json" }
-            ],
-            "body": { "mode": "raw", "raw": "{\n  \"booking_type\": \"ambulance\",\n  \"booking_id\": {{ambulanceBookingId}}\n}" },
-            "url": { "raw": "{{baseUrl}}/api/v1/patient/payments/create-order", "host": ["{{baseUrl}}"], "path": ["api", "v1", "patient", "payments", "create-order"] }
-          }
-        },
-        {
-          "name": "2. Verify Razorpay Payment (or Cash)",
-          "request": {
-            "method": "POST",
-            "header": [
-              { "key": "Authorization", "value": "Bearer {{accessToken}}" },
-              { "key": "Content-Type", "value": "application/json" }
-            ],
-            "body": { "mode": "raw", "raw": "{\n  \"booking_type\": \"ambulance\",\n  \"booking_id\": {{ambulanceBookingId}},\n  \"payment_method\": \"razorpay\",\n  \"razorpay_order_id\": \"order_example123\",\n  \"razorpay_payment_id\": \"pay_example123\",\n  \"razorpay_signature\": \"signature_hmac_sha256\"\n}" },
-            "url": { "raw": "{{baseUrl}}/api/v1/patient/payments/verify", "host": ["{{baseUrl}}"], "path": ["api", "v1", "patient", "payments", "verify"] }
-          }
-        },
-        {
-          "name": "3. All History (Unified)",
+          "name": "1. List Doctors",
           "request": {
             "method": "GET",
-            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
-            "url": { "raw": "{{baseUrl}}/api/v1/patient/records?tab=all", "host": ["{{baseUrl}}"], "path": ["api", "v1", "patient", "records"], "query": [{ "key": "tab", "value": "all" }] }
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/patient/doctors",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "patient",
+                "doctors"
+              ]
+            }
+          }
+        },
+        {
+          "name": "2. Book Doctor Appointment",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"doctor_id\": {{doctorId}},\n  \"appointment_type\": \"video\",\n  \"date\": \"2026-12-12\",\n  \"time\": \"11:30\",\n  \"problem\": \"Recurring fever for 3 days\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/patient/bookings/appointment",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "patient",
+                "bookings",
+                "appointment"
+              ]
+            }
+          }
+        },
+        {
+          "name": "3. Create Razorpay Order",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"booking_type\": \"ambulance\",\n  \"booking_id\": {{ambulanceBookingId}}\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/patient/payments/create-order",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "patient",
+                "payments",
+                "create-order"
+              ]
+            }
+          }
+        },
+        {
+          "name": "4. Verify Razorpay Payment (or Cash)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"booking_type\": \"ambulance\",\n  \"booking_id\": {{ambulanceBookingId}},\n  \"payment_method\": \"razorpay\",\n  \"razorpay_order_id\": \"order_example123\",\n  \"razorpay_payment_id\": \"pay_example123\",\n  \"razorpay_signature\": \"signature_hmac_sha256\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/patient/payments/verify",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "patient",
+                "payments",
+                "verify"
+              ]
+            }
+          }
+        },
+        {
+          "name": "5. All History (Unified)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/patient/records?tab=all",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "patient",
+                "records"
+              ],
+              "query": [
+                {
+                  "key": "tab",
+                  "value": "all"
+                }
+              ]
+            }
           }
         }
       ]
