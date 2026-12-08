@@ -4,7 +4,7 @@ import { getPatientSession } from '@/lib/patient-session'
 
 export const dynamic = 'force-dynamic'
 
-const BOOKING_TYPES = ['ambulance', 'nursing', 'diagnostic', 'package', 'appointment'] as const
+const BOOKING_TYPES = ['ambulance', 'nursing', 'diagnostic', 'package', 'appointment', 'health_card'] as const
 type BookingType = (typeof BOOKING_TYPES)[number]
 
 type RzpRow = { razorpay_key: string | null; razorpay_secret: string | null }
@@ -91,6 +91,18 @@ export async function POST(request: NextRequest) {
       if (!row) return NextResponse.json({ success: false, message: 'Appointment not found' }, { status: 404 })
       hospitalId = row.hospital_id ?? hospitalId
       computedAmount = Number(row.booking_price ?? 0)
+    } else if (bookingType === 'health_card') {
+      const me = await prisma.appointment_booking_app_patient.findUnique({
+        where: { id: session.patientId },
+        select: { mobileNo: true },
+      })
+      const row = await (prisma as any).health_cards.findFirst({
+        where: { id: bookingId, ...(me?.mobileNo ? { primary_phone_no: me.mobileNo } : {}) },
+        include: { health_card_plans: { select: { card_price: true } } },
+      })
+      if (!row) return NextResponse.json({ success: false, message: 'Health card request not found' }, { status: 404 })
+      hospitalId = row.hospital_id ?? hospitalId
+      computedAmount = Number(row.health_card_plans?.card_price ?? 0)
     }
 
     const overrideAmount = Number(body.amount)

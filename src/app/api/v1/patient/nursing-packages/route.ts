@@ -18,7 +18,10 @@ export async function GET(request: Request) {
     return NextResponse.json({ success: false, message: 'Not signed in' }, { status: 401 })
   }
 
-  const requested = Number(new URL(request.url).searchParams.get('hospital_id'))
+  const url = new URL(request.url)
+  const requested = Number(url.searchParams.get('hospital_id'))
+  const categoryIdParam = Number(url.searchParams.get('categoryId') ?? url.searchParams.get('category_id'))
+  const categoryId = Number.isInteger(categoryIdParam) && categoryIdParam > 0 ? categoryIdParam : null
   const hospitalId = await resolveCatalogHospital(
     session,
     Number.isInteger(requested) && requested > 0 ? requested : null
@@ -26,18 +29,27 @@ export async function GET(request: Request) {
 
   try {
     const rows = await prisma.appointment_booking_app_nursing_packages.findMany({
-      where: catalogScope(hospitalId, await legacyCatalogBelongsTo(hospitalId)),
+      where: {
+        AND: [
+          catalogScope(hospitalId, await legacyCatalogBelongsTo(hospitalId)),
+          ...(categoryId !== null ? [{ nursing_category_id: categoryId }] : []),
+        ],
+      },
       include: { appointment_booking_app_nursing_category: { select: { name: true } } },
       orderBy: { id: 'asc' },
     })
     return NextResponse.json({
       success: true,
+      count: rows.length,
       packages: rows.map((p) => ({
         id: p.id,
+        category_id: p.nursing_category_id,
+        nursing_category_id: p.nursing_category_id,
         package_name: p.package_name,
         category: p.appointment_booking_app_nursing_category?.name ?? '—',
         duration: p.duration,
         price: p.price,
+        advance_booking_price: p.advance_booking_price,
         description: p.description,
         service_type: p.service_type,
       })),

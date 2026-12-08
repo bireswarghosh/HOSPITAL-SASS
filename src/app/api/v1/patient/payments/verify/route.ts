@@ -6,7 +6,7 @@ import { createHospitalNotification } from '@/lib/hospital-notifications'
 
 export const dynamic = 'force-dynamic'
 
-const BOOKING_TYPES = ['ambulance', 'nursing', 'diagnostic', 'package', 'appointment'] as const
+const BOOKING_TYPES = ['ambulance', 'nursing', 'diagnostic', 'package', 'appointment', 'health_card'] as const
 type BookingType = (typeof BOOKING_TYPES)[number]
 
 type RzpRow = { razorpay_secret: string | null }
@@ -105,6 +105,17 @@ export async function POST(request: NextRequest) {
       })
       if (!row) return NextResponse.json({ success: false, message: 'Appointment not found' }, { status: 404 })
       hospitalId = row.hospital_id ?? hospitalId
+    } else if (bookingType === 'health_card') {
+      const me = await prisma.appointment_booking_app_patient.findUnique({
+        where: { id: session.patientId },
+        select: { mobileNo: true },
+      })
+      const row = await (prisma as any).health_cards.findFirst({
+        where: { id: bookingId, ...(me?.mobileNo ? { primary_phone_no: me.mobileNo } : {}) },
+        select: { id: true, hospital_id: true },
+      })
+      if (!row) return NextResponse.json({ success: false, message: 'Health card request not found' }, { status: 404 })
+      hospitalId = row.hospital_id ?? hospitalId
     }
 
     if (paymentMode === 'razorpay') {
@@ -186,6 +197,20 @@ export async function POST(request: NextRequest) {
         data: {
           payment_method: newPaymentMethod,
           ...(isCash ? {} : { transaction_id: paymentId, status: 'confirmed' }),
+        },
+      })
+    } else if (bookingType === 'health_card') {
+      const paidAmt = Number(body.amount)
+      await (prisma as any).health_cards.update({
+        where: { id: bookingId },
+        data: {
+          payment_mode: isCash ? 'CASH' : 'ONLINE',
+          ...(isCash
+            ? {}
+            : {
+                status: 'ACTIVE',
+                ...(Number.isFinite(paidAmt) && paidAmt > 0 ? { purchase_amount_paid: paidAmt } : {}),
+              }),
         },
       })
     }

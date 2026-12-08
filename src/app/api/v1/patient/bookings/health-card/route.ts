@@ -1,6 +1,6 @@
 import { NextResponse, type NextRequest } from 'next/server'
 import { prisma } from '@/lib/prisma'
-import { getPatientSession } from '@/lib/patient-session'
+import { getPatientSession, resolvePatientHospital } from '@/lib/patient-session'
 
 export const dynamic = 'force-dynamic'
 
@@ -35,7 +35,7 @@ export async function POST(request: NextRequest) {
 
   const planId = Number(body.plan_id)
   const rawMode = typeof body.payment_mode === 'string' ? body.payment_mode.trim().toUpperCase() : ''
-  const paymentMode = ALLOWED_MODES.includes(rawMode) ? rawMode : 'CASH'
+  const paymentMode = ALLOWED_MODES.includes(rawMode) ? rawMode : 'ONLINE'
   const address = typeof body.address === 'string' ? body.address.trim().slice(0, 500) : ''
   if (!Number.isInteger(planId) || planId <= 0) {
     return NextResponse.json({ success: false, message: 'Health plan is required' }, { status: 400 })
@@ -71,6 +71,8 @@ export async function POST(request: NextRequest) {
     const expiryDate = new Date(purchaseDate)
     expiryDate.setMonth(expiryDate.getMonth() + Number(plan.validity_months || 12))
 
+    const hospitalId = await resolvePatientHospital(session, plan.hospital_id ?? null)
+    const cardPrice = Number(plan.card_price ?? 0)
     let card: any = null
     for (let attempt = 0; attempt < 3 && !card; attempt++) {
       try {
@@ -78,7 +80,7 @@ export async function POST(request: NextRequest) {
           data: {
             card_number: generateCardNumber(),
             plan_id: planId,
-            hospital_id: plan.hospital_id ?? null,
+            hospital_id: hospitalId,
             primary_holder_name: me.fullName.slice(0, 150),
             primary_phone_no: me.mobileNo.slice(0, 25),
             primary_email: me.email?.slice(0, 100) ?? null,
@@ -91,9 +93,23 @@ export async function POST(request: NextRequest) {
             remaining_coverage_balance: Number(plan.annual_coverage_limit || 0),
             free_doctor_visits_remaining: Number(plan.free_doctor_visits || 0),
             issued_by: 'Patient Portal',
-            notes: 'Requested via patient portal — payment & activation pending at front desk.',
+            notes: 'Requested via patient portal — payment pending.',
           },
-          select: { id: true, card_number: true, status: true, expiry_date: true },
+          select: {
+            id: true,
+            card_number: true,
+            plan_id: true,
+            hospital_id: true,
+            primary_holder_name: true,
+            primary_phone_no: true,
+            status: true,
+            payment_mode: true,
+            purchase_date: true,
+            expiry_date: true,
+            purchase_amount_paid: true,
+            remaining_coverage_balance: true,
+            free_doctor_visits_remaining: true,
+          },
         })
       } catch (e) {
         if (!(e instanceof Error && 'code' in e && (e as { code?: string }).code === 'P2002')) throw e
@@ -103,7 +119,16 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ success: false, message: 'Could not request health card' }, { status: 500 })
     }
     return NextResponse.json(
-      { success: true, message: `${plan.plan_name} requested successfully`, booking: card },
+      {
+        success: true,
+        message: `${plan.plan_name} requested successfully`,
+        booking: {
+          ...card,
+          plan_name: plan.plan_name,
+          card_price: cardPrice,
+          canPayOnline: cardPrice > 0 && card.status === 'PENDING',
+        },
+      },
       { status: 201 }
     )
   } catch (e) {

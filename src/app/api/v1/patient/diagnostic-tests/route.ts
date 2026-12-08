@@ -15,7 +15,16 @@ export async function GET(request: Request) {
     return NextResponse.json({ success: false, message: 'Not signed in' }, { status: 401 })
   }
 
-  const requested = Number(new URL(request.url).searchParams.get('hospital_id'))
+  const url = new URL(request.url)
+  const requested = Number(url.searchParams.get('hospital_id'))
+  const subDeptParam = Number(url.searchParams.get('subDepartmentId') ?? url.searchParams.get('sub_department_id'))
+  const subDepartmentId = Number.isInteger(subDeptParam) && subDeptParam > 0 ? subDeptParam : null
+  const search = (url.searchParams.get('search') ?? '').trim()
+  const limitParam = Number(url.searchParams.get('limit'))
+  const pageParam = Number(url.searchParams.get('page'))
+  const take = Number.isInteger(limitParam) && limitParam > 0 ? Math.min(limitParam, 500) : 500
+  const skip = Number.isInteger(pageParam) && pageParam > 1 ? (pageParam - 1) * take : 0
+
   const hospitalId = await resolveCatalogHospital(
     session,
     Number.isInteger(requested) && requested > 0 ? requested : null
@@ -31,6 +40,8 @@ export async function GET(request: Request) {
           ...(hospitalId === null
             ? []
             : [includeLegacy ? { OR: [{ hospital_id: hospitalId }, { hospital_id: null }] } : { hospital_id: hospitalId }]),
+          ...(subDepartmentId !== null ? [{ SubDepartmentId: subDepartmentId }] : []),
+          ...(search ? [{ Test: { contains: search, mode: 'insensitive' as const } }] : []),
         ],
       },
       select: {
@@ -43,7 +54,8 @@ export async function GET(request: Request) {
         SubDepartmentId: true,
       },
       orderBy: { Test: 'asc' },
-      take: 500,
+      skip,
+      take,
     })
     return NextResponse.json({
       success: true,

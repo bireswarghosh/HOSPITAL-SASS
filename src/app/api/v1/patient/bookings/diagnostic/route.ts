@@ -3,6 +3,7 @@ import { prisma } from '@/lib/prisma'
 import { getPatientSession, resolvePatientHospital } from '@/lib/patient-session'
 import { legacyCatalogBelongsTo } from '@/lib/patient-auth'
 import { createHospitalNotification } from '@/lib/hospital-notifications'
+import { savePrescriptionFile } from '@/lib/prescription-upload'
 
 export const dynamic = 'force-dynamic'
 
@@ -19,11 +20,33 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ success: false, message: 'Not signed in' }, { status: 401 })
   }
 
-  let body: Record<string, unknown>
-  try {
-    body = await request.json()
-  } catch {
-    return NextResponse.json({ success: false, message: 'Invalid JSON body' }, { status: 400 })
+  let body: Record<string, unknown> = {}
+  let uploadedPrescription: string | null = null
+  const contentType = request.headers.get('content-type') ?? ''
+  if (contentType.includes('multipart/form-data')) {
+    try {
+      const form = await request.formData()
+      for (const [k, v] of form.entries()) {
+        if (v instanceof File) {
+          if (v.size > 0 && (k === 'diagnostic_prescription' || k === 'prescription' || k === 'prescription_image')) {
+            uploadedPrescription = await savePrescriptionFile(v)
+          }
+        } else {
+          body[k] = v
+        }
+      }
+    } catch (err) {
+      return NextResponse.json(
+        { success: false, message: err instanceof Error ? err.message : 'Invalid multipart form data' },
+        { status: 400 }
+      )
+    }
+  } else {
+    try {
+      body = await request.json()
+    } catch {
+      return NextResponse.json({ success: false, message: 'Invalid JSON body' }, { status: 400 })
+    }
   }
 
   const testId = Number(body.test_id)
@@ -110,6 +133,7 @@ export async function POST(request: NextRequest) {
         total_rate: rate,
         advance_amount: 0,
         due_amount: rate,
+        ...(uploadedPrescription ? { diagnostic_prescription: uploadedPrescription } : {}),
       },
       select: {
         id: true,
@@ -130,6 +154,7 @@ export async function POST(request: NextRequest) {
         due_amount: true,
         razorpay_order_id: true,
         razorpay_payment_id: true,
+        diagnostic_prescription: true,
         booking_date: true,
         appointment_date: true,
         appointment_time: true,

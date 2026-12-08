@@ -148,11 +148,17 @@ export async function GET(request: Request) {
         isOnlineVideo,
       }
     })
+    const specialityFilter = (new URL(request.url).searchParams.get('speciality') ?? new URL(request.url).searchParams.get('department') ?? '').trim().toLowerCase()
+    const specialities = Array.from(new Set(doctors.map((d) => d.speciality).filter(Boolean))).sort()
+    const filtered = specialityFilter
+      ? doctors.filter((d) => d.speciality.toLowerCase() === specialityFilter)
+      : doctors
     return NextResponse.json({
       success: true,
-      doctors,
-      total: doctors.length,
-      onlineVideoCount: doctors.filter((d) => d.isOnlineVideo).length,
+      doctors: filtered,
+      specialities,
+      total: filtered.length,
+      onlineVideoCount: filtered.filter((d) => d.isOnlineVideo).length,
     })
   } catch {
     return NextResponse.json({ success: false, message: 'Could not load doctors' }, { status: 500 })

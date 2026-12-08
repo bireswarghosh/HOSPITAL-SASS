@@ -33,7 +33,7 @@ export async function POST(request: NextRequest) {
   const packageId = Number(body.package_id)
   const rawMethod = typeof body.payment_method === 'string' ? body.payment_method.trim() : ''
   const notes = typeof body.notes === 'string' ? body.notes.trim().slice(0, 1000) : ''
-  const paymentMethod = ALLOWED_METHODS.includes(rawMethod) ? rawMethod : 'Cash'
+  const paymentMethod = ALLOWED_METHODS.includes(rawMethod) ? rawMethod : 'Online'
   if (!Number.isInteger(packageId) || packageId <= 0) {
     return NextResponse.json({ success: false, message: 'Package is required' }, { status: 400 })
   }

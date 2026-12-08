@@ -116,7 +116,7 @@ export async function POST(request: NextRequest) {
         problem,
         status: 'pending',
         cancel_reason: '',
-        payment_method: 'cash',
+        payment_method: 'Online',
         booking_price: bookingPrice,
       },
       select: {
