@@ -1,7 +1,7 @@
 {
   "info": {
     "name": "Appstromed User App (Patient App)",
-    "description": "Appstromed User App (Patient App) — 9 modules, 42 requests. Set {{accessToken}} after signin/signup; see USER_APP_API_DOCUMENTATION.md for full request/response examples.",
+    "description": "Appstromed User App (Patient App) — 9 modules with FULL request & saved JSON response examples. Set {{baseUrl}} = https://appstromate.vercel.app (or http://127.0.0.1:3010) and {{accessToken}} after signin/signup.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
@@ -119,7 +119,50 @@
                 }
               ]
             }
-          }
+          },
+          "response": [
+            {
+              "name": "1. Hospital Lookup (By Mobile) — Success (200)",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/patient/hospitals?mobileNo=9876543210",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "patient",
+                    "hospitals"
+                  ],
+                  "query": [
+                    {
+                      "key": "mobileNo",
+                      "value": "9876543210"
+                    }
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"success\": true,\n  \"count\": 1,\n  \"hospitals\": [\n    {\n      \"id\": 1,\n      \"code\": \"LORDS\",\n      \"name\": \"Lords Healthcare\",\n      \"patientId\": 12\n    }\n  ]\n}"
+            }
+          ]
         },
         {
           "name": "2. User Signup (Register)",
@@ -161,7 +204,48 @@
                 "signup"
               ]
             }
-          }
+          },
+          "response": [
+            {
+              "name": "2. User Signup (Register) — Success (201)",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"fullName\": \"Rahul Das\",\n  \"email\": \"rahul.das@example.com\",\n  \"countryCode\": \"+91\",\n  \"mobileNo\": \"9876543210\",\n  \"gender\": \"Male\",\n  \"password\": \"Password@123\",\n  \"confirmPassword\": \"Password@123\",\n  \"hospital_code\": \"{{hospitalCode}}\",\n  \"device_id\": \"postman-device-001\"\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/patient-auth/signup",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "patient-auth",
+                    "signup"
+                  ]
+                }
+              },
+              "status": "Created",
+              "code": 201,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"success\": true,\n  \"message\": \"Account created successfully\",\n  \"accessToken\": \"eyJhbGciOiJIUzI1NiIs...\",\n  \"refreshToken\": \"rt_9f8a7b6c5d4e...\",\n  \"expiresIn\": 900,\n  \"patient\": {\n    \"id\": 12,\n    \"hospital_id\": 1,\n    \"fullName\": \"Rahul Sharma\",\n    \"email\": \"rahul@example.com\",\n    \"mobileNo\": \"9876543210\",\n    \"gender\": \"Male\",\n    \"bloodGroup\": \"O+\",\n    \"age\": 30,\n    \"weight\": 70,\n    \"image\": null,\n    \"createdAt\": \"2026-12-08T10:00:00.000Z\"\n  }\n}"
+            }
+          ]
         },
         {
           "name": "3. User Signin (Login)",
@@ -203,7 +287,48 @@
                 "signin"
               ]
             }
-          }
+          },
+          "response": [
+            {
+              "name": "3. User Signin (Login) — Success (200)",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"mobileNo\": \"9876543210\",\n  \"password\": \"Password@123\",\n  \"hospital_code\": \"{{hospitalCode}}\",\n  \"device_id\": \"postman-device-001\"\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/patient-auth/signin",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "patient-auth",
+                    "signin"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"success\": true,\n  \"message\": \"Signed in successfully\",\n  \"accessToken\": \"eyJhbGciOiJIUzI1NiIs...\",\n  \"refreshToken\": \"rt_9f8a7b6c5d4e...\",\n  \"expiresIn\": 900,\n  \"patient\": {\n    \"id\": 12,\n    \"hospital_id\": 1,\n    \"fullName\": \"Rahul Sharma\",\n    \"email\": \"rahul@example.com\",\n    \"mobileNo\": \"9876543210\",\n    \"gender\": \"Male\",\n    \"bloodGroup\": \"O+\",\n    \"age\": 30,\n    \"weight\": 70,\n    \"image\": null\n  }\n}"
+            }
+          ]
         },
         {
           "name": "4. Get Current Session",
@@ -231,7 +356,48 @@
                 "session"
               ]
             }
-          }
+          },
+          "response": [
+            {
+              "name": "4. Get Current Session — Success (200)",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{accessToken}}"
+                  },
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/patient/session",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "patient",
+                    "session"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"success\": true,\n  \"authenticated\": true,\n  \"patient\": {\n    \"id\": 12,\n    \"hospital_id\": 1,\n    \"hospital_code\": \"LORDS\",\n    \"fullName\": \"Rahul Sharma\",\n    \"email\": \"rahul@example.com\",\n    \"mobileNo\": \"9876543210\"\n  }\n}"
+            }
+          ]
         },
         {
           "name": "5. Get Profile by ID",
@@ -260,7 +426,49 @@
                 "{{patientId}}"
               ]
             }
-          }
+          },
+          "response": [
+            {
+              "name": "5. Get Profile by ID — Success (200)",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{accessToken}}"
+                  },
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/patient-auth/profile/{{patientId}}",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "patient-auth",
+                    "profile",
+                    "{{patientId}}"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"success\": true,\n  \"patient\": {\n    \"id\": 12,\n    \"hospital_id\": 1,\n    \"fullName\": \"Rahul Sharma\",\n    \"email\": \"rahul@example.com\",\n    \"mobileNo\": \"9876543210\",\n    \"gender\": \"Male\",\n    \"bloodGroup\": \"O+\",\n    \"age\": 30,\n    \"weight\": 70,\n    \"image\": null,\n    \"createdAt\": \"2026-12-08T10:00:00.000Z\"\n  }\n}"
+            }
+          ]
         },
         {
           "name": "6. Update Profile",
@@ -293,7 +501,53 @@
                 "{{patientId}}"
               ]
             }
-          }
+          },
+          "response": [
+            {
+              "name": "6. Update Profile — Success (200)",
+              "originalRequest": {
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{accessToken}}"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"fullName\": \"Rahul Kumar Das\",\n  \"email\": \"rahul.das@example.com\",\n  \"countryCode\": \"+91\",\n  \"mobileNo\": \"9876543210\",\n  \"gender\": \"Male\",\n  \"bloodGroup\": \"O+\",\n  \"age\": 29,\n  \"weight\": 68,\n  \"image\": \"https://example.com/avatar.jpg\",\n  \"fcm_token\": \"fcm-token-optional\"\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/patient-auth/profile/{{patientId}}",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "patient-auth",
+                    "profile",
+                    "{{patientId}}"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"success\": true,\n  \"message\": \"Profile updated\",\n  \"patient\": {\n    \"id\": 12,\n    \"hospital_id\": 1,\n    \"fullName\": \"Rahul Sharma\",\n    \"email\": \"rahul@example.com\",\n    \"mobileNo\": \"9876543210\",\n    \"gender\": \"Male\",\n    \"bloodGroup\": \"O+\",\n    \"age\": 31,\n    \"weight\": 71\n  }\n}"
+            }
+          ]
         },
         {
           "name": "7. Refresh Access Token",
@@ -334,7 +588,48 @@
                 "refresh"
               ]
             }
-          }
+          },
+          "response": [
+            {
+              "name": "7. Refresh Access Token — Success (200)",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"refresh_token\": \"{{refreshToken}}\",\n  \"device_id\": \"postman-device-001\"\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/patient-auth/refresh",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "patient-auth",
+                    "refresh"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"success\": true,\n  \"accessToken\": \"eyJhbGciOiJIUzI1NiIs_new...\",\n  \"refreshToken\": \"rt_new_token...\",\n  \"expiresIn\": 900\n}"
+            }
+          ]
         },
         {
           "name": "8. Forgot Password (Request OTP)",
@@ -362,7 +657,48 @@
                 "forgot-password"
               ]
             }
-          }
+          },
+          "response": [
+            {
+              "name": "8. Forgot Password (Request OTP) — Success (200)",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"identifier\": \"rahul.das@example.com\"\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/patient-auth/forgot-password",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "patient-auth",
+                    "forgot-password"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"success\": true,\n  \"message\": \"OTP sent to registered mobile/email\",\n  \"expiresInSeconds\": 600\n}"
+            }
+          ]
         },
         {
           "name": "9. Verify OTP",
@@ -402,7 +738,48 @@
                 "verify-otp"
               ]
             }
-          }
+          },
+          "response": [
+            {
+              "name": "9. Verify OTP — Success (200)",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"identifier\": \"rahul.das@example.com\",\n  \"otp\": \"123456\"\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/patient-auth/verify-otp",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "patient-auth",
+                    "verify-otp"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"success\": true,\n  \"message\": \"OTP verified\",\n  \"resetToken\": \"rst_abc123...\"\n}"
+            }
+          ]
         },
         {
           "name": "10. Reset Password",
@@ -430,7 +807,48 @@
                 "reset-password"
               ]
             }
-          }
+          },
+          "response": [
+            {
+              "name": "10. Reset Password — Success (200)",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"reset_token\": \"{{resetToken}}\",\n  \"password\": \"NewPassword@123\"\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/patient-auth/reset-password",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "patient-auth",
+                    "reset-password"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"success\": true,\n  \"message\": \"Password reset successfully\"\n}"
+            }
+          ]
         },
         {
           "name": "11. User Signout (Logout)",
@@ -462,7 +880,52 @@
                 "signout"
               ]
             }
-          }
+          },
+          "response": [
+            {
+              "name": "11. User Signout (Logout) — Success (200)",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{accessToken}}"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"refresh_token\": \"{{refreshToken}}\"\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/patient-auth/signout",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "patient-auth",
+                    "signout"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"success\": true,\n  \"message\": \"Signed out\"\n}"
+            }
+          ]
         }
       ]
     },
@@ -508,7 +971,48 @@
                 "ambulances"
               ]
             }
-          }
+          },
+          "response": [
+            {
+              "name": "1. List Ambulance Categories — Success (200)",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{accessToken}}"
+                  },
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/patient/ambulances",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "patient",
+                    "ambulances"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"success\": true,\n  \"count\": 2,\n  \"ambulances\": [\n    {\n      \"id\": 1,\n      \"name\": \"Basic Life Support (BLS)\",\n      \"logo\": \"/uploads/ambulance/bls.png\",\n      \"base_fare\": 800,\n      \"per_km_rate\": 25,\n      \"hospital_id\": 1\n    },\n    {\n      \"id\": 2,\n      \"name\": \"ICU / Cardiac Ambulance\",\n      \"logo\": \"/uploads/ambulance/icu.png\",\n      \"base_fare\": 2000,\n      \"per_km_rate\": 45,\n      \"hospital_id\": 1\n    }\n  ]\n}"
+            }
+          ]
         },
         {
           "name": "2. Book Ambulance",
@@ -553,7 +1057,53 @@
                 "ambulance"
               ]
             }
-          }
+          },
+          "response": [
+            {
+              "name": "2. Book Ambulance — Success (201)",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{accessToken}}"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"ambulance_id\": {{ambulanceId}},\n  \"pickup_area\": \"Howrah Station\",\n  \"pickup_address\": \"Platform 14 Exit Gate\",\n  \"destination_area\": \"Lords Hospital\",\n  \"destination_address\": \"Emergency Trauma Bay\",\n  \"phone_number\": \"9876543210\",\n  \"notes\": \"Wheelchair required\"\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/patient/bookings/ambulance",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "patient",
+                    "bookings",
+                    "ambulance"
+                  ]
+                }
+              },
+              "status": "Created",
+              "code": 201,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"success\": true,\n  \"message\": \"Ambulance requested. Fare is calculated upon driver assignment/pickup.\",\n  \"booking\": {\n    \"id\": 101,\n    \"ambulance_id\": 1,\n    \"ambulance_name\": \"Basic Life Support (BLS)\",\n    \"patient_id\": 12,\n    \"hospital_id\": 1,\n    \"name\": \"Rahul Sharma\",\n    \"phone_number\": \"9876543210\",\n    \"pickup_address\": \"12B Park Street, Kolkata\",\n    \"pickup_area\": \"Park Street\",\n    \"destination_address\": \"Lords Healthcare, Salt Lake\",\n    \"destination_area\": \"Salt Lake\",\n    \"pickup_latitude\": \"22.5519\",\n    \"pickup_longitude\": \"88.3523\",\n    \"destination_latitude\": \"22.5867\",\n    \"destination_longitude\": \"88.4173\",\n    \"status\": \"pending\",\n    \"fare_amount\": 0,\n    \"payment_status\": \"unpaid\",\n    \"payment_method\": null,\n    \"transaction_id\": null,\n    \"driver_id\": null,\n    \"driver_name\": null,\n    \"driver_phone\": null,\n    \"vehicle_number\": null,\n    \"driverAssigned\": false,\n    \"canPayOnline\": false,\n    \"createdAt\": \"2026-12-08T12:00:00.000Z\"\n  }\n}"
+            }
+          ]
         },
         {
           "name": "3. My Ambulance Bookings",
@@ -587,7 +1137,54 @@
                 }
               ]
             }
-          }
+          },
+          "response": [
+            {
+              "name": "3. My Ambulance Bookings — Success (200)",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{accessToken}}"
+                  },
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/patient/records?tab=ambulance",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "patient",
+                    "records"
+                  ],
+                  "query": [
+                    {
+                      "key": "tab",
+                      "value": "ambulance"
+                    }
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"success\": true,\n  \"tab\": \"ambulance\",\n  \"requests\": [\n    {\n      \"id\": 101,\n      \"ambulance_id\": 1,\n      \"ambulance_name\": \"Basic Life Support (BLS)\",\n      \"pickup_area\": \"Park Street\",\n      \"pickup_address\": \"12B Park Street, Kolkata\",\n      \"destination_area\": \"Salt Lake\",\n      \"destination_address\": \"Lords Healthcare, Salt Lake\",\n      \"status\": \"accepted\",\n      \"fare_amount\": 1250,\n      \"payment_status\": \"unpaid\",\n      \"payment_method\": null,\n      \"transaction_id\": null,\n      \"driver_id\": 5,\n      \"driver_name\": \"Ramesh Das\",\n      \"driver_phone\": \"9830011223\",\n      \"vehicle_number\": \"WB02AB1234\",\n      \"driverAssigned\": true,\n      \"canPayOnline\": true,\n      \"createdAt\": \"2026-12-08T12:00:00.000Z\"\n    }\n  ],\n  \"activeRequests\": [],\n  \"previousRequests\": []\n}"
+            }
+          ]
         },
         {
           "name": "4. Track Assigned Driver",
@@ -618,31 +1215,150 @@
                 "driver"
               ]
             }
-          }
+          },
+          "response": [
+            {
+              "name": "4. Track Assigned Driver — Success (200)",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{accessToken}}"
+                  },
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/patient/bookings/ambulance/{{ambulanceBookingId}}/driver",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "patient",
+                    "bookings",
+                    "ambulance",
+                    "{{ambulanceBookingId}}",
+                    "driver"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"success\": true,\n  \"booking\": {\n    \"id\": 101,\n    \"status\": \"accepted\",\n    \"fare_amount\": 1250,\n    \"payment_status\": \"unpaid\",\n    \"payment_method\": null,\n    \"transaction_id\": null,\n    \"canPayOnline\": true,\n    \"driverAssigned\": true,\n    \"driver_id\": 5,\n    \"driver_name\": \"Ramesh Das\",\n    \"driver_phone\": \"9830011223\",\n    \"vehicle_number\": \"WB02AB1234\",\n    \"pickup_address\": \"12B Park Street, Kolkata\",\n    \"destination_address\": \"Lords Healthcare, Salt Lake\"\n  }\n}"
+            }
+          ]
         },
         {
           "name": "5. Create Ambulance Payment Order (Razorpay)",
           "request": {
             "method": "POST",
             "header": [
-              { "key": "Authorization", "value": "Bearer {{accessToken}}" },
-              { "key": "Content-Type", "value": "application/json" }
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
             ],
-            "body": { "mode": "raw", "raw": "{\n  \"amount\": 1400\n}" },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"amount\": 1400\n}"
+            },
             "url": {
               "raw": "{{baseUrl}}/api/v1/patient/bookings/ambulance/{{ambulanceBookingId}}/payment/create-order",
-              "host": ["{{baseUrl}}"],
-              "path": ["api", "v1", "patient", "bookings", "ambulance", "{{ambulanceBookingId}}", "payment", "create-order"]
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "patient",
+                "bookings",
+                "ambulance",
+                "{{ambulanceBookingId}}",
+                "payment",
+                "create-order"
+              ]
             }
-          }
+          },
+          "response": [
+            {
+              "name": "5. Create Ambulance Payment Order (Razorpay) — Success (200)",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{accessToken}}"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"amount\": 1400\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/patient/bookings/ambulance/{{ambulanceBookingId}}/payment/create-order",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "patient",
+                    "bookings",
+                    "ambulance",
+                    "{{ambulanceBookingId}}",
+                    "payment",
+                    "create-order"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"success\": true,\n  \"booking_id\": 101,\n  \"razorpay_key\": \"rzp_live_xxxxxxxxxx\",\n  \"order_id\": \"order_Pxyz1234567890\",\n  \"amount\": 1250,\n  \"amount_paise\": 125000,\n  \"currency\": \"INR\"\n}"
+            }
+          ]
         },
         {
           "name": "6. Verify Ambulance Payment (Online or Cash)",
           "request": {
             "method": "POST",
             "header": [
-              { "key": "Authorization", "value": "Bearer {{accessToken}}" },
-              { "key": "Content-Type", "value": "application/json" }
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
             ],
             "body": {
               "mode": "raw",
@@ -650,10 +1366,70 @@
             },
             "url": {
               "raw": "{{baseUrl}}/api/v1/patient/bookings/ambulance/{{ambulanceBookingId}}/payment/verify",
-              "host": ["{{baseUrl}}"],
-              "path": ["api", "v1", "patient", "bookings", "ambulance", "{{ambulanceBookingId}}", "payment", "verify"]
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "patient",
+                "bookings",
+                "ambulance",
+                "{{ambulanceBookingId}}",
+                "payment",
+                "verify"
+              ]
             }
-          }
+          },
+          "response": [
+            {
+              "name": "6. Verify Ambulance Payment (Online or Cash) — Success (200)",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{accessToken}}"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"payment_method\": \"razorpay\",\n  \"razorpay_order_id\": \"order_example123\",\n  \"razorpay_payment_id\": \"pay_example123\",\n  \"razorpay_signature\": \"hmac_sha256_hex\"\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/patient/bookings/ambulance/{{ambulanceBookingId}}/payment/verify",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "patient",
+                    "bookings",
+                    "ambulance",
+                    "{{ambulanceBookingId}}",
+                    "payment",
+                    "verify"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"success\": true,\n  \"message\": \"Payment verified and ambulance booking confirmed\",\n  \"booking\": {\n    \"id\": 101,\n    \"status\": \"confirmed\",\n    \"fare_amount\": 1250,\n    \"payment_status\": \"paid\",\n    \"payment_method\": \"Razorpay\",\n    \"transaction_id\": \"pay_Pxyz9876543210\"\n  }\n}"
+            }
+          ]
         }
       ]
     },
@@ -699,7 +1475,48 @@
                 "nursing-packages"
               ]
             }
-          }
+          },
+          "response": [
+            {
+              "name": "1. List Nursing Packages — Success (200)",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{accessToken}}"
+                  },
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/patient/nursing-packages",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "patient",
+                    "nursing-packages"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"success\": true,\n  \"count\": 1,\n  \"packages\": [\n    {\n      \"id\": 1,\n      \"package_name\": \"12-Hour ICU Home Nurse Care\",\n      \"description\": \"Qualified ICU nurse for 12-hour shift at home\",\n      \"price\": 1800,\n      \"advance_booking_price\": 500,\n      \"duration_hours\": 12,\n      \"category_id\": 1,\n      \"hospital_id\": 1\n    }\n  ]\n}"
+            }
+          ]
         },
         {
           "name": "2. List Available Nurses",
@@ -739,7 +1556,48 @@
                 "nurses"
               ]
             }
-          }
+          },
+          "response": [
+            {
+              "name": "2. List Available Nurses — Success (200)",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{accessToken}}"
+                  },
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/patient/nurses",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "patient",
+                    "nurses"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"success\": true,\n  \"count\": 1,\n  \"nurses\": [\n    {\n      \"id\": 3,\n      \"name\": \"Sister Ananya Sen\",\n      \"phone\": \"9831122334\",\n      \"qualification\": \"B.Sc Nursing (ICU)\",\n      \"is_active\": true,\n      \"hospital_id\": 1\n    }\n  ]\n}"
+            }
+          ]
         },
         {
           "name": "3. Book Nursing Package",
@@ -784,6 +1642,52 @@
                 ]
               }
             }
+          ],
+          "response": [
+            {
+              "name": "3. Book Nursing Package — Success (201)",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{accessToken}}"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"nursing_package_id\": {{nursingPackageId}},\n  \"start_date\": \"2026-12-10\",\n  \"end_date\": \"2026-12-15\",\n  \"address\": \"14B Park Street, Kolkata 700016\",\n  \"preferred_nurse_id\": {{nurseId}}\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/patient/bookings/nursing",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "patient",
+                    "bookings",
+                    "nursing"
+                  ]
+                }
+              },
+              "status": "Created",
+              "code": 201,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"success\": true,\n  \"message\": \"Nursing package booked successfully\",\n  \"booking\": {\n    \"id\": 201,\n    \"patient_id\": 12,\n    \"hospital_id\": 1,\n    \"nursing_package_id\": 1,\n    \"package_name\": \"12-Hour ICU Home Nurse Care\",\n    \"price\": 1800,\n    \"advance_booking_price\": 500,\n    \"payable_amount\": 500,\n    \"start_date\": \"2026-12-10T00:00:00.000Z\",\n    \"end_date\": \"2026-12-15T00:00:00.000Z\",\n    \"status\": \"pending\",\n    \"payment_status\": \"unpaid\",\n    \"payment_method\": \"Cash\",\n    \"canPayOnline\": true,\n    \"nurseAssigned\": false,\n    \"assigned_nurse_name\": null,\n    \"assigned_nurse_phone\": null,\n    \"notes\": \"Post-surgery home care\",\n    \"createdAt\": \"2026-12-08T12:15:00.000Z\"\n  }\n}"
+            }
           ]
         },
         {
@@ -818,31 +1722,153 @@
                 }
               ]
             }
-          }
+          },
+          "response": [
+            {
+              "name": "4. My Nursing Bookings — Success (200)",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{accessToken}}"
+                  },
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/patient/records?tab=nursing",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "patient",
+                    "records"
+                  ],
+                  "query": [
+                    {
+                      "key": "tab",
+                      "value": "nursing"
+                    }
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"success\": true,\n  \"tab\": \"nursing\",\n  \"bookings\": [\n    {\n      \"id\": 201,\n      \"package_id\": 1,\n      \"package_name\": \"12-Hour ICU Home Nurse Care\",\n      \"price\": 1800,\n      \"advance_booking_price\": 500,\n      \"payable_amount\": 500,\n      \"status\": \"confirmed\",\n      \"payment_status\": \"paid\",\n      \"payment_method\": \"Razorpay\",\n      \"canPayOnline\": false,\n      \"assigned_nurse_name\": \"Sister Ananya Sen\",\n      \"assigned_nurse_phone\": \"9831122334\",\n      \"nurseAssigned\": true,\n      \"notes\": \"Post-surgery home care\",\n      \"hospital_id\": 1,\n      \"start_date\": \"2026-12-10T00:00:00.000Z\",\n      \"end_date\": \"2026-12-15T00:00:00.000Z\"\n    }\n  ],\n  \"activeBookings\": [],\n  \"previousBookings\": []\n}"
+            }
+          ]
         },
         {
           "name": "5. Create Nursing Payment Order (Razorpay)",
           "request": {
             "method": "POST",
             "header": [
-              { "key": "Authorization", "value": "Bearer {{accessToken}}" },
-              { "key": "Content-Type", "value": "application/json" }
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
             ],
-            "body": { "mode": "raw", "raw": "{\n  \"amount\": 1500\n}" },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"amount\": 1500\n}"
+            },
             "url": {
               "raw": "{{baseUrl}}/api/v1/patient/bookings/nursing/{{nursingBookingId}}/payment/create-order",
-              "host": ["{{baseUrl}}"],
-              "path": ["api", "v1", "patient", "bookings", "nursing", "{{nursingBookingId}}", "payment", "create-order"]
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "patient",
+                "bookings",
+                "nursing",
+                "{{nursingBookingId}}",
+                "payment",
+                "create-order"
+              ]
             }
-          }
+          },
+          "response": [
+            {
+              "name": "5. Create Nursing Payment Order (Razorpay) — Success (200)",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{accessToken}}"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"amount\": 1500\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/patient/bookings/nursing/{{nursingBookingId}}/payment/create-order",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "patient",
+                    "bookings",
+                    "nursing",
+                    "{{nursingBookingId}}",
+                    "payment",
+                    "create-order"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"success\": true,\n  \"booking_id\": 201,\n  \"razorpay_key\": \"rzp_live_xxxxxxxxxx\",\n  \"order_id\": \"order_Nurse123456\",\n  \"amount\": 500,\n  \"amount_paise\": 50000,\n  \"currency\": \"INR\"\n}"
+            }
+          ]
         },
         {
           "name": "6. Verify Nursing Payment (Online or Cash)",
           "request": {
             "method": "POST",
             "header": [
-              { "key": "Authorization", "value": "Bearer {{accessToken}}" },
-              { "key": "Content-Type", "value": "application/json" }
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
             ],
             "body": {
               "mode": "raw",
@@ -850,10 +1876,70 @@
             },
             "url": {
               "raw": "{{baseUrl}}/api/v1/patient/bookings/nursing/{{nursingBookingId}}/payment/verify",
-              "host": ["{{baseUrl}}"],
-              "path": ["api", "v1", "patient", "bookings", "nursing", "{{nursingBookingId}}", "payment", "verify"]
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "patient",
+                "bookings",
+                "nursing",
+                "{{nursingBookingId}}",
+                "payment",
+                "verify"
+              ]
             }
-          }
+          },
+          "response": [
+            {
+              "name": "6. Verify Nursing Payment (Online or Cash) — Success (200)",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{accessToken}}"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"payment_method\": \"razorpay\",\n  \"razorpay_order_id\": \"order_example123\",\n  \"razorpay_payment_id\": \"pay_example123\",\n  \"razorpay_signature\": \"hmac_sha256_hex\"\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/patient/bookings/nursing/{{nursingBookingId}}/payment/verify",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "patient",
+                    "bookings",
+                    "nursing",
+                    "{{nursingBookingId}}",
+                    "payment",
+                    "verify"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"success\": true,\n  \"message\": \"Payment verified and nursing booking confirmed\",\n  \"booking\": {\n    \"id\": 201,\n    \"status\": \"confirmed\",\n    \"payment_status\": \"paid\",\n    \"payment_method\": \"Razorpay\"\n  }\n}"
+            }
+          ]
         }
       ]
     },
@@ -895,7 +1981,44 @@
                 "diagnostic-tests"
               ]
             }
-          }
+          },
+          "response": [
+            {
+              "name": "1. List Diagnostic Tests — Success (200)",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{accessToken}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/patient/diagnostic-tests",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "patient",
+                    "diagnostic-tests"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"success\": true,\n  \"count\": 2,\n  \"tests\": [\n    {\n      \"TestId\": 10,\n      \"Test\": \"Complete Blood Count (CBC)\",\n      \"Rate\": 450,\n      \"Active\": 1,\n      \"hospital_id\": 1\n    },\n    {\n      \"TestId\": 11,\n      \"Test\": \"Lipid Profile\",\n      \"Rate\": 850,\n      \"Active\": 1,\n      \"hospital_id\": 1\n    }\n  ]\n}"
+            }
+          ]
         },
         {
           "name": "2. Book Diagnostic Test",
@@ -928,7 +2051,53 @@
                 "diagnostic"
               ]
             }
-          }
+          },
+          "response": [
+            {
+              "name": "2. Book Diagnostic Test — Success (201)",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{accessToken}}"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"test_id\": {{testId}},\n  \"appointment_date\": \"2026-12-10\",\n  \"appointment_time\": \"09:30\",\n  \"collection_type\": \"center_visit\"\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/patient/bookings/diagnostic",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "patient",
+                    "bookings",
+                    "diagnostic"
+                  ]
+                }
+              },
+              "status": "Created",
+              "code": 201,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"success\": true,\n  \"message\": \"Complete Blood Count (CBC) booked successfully\",\n  \"booking\": {\n    \"id\": 301,\n    \"hospital_id\": 1,\n    \"patient_id\": 12,\n    \"test_id\": 10,\n    \"test_name\": \"Complete Blood Count (CBC)\",\n    \"name\": \"Rahul Sharma\",\n    \"email\": \"rahul@example.com\",\n    \"phone\": \"9876543210\",\n    \"status\": \"pending\",\n    \"collection_type\": \"home_collection\",\n    \"collection_address\": \"12B Park Street, Kolkata\",\n    \"booking_for\": \"myself\",\n    \"total_rate\": 450,\n    \"advance_amount\": 0,\n    \"due_amount\": 450,\n    \"payment_status\": \"unpaid\",\n    \"canPayOnline\": true,\n    \"razorpay_order_id\": null,\n    \"razorpay_payment_id\": null,\n    \"booking_date\": \"2026-12-08T12:20:00.000Z\",\n    \"appointment_date\": \"2026-12-10T00:00:00.000Z\",\n    \"appointment_time\": \"1970-01-01T09:00:00.000Z\"\n  }\n}"
+            }
+          ]
         },
         {
           "name": "3. My Diagnostic Bookings",
@@ -958,7 +2127,50 @@
                 }
               ]
             }
-          }
+          },
+          "response": [
+            {
+              "name": "3. My Diagnostic Bookings — Success (200)",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{accessToken}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/patient/records?tab=diagnostic",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "patient",
+                    "records"
+                  ],
+                  "query": [
+                    {
+                      "key": "tab",
+                      "value": "diagnostic"
+                    }
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"success\": true,\n  \"tab\": \"diagnostic\",\n  \"data\": [\n    {\n      \"id\": 301,\n      \"test_id\": 10,\n      \"test_name\": \"Complete Blood Count (CBC)\",\n      \"patient_id\": 12,\n      \"hospital_id\": 1,\n      \"name\": \"Rahul Sharma\",\n      \"phone\": \"9876543210\",\n      \"status\": \"confirmed\",\n      \"collection_type\": \"home_collection\",\n      \"collection_address\": \"12B Park Street, Kolkata\",\n      \"total_rate\": 450,\n      \"advance_amount\": 450,\n      \"due_amount\": 0,\n      \"payment_status\": \"paid\",\n      \"canPayOnline\": false,\n      \"razorpay_order_id\": \"order_Diag123\",\n      \"razorpay_payment_id\": \"pay_Diag999\",\n      \"receipt_no\": \"DIAG-301\",\n      \"case_entry_id\": null,\n      \"case_entry_status\": null,\n      \"booking_date\": \"2026-12-08T12:20:00.000Z\",\n      \"appointment_date\": \"2026-12-10T00:00:00.000Z\",\n      \"appointment_time\": \"1970-01-01T09:00:00.000Z\",\n      \"diagnostic_prescription\": null\n    }\n  ]\n}"
+            }
+          ]
         },
         {
           "name": "4. Check 5km Home Service Distance",
@@ -990,7 +2202,52 @@
                 "check-distance"
               ]
             }
-          }
+          },
+          "response": [
+            {
+              "name": "4. Check 5km Home Service Distance — Success (200)",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{accessToken}}"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"lat\": 22.5726,\n  \"lng\": 88.3639\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/patient/check-distance",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "patient",
+                    "check-distance"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"success\": true,\n  \"within_range\": true,\n  \"distance_km\": 3.42,\n  \"max_distance_km\": 5,\n  \"message\": \"Home collection is available at your location (3.42 km from hospital).\"\n}"
+            }
+          ]
         }
       ]
     },
@@ -1032,7 +2289,44 @@
                 "health-packages"
               ]
             }
-          }
+          },
+          "response": [
+            {
+              "name": "1. List Health Packages — Success (200)",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{accessToken}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/patient/health-packages",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "patient",
+                    "health-packages"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"success\": true,\n  \"count\": 1,\n  \"packages\": [\n    {\n      \"id\": 1,\n      \"packageName\": \"Executive Full Body Checkup\",\n      \"packageType\": \"normal\",\n      \"packagePrice\": 2499,\n      \"description\": \"75+ blood & cardiac screening tests\",\n      \"isActive\": 1,\n      \"hospital_id\": 1\n    }\n  ]\n}"
+            }
+          ]
         },
         {
           "name": "2. Book Health Package",
@@ -1065,7 +2359,53 @@
                 "package"
               ]
             }
-          }
+          },
+          "response": [
+            {
+              "name": "2. Book Health Package — Success (201)",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{accessToken}}"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"package_id\": {{packageId}},\n  \"payment_method\": \"UPI\",\n  \"notes\": \"Morning fasting slot\"\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/patient/bookings/package",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "patient",
+                    "bookings",
+                    "package"
+                  ]
+                }
+              },
+              "status": "Created",
+              "code": 201,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"success\": true,\n  \"message\": \"Executive Full Body Checkup booked successfully\",\n  \"booking\": {\n    \"id\": 401,\n    \"patientId\": 12,\n    \"hospital_id\": 1,\n    \"packageId\": 1,\n    \"packageName\": \"Executive Full Body Checkup\",\n    \"purchaseAmount\": 2499,\n    \"paymentStatus\": \"pending\",\n    \"paymentMethod\": \"Online\",\n    \"notes\": \"Morning fasting slot preferred\",\n    \"razorpayOrderId\": null,\n    \"razorpayPaymentId\": null,\n    \"purchaseDate\": \"2026-12-08T12:25:00.000Z\",\n    \"canPayOnline\": true\n  }\n}"
+            }
+          ]
         },
         {
           "name": "3. My Package Purchases",
@@ -1095,7 +2435,50 @@
                 }
               ]
             }
-          }
+          },
+          "response": [
+            {
+              "name": "3. My Package Purchases — Success (200)",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{accessToken}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/patient/records?tab=packages",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "patient",
+                    "records"
+                  ],
+                  "query": [
+                    {
+                      "key": "tab",
+                      "value": "packages"
+                    }
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"success\": true,\n  \"tab\": \"packages\",\n  \"purchases\": [\n    {\n      \"id\": 401,\n      \"packageId\": 1,\n      \"hospital_id\": 1,\n      \"package\": {\n        \"packageName\": \"Executive Full Body Checkup\",\n        \"packageType\": \"normal\"\n      },\n      \"purchaseAmount\": 2499,\n      \"paymentMethod\": \"Razorpay\",\n      \"paymentStatus\": \"paid\",\n      \"razorpayOrderId\": \"order_Pkg123\",\n      \"razorpayPaymentId\": \"pay_Pkg999\",\n      \"canPayOnline\": false,\n      \"notes\": \"Morning fasting slot preferred\",\n      \"purchaseDate\": \"2026-12-08T12:25:00.000Z\"\n    }\n  ]\n}"
+            }
+          ]
         }
       ]
     },
@@ -1125,7 +2508,44 @@
                 "prescription-deliveries"
               ]
             }
-          }
+          },
+          "response": [
+            {
+              "name": "1. My Prescription Deliveries — Success (200)",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{accessToken}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/patient/prescription-deliveries",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "patient",
+                    "prescription-deliveries"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"success\": true,\n  \"deliveries\": [\n    {\n      \"id\": 501,\n      \"delivery_type\": \"home_delivery\",\n      \"home_delivery_location\": \"Park Street, Kolkata\",\n      \"home_delivery_address\": \"12B Park Street, Flat 4A\",\n      \"status\": \"pending\",\n      \"createdAt\": \"2026-12-08T12:30:00.000Z\",\n      \"prescription_image\": \"/uploads/prescriptions/rx_1700000000.jpg\"\n    }\n  ]\n}"
+            }
+          ]
         },
         {
           "name": "2. Request Prescription Delivery",
@@ -1169,7 +2589,137 @@
                 "prescription-deliveries"
               ]
             }
-          }
+          },
+          "response": [
+            {
+              "name": "2. Request Prescription Delivery — Success (201)",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{accessToken}}"
+                  }
+                ],
+                "body": {
+                  "mode": "formdata",
+                  "formdata": [
+                    {
+                      "key": "delivery_type",
+                      "value": "home_delivery",
+                      "type": "text"
+                    },
+                    {
+                      "key": "home_delivery_location",
+                      "value": "Kolkata",
+                      "type": "text"
+                    },
+                    {
+                      "key": "home_delivery_address",
+                      "value": "14B Park Street, Kolkata",
+                      "type": "text"
+                    }
+                  ]
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/patient/prescription-deliveries",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "patient",
+                    "prescription-deliveries"
+                  ]
+                }
+              },
+              "status": "Created",
+              "code": 201,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"success\": true,\n  \"message\": \"Prescription delivery requested\",\n  \"delivery\": {\n    \"id\": 501,\n    \"delivery_type\": \"home_delivery\",\n    \"status\": \"pending\",\n    \"createdAt\": \"2026-12-08T12:30:00.000Z\",\n    \"prescription_image\": \"/uploads/prescriptions/rx_1700000000.jpg\"\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "3. List Generic Medicines (Formulary)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/patient/formulary?search=",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "patient",
+                "formulary"
+              ],
+              "query": [
+                {
+                  "key": "search",
+                  "value": ""
+                }
+              ]
+            }
+          },
+          "response": [
+            {
+              "name": "3. List Generic Medicines (Formulary) — Success (200)",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{accessToken}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/patient/formulary?search=",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "patient",
+                    "formulary"
+                  ],
+                  "query": [
+                    {
+                      "key": "search",
+                      "value": ""
+                    }
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"success\": true,\n  \"count\": 1,\n  \"medicines\": [\n    {\n      \"id\": 1,\n      \"medicine_name\": \"Metformin 500mg\",\n      \"generic_name\": \"Metformin Hydrochloride\",\n      \"price\": 35,\n      \"hospital_id\": 1\n    }\n  ]\n}"
+            }
+          ]
         }
       ]
     },
@@ -1204,7 +2754,50 @@
                 }
               ]
             }
-          }
+          },
+          "response": [
+            {
+              "name": "1. List Medicine Reminders — Success (200)",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{accessToken}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/patient/medicine-reminders?active=true",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "patient",
+                    "medicine-reminders"
+                  ],
+                  "query": [
+                    {
+                      "key": "active",
+                      "value": "true"
+                    }
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"success\": true,\n  \"count\": 1,\n  \"reminders\": [\n    {\n      \"id\": 601,\n      \"patient_id\": 12,\n      \"hospital_id\": 1,\n      \"medicine_name\": \"Metformin\",\n      \"dosage\": \"500 mg\",\n      \"frequency\": \"daily\",\n      \"days\": [],\n      \"times\": [\n        \"08:00\",\n        \"20:00\"\n      ],\n      \"start_date\": \"2026-12-08\",\n      \"end_date\": \"2027-01-08\",\n      \"notes\": \"After food\",\n      \"active\": true,\n      \"logs\": []\n    }\n  ]\n}"
+            }
+          ]
         },
         {
           "name": "2. Create Medicine Reminder",
@@ -1236,7 +2829,52 @@
                 "medicine-reminders"
               ]
             }
-          }
+          },
+          "response": [
+            {
+              "name": "2. Create Medicine Reminder — Success (201)",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{accessToken}}"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"medicine_name\": \"Metformin\",\n  \"dosage\": \"500 mg\",\n  \"frequency\": \"daily\",\n  \"times\": [\n    \"08:00\",\n    \"20:00\"\n  ],\n  \"start_date\": \"2026-12-03\",\n  \"end_date\": \"2026-12-31\",\n  \"notes\": \"After food\",\n  \"active\": true\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/patient/medicine-reminders",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "patient",
+                    "medicine-reminders"
+                  ]
+                }
+              },
+              "status": "Created",
+              "code": 201,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"success\": true,\n  \"message\": \"Reminder created\",\n  \"reminder\": {\n    \"id\": 601,\n    \"patient_id\": 12,\n    \"hospital_id\": 1,\n    \"medicine_name\": \"Metformin\",\n    \"dosage\": \"500 mg\",\n    \"frequency\": \"daily\",\n    \"times\": [\n      \"08:00\",\n      \"20:00\"\n    ],\n    \"active\": true\n  }\n}"
+            }
+          ]
         },
         {
           "name": "3. Update / Pause Reminder",
@@ -1269,7 +2907,53 @@
                 "{{reminderId}}"
               ]
             }
-          }
+          },
+          "response": [
+            {
+              "name": "3. Update / Pause Reminder — Success (200)",
+              "originalRequest": {
+                "method": "PATCH",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{accessToken}}"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"active\": false\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/patient/medicine-reminders/{{reminderId}}",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "patient",
+                    "medicine-reminders",
+                    "{{reminderId}}"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"success\": true,\n  \"message\": \"Reminder updated\",\n  \"reminder\": {\n    \"id\": 601,\n    \"active\": false\n  }\n}"
+            }
+          ]
         },
         {
           "name": "4. Delete Reminder",
@@ -1294,7 +2978,45 @@
                 "{{reminderId}}"
               ]
             }
-          }
+          },
+          "response": [
+            {
+              "name": "4. Delete Reminder — Success (200)",
+              "originalRequest": {
+                "method": "DELETE",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{accessToken}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/patient/medicine-reminders/{{reminderId}}",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "patient",
+                    "medicine-reminders",
+                    "{{reminderId}}"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"success\": true,\n  \"message\": \"Reminder deleted\"\n}"
+            }
+          ]
         },
         {
           "name": "5. Record a Dose",
@@ -1328,7 +3050,54 @@
                 "log"
               ]
             }
-          }
+          },
+          "response": [
+            {
+              "name": "5. Record a Dose — Success (201)",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{accessToken}}"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"status\": \"taken\",\n  \"scheduled_for\": \"2026-12-08T08:00:00\",\n  \"note\": \"after food\"\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/patient/medicine-reminders/{{reminderId}}/log",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "patient",
+                    "medicine-reminders",
+                    "{{reminderId}}",
+                    "log"
+                  ]
+                }
+              },
+              "status": "Created",
+              "code": 201,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"success\": true,\n  \"log\": {\n    \"id\": 901,\n    \"reminder_id\": 601,\n    \"status\": \"taken\",\n    \"scheduled_for\": \"2026-12-08T08:00:00.000Z\",\n    \"taken_at\": \"2026-12-08T08:05:00.000Z\",\n    \"note\": \"Taken after breakfast\"\n  }\n}"
+            }
+          ]
         },
         {
           "name": "6. Dose History (Last 30)",
@@ -1354,7 +3123,46 @@
                 "log"
               ]
             }
-          }
+          },
+          "response": [
+            {
+              "name": "6. Dose History (Last 30) — Success (200)",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{accessToken}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/patient/medicine-reminders/{{reminderId}}/log",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "patient",
+                    "medicine-reminders",
+                    "{{reminderId}}",
+                    "log"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"success\": true,\n  \"logs\": [\n    {\n      \"id\": 901,\n      \"reminder_id\": 601,\n      \"status\": \"taken\",\n      \"scheduled_for\": \"2026-12-08T08:00:00.000Z\",\n      \"taken_at\": \"2026-12-08T08:05:00.000Z\",\n      \"note\": \"Taken after breakfast\"\n    }\n  ]\n}"
+            }
+          ]
         }
       ]
     },
@@ -1390,7 +3198,51 @@
                 }
               ]
             }
-          }
+          },
+          "response": [
+            {
+              "name": "1. Blood Availability Districts — Success (200)",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{accessToken}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/patient/blood-availability/districts?stateCode=19",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "patient",
+                    "blood-availability",
+                    "districts"
+                  ],
+                  "query": [
+                    {
+                      "key": "stateCode",
+                      "value": "19"
+                    }
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"success\": true,\n  \"districts\": [\n    {\n      \"districtCode\": \"342\",\n      \"districtName\": \"Kolkata\"\n    }\n  ]\n}"
+            }
+          ]
         },
         {
           "name": "2. Blood Availability (Live Stock)",
@@ -1432,7 +3284,62 @@
                 }
               ]
             }
-          }
+          },
+          "response": [
+            {
+              "name": "2. Blood Availability (Live Stock) — Success (200)",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{accessToken}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/patient/blood-availability?stateCode=19&districtCode=342&bloodGroup=all&bloodComponent=11",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "patient",
+                    "blood-availability"
+                  ],
+                  "query": [
+                    {
+                      "key": "stateCode",
+                      "value": "19"
+                    },
+                    {
+                      "key": "districtCode",
+                      "value": "342"
+                    },
+                    {
+                      "key": "bloodGroup",
+                      "value": "all"
+                    },
+                    {
+                      "key": "bloodComponent",
+                      "value": "11"
+                    }
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"success\": true,\n  \"results\": [\n    {\n      \"bloodBankName\": \"Central Blood Bank\",\n      \"address\": \"Maniktala, Kolkata\",\n      \"availableGroups\": \"O+: 12, A+: 8\"\n    }\n  ]\n}"
+            }
+          ]
         },
         {
           "name": "3. App Home Banners",
@@ -1456,7 +3363,44 @@
                 "app-banners"
               ]
             }
-          }
+          },
+          "response": [
+            {
+              "name": "3. App Home Banners — Success (200)",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{accessToken}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/patient/app-banners",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "patient",
+                    "app-banners"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"success\": true,\n  \"banners\": [\n    {\n      \"id\": 1,\n      \"title\": \"24x7 Emergency Ambulance\",\n      \"image_url\": \"/uploads/banners/ambulance.jpg\",\n      \"link_type\": \"ambulance\",\n      \"is_active\": true\n    }\n  ]\n}"
+            }
+          ]
         }
       ]
     },
@@ -1485,7 +3429,44 @@
                 "doctors"
               ]
             }
-          }
+          },
+          "response": [
+            {
+              "name": "1. List Doctors — Success (200)",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{accessToken}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/patient/doctors",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "patient",
+                    "doctors"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"success\": true,\n  \"count\": 1,\n  \"doctors\": [\n    {\n      \"id\": 1,\n      \"legacy_doctor_id\": 42,\n      \"doctor_name\": \"Dr. S. Mukherjee\",\n      \"speciality\": \"Cardiology\",\n      \"qualification\": \"MD, DM (Cardiology)\",\n      \"online_rate\": 600,\n      \"offline_rate\": 500,\n      \"status\": \"on\",\n      \"hospital_id\": 1\n    }\n  ]\n}"
+            }
+          ]
         },
         {
           "name": "2. Book Doctor Appointment",
@@ -1518,7 +3499,53 @@
                 "appointment"
               ]
             }
-          }
+          },
+          "response": [
+            {
+              "name": "2. Book Doctor Appointment — Success (201)",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{accessToken}}"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"doctor_id\": {{doctorId}},\n  \"appointment_type\": \"video\",\n  \"date\": \"2026-12-12\",\n  \"time\": \"11:30\",\n  \"problem\": \"Recurring fever for 3 days\"\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/patient/bookings/appointment",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "patient",
+                    "bookings",
+                    "appointment"
+                  ]
+                }
+              },
+              "status": "Created",
+              "code": 201,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"success\": true,\n  \"message\": \"Appointment booked successfully\",\n  \"appointment\": {\n    \"id\": 701,\n    \"patient_id\": 12,\n    \"hospital_id\": 1,\n    \"doctor_id\": 42,\n    \"doctor_name\": \"Dr. S. Mukherjee\",\n    \"appointment_type\": \"Video Consultation\",\n    \"date\": \"2026-12-10T00:00:00.000Z\",\n    \"time\": \"10:30\",\n    \"problem\": \"Routine cardiac follow-up\",\n    \"status\": \"pending\",\n    \"booking_price\": 600,\n    \"payment_method\": \"cash\",\n    \"transaction_id\": null,\n    \"payment_status\": \"unpaid\",\n    \"canPayOnline\": true,\n    \"video_call_link\": \"https://meet.example.com/room-701\",\n    \"createdAt\": \"2026-12-08T12:35:00.000Z\"\n  }\n}"
+            }
+          ]
         },
         {
           "name": "3. Create Razorpay Order",
@@ -1551,7 +3578,53 @@
                 "create-order"
               ]
             }
-          }
+          },
+          "response": [
+            {
+              "name": "3. Create Razorpay Order — Success (200)",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{accessToken}}"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"booking_type\": \"ambulance\",\n  \"booking_id\": {{ambulanceBookingId}}\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/patient/payments/create-order",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "patient",
+                    "payments",
+                    "create-order"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"success\": true,\n  \"booking_type\": \"appointment\",\n  \"booking_id\": 701,\n  \"razorpay_key\": \"rzp_live_xxxxxxxxxx\",\n  \"order_id\": \"order_Unified123456\",\n  \"amount\": 600,\n  \"amount_paise\": 60000,\n  \"currency\": \"INR\"\n}"
+            }
+          ]
         },
         {
           "name": "4. Verify Razorpay Payment (or Cash)",
@@ -1584,7 +3657,53 @@
                 "verify"
               ]
             }
-          }
+          },
+          "response": [
+            {
+              "name": "4. Verify Razorpay Payment (or Cash) — Success (200)",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{accessToken}}"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"booking_type\": \"ambulance\",\n  \"booking_id\": {{ambulanceBookingId}},\n  \"payment_method\": \"razorpay\",\n  \"razorpay_order_id\": \"order_example123\",\n  \"razorpay_payment_id\": \"pay_example123\",\n  \"razorpay_signature\": \"signature_hmac_sha256\"\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/patient/payments/verify",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "patient",
+                    "payments",
+                    "verify"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"success\": true,\n  \"message\": \"Payment verified and booking confirmed\",\n  \"booking_type\": \"appointment\",\n  \"booking_id\": 701,\n  \"payment_status\": \"paid\",\n  \"payment_method\": \"Razorpay\",\n  \"transaction_id\": \"pay_Unified987654\"\n}"
+            }
+          ]
         },
         {
           "name": "5. All History (Unified)",
@@ -1614,7 +3733,123 @@
                 }
               ]
             }
-          }
+          },
+          "response": [
+            {
+              "name": "5. All History (Unified) — Success (200)",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{accessToken}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/patient/records?tab=all",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "patient",
+                    "records"
+                  ],
+                  "query": [
+                    {
+                      "key": "tab",
+                      "value": "all"
+                    }
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"success\": true,\n  \"tab\": \"all\",\n  \"history\": {\n    \"appointments\": [\n      {\n        \"id\": 701,\n        \"doctor\": \"Dr. S. Mukherjee\",\n        \"booking_price\": 600,\n        \"status\": \"confirmed\",\n        \"payment_method\": \"Razorpay\"\n      }\n    ],\n    \"diagnostic\": [\n      {\n        \"id\": 301,\n        \"test_id\": 10,\n        \"total_rate\": 450,\n        \"due_amount\": 0,\n        \"status\": \"confirmed\"\n      }\n    ],\n    \"packages\": [\n      {\n        \"id\": 401,\n        \"package_id\": 1,\n        \"packageName\": \"Executive Full Body Checkup\",\n        \"amount\": 2499,\n        \"payment_status\": \"paid\"\n      }\n    ],\n    \"nursing\": [\n      {\n        \"id\": 201,\n        \"package_name\": \"12-Hour ICU Home Nurse Care\",\n        \"price\": 1800,\n        \"payment_status\": \"paid\",\n        \"assigned_nurse_name\": \"Sister Ananya Sen\"\n      }\n    ],\n    \"ambulance\": [\n      {\n        \"id\": 101,\n        \"ambulance_name\": \"Basic Life Support (BLS)\",\n        \"fare_amount\": 1250,\n        \"payment_status\": \"paid\",\n        \"driver_name\": \"Ramesh Das\"\n      }\n    ],\n    \"prescriptions\": [\n      {\n        \"id\": 501,\n        \"delivery_type\": \"home_delivery\",\n        \"status\": \"pending\"\n      }\n    ]\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "6. My Appointments History",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/patient/records?tab=appointments",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "patient",
+                "records"
+              ],
+              "query": [
+                {
+                  "key": "tab",
+                  "value": "appointments"
+                }
+              ]
+            }
+          },
+          "response": [
+            {
+              "name": "6. My Appointments History — Success (200)",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{accessToken}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/patient/records?tab=appointments",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "patient",
+                    "records"
+                  ],
+                  "query": [
+                    {
+                      "key": "tab",
+                      "value": "appointments"
+                    }
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"success\": true,\n  \"tab\": \"appointments\",\n  \"appointments\": [\n    {\n      \"id\": 701,\n      \"doctor_id\": 42,\n      \"doctor_name\": \"Dr. S. Mukherjee\",\n      \"appointment_type\": \"Video Consultation\",\n      \"date\": \"2026-12-10T00:00:00.000Z\",\n      \"time\": \"10:30\",\n      \"status\": \"confirmed\",\n      \"booking_price\": 600,\n      \"payment_method\": \"Razorpay\",\n      \"payment_status\": \"paid\",\n      \"canPayOnline\": false,\n      \"video_call_link\": \"https://meet.example.com/room-701\"\n    }\n  ]\n}"
+            }
+          ]
         }
       ]
     }

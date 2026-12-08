@@ -223,6 +223,14 @@ export async function GET(request: NextRequest) {
             booking_price: a.booking_price !== null && a.booking_price !== undefined ? Number(a.booking_price) : 0,
             payment_method: a.payment_method ?? 'cash',
             transaction_id: a.transaction_id,
+            payment_status: a.transaction_id
+              ? 'paid'
+              : String(a.payment_method ?? '').toLowerCase() === 'cash'
+                ? 'cash_pending'
+                : 'unpaid',
+            canPayOnline:
+              (a.booking_price !== null && a.booking_price !== undefined ? Number(a.booking_price) : 0) > 0 &&
+              !a.transaction_id,
             hospital_id: a.hospital_id,
             createdAt: a.createdAt,
             prescription_by_doctor: a.prescription_by_doctor,
@@ -250,32 +258,49 @@ export async function GET(request: NextRequest) {
           where: { patient_id: patientId, ...inHospital },
           orderBy: { id: 'desc' },
         })
+        const testIds = Array.from(new Set(rows.map((r) => r.test_id).filter((id): id is number => Number.isInteger(id) && id > 0)))
+        const tests = testIds.length
+          ? await prisma.test.findMany({
+              where: { TestId: { in: testIds } },
+              select: { TestId: true, Test: true },
+            })
+          : []
+        const testMap = new Map(tests.map((t) => [t.TestId, t.Test]))
         return NextResponse.json({
           success: true,
           tab,
-          data: rows.map((d) => ({
-            id: d.id,
-            test_id: d.test_id,
-            patient_id: d.patient_id,
-            hospital_id: d.hospital_id,
-            name: d.name,
-            phone: d.phone,
-            status: d.status,
-            collection_type: d.collection_type,
-            collection_address: d.collection_address,
-            total_rate: d.total_rate !== null && d.total_rate !== undefined ? Number(d.total_rate) : 0,
-            advance_amount: d.advance_amount !== null && d.advance_amount !== undefined ? Number(d.advance_amount) : 0,
-            due_amount: d.due_amount !== null && d.due_amount !== undefined ? Number(d.due_amount) : 0,
-            razorpay_order_id: d.razorpay_order_id,
-            razorpay_payment_id: d.razorpay_payment_id,
-            receipt_no: d.receipt_no,
-            case_entry_id: d.case_entry_id,
-            case_entry_status: d.case_entry_status,
-            booking_date: d.booking_date,
-            appointment_date: d.appointment_date,
-            appointment_time: d.appointment_time,
-            diagnostic_prescription: d.diagnostic_prescription,
-          })),
+          data: rows.map((d) => {
+            const totalRate = d.total_rate !== null && d.total_rate !== undefined ? Number(d.total_rate) : 0
+            const advanceAmount = d.advance_amount !== null && d.advance_amount !== undefined ? Number(d.advance_amount) : 0
+            const dueAmount = d.due_amount !== null && d.due_amount !== undefined ? Number(d.due_amount) : 0
+            const isPaid = Boolean(d.razorpay_payment_id) || (totalRate > 0 && dueAmount === 0)
+            return {
+              id: d.id,
+              test_id: d.test_id,
+              test_name: testMap.get(d.test_id) ?? null,
+              patient_id: d.patient_id,
+              hospital_id: d.hospital_id,
+              name: d.name,
+              phone: d.phone,
+              status: d.status,
+              collection_type: d.collection_type,
+              collection_address: d.collection_address,
+              total_rate: totalRate,
+              advance_amount: advanceAmount,
+              due_amount: dueAmount,
+              payment_status: isPaid ? 'paid' : 'unpaid',
+              canPayOnline: !isPaid && (dueAmount > 0 || totalRate > 0),
+              razorpay_order_id: d.razorpay_order_id,
+              razorpay_payment_id: d.razorpay_payment_id,
+              receipt_no: d.receipt_no,
+              case_entry_id: d.case_entry_id,
+              case_entry_status: d.case_entry_status,
+              booking_date: d.booking_date,
+              appointment_date: d.appointment_date,
+              appointment_time: d.appointment_time,
+              diagnostic_prescription: d.diagnostic_prescription,
+            }
+          }),
         })
       }
       case 'packages': {
@@ -289,20 +314,24 @@ export async function GET(request: NextRequest) {
         return NextResponse.json({
           success: true,
           tab,
-          purchases: rows.map((p) => ({
-            id: p.id,
-            packageId: p.packageId,
-            hospital_id: p.hospital_id,
-            package: {
-              packageName: p.appointment_booking_app_health_packages?.packageName ?? '—',
-              packageType: p.appointment_booking_app_health_packages?.packageType ?? 'normal',
-            },
-            purchaseAmount: p.purchaseAmount !== null && p.purchaseAmount !== undefined ? Number(p.purchaseAmount) : 0,
-            paymentMethod: p.paymentMethod,
-            paymentStatus: p.paymentStatus,
-            notes: p.notes,
-            purchaseDate: p.purchaseDate,
-          })),
+          purchases: rows.map((p) => {
+            const amountNum = p.purchaseAmount !== null && p.purchaseAmount !== undefined ? Number(p.purchaseAmount) : 0
+            return {
+              id: p.id,
+              packageId: p.packageId,
+              hospital_id: p.hospital_id,
+              package: {
+                packageName: p.appointment_booking_app_health_packages?.packageName ?? '—',
+                packageType: p.appointment_booking_app_health_packages?.packageType ?? 'normal',
+              },
+              purchaseAmount: amountNum,
+              paymentMethod: p.paymentMethod,
+              paymentStatus: p.paymentStatus,
+              canPayOnline: amountNum > 0 && p.paymentStatus !== 'paid',
+              notes: p.notes,
+              purchaseDate: p.purchaseDate,
+            }
+          }),
         })
       }
       case 'cards': {

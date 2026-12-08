@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from 'next/server'
 import { prisma } from '@/lib/prisma'
 import { getPatientSession, resolvePatientHospital } from '@/lib/patient-session'
+import { legacyCatalogBelongsTo } from '@/lib/patient-auth'
 import { ensureMeetingForAppointment } from '@/lib/video-meetings'
 
 export const dynamic = 'force-dynamic'
@@ -48,6 +49,8 @@ export async function POST(request: NextRequest) {
   }
 
   try {
+    const hospitalId = await resolvePatientHospital(session)
+    const includeLegacy = await legacyCatalogBelongsTo(hospitalId)
     const docs = await prisma.$queryRaw<
       Array<{
         legacy_doctor_id: number | null
@@ -55,12 +58,19 @@ export async function POST(request: NextRequest) {
         doctor_name: string | null
         online_rate: unknown
         offline_rate: unknown
+        hospital_id: number | null
       }>
     >`
-      SELECT legacy_doctor_id, status, doctor_name, COALESCE(online_rate, 0)::float8 AS online_rate, COALESCE(offline_rate, 0)::float8 AS offline_rate
-        FROM telemedicine_doctors WHERE id = ${doctorId} LIMIT 1
+      SELECT legacy_doctor_id, status, doctor_name, hospital_id,
+             COALESCE(online_rate, 0)::float8 AS online_rate,
+             COALESCE(offline_rate, 0)::float8 AS offline_rate
+        FROM telemedicine_doctors
+       WHERE id = ${doctorId}
+         AND (${hospitalId}::int IS NULL OR hospital_id = ${hospitalId} OR (${includeLegacy}::boolean AND hospital_id IS NULL))
+       LIMIT 1
     `
     let resolvedDoctorId = docs[0]?.legacy_doctor_id ?? null
+    let doctorName = docs[0]?.doctor_name ?? null
     let bookingPrice = 0
     const isVideoBooking = /video|online/i.test(appointmentType)
     if (docs.length > 0) {
@@ -78,11 +88,16 @@ export async function POST(request: NextRequest) {
       bookingPrice = isVideoBooking ? onlineRate : offlineRate
     }
     if (!resolvedDoctorId) {
-      const master = await prisma.$queryRaw<Array<{ DoctorId: number; IndoorRate: unknown }>>`
-        SELECT "DoctorId", "IndoorRate" FROM doctormaster WHERE "DoctorId" = ${doctorId} LIMIT 1
+      const master = await prisma.$queryRaw<Array<{ DoctorId: number; Doctor: string | null; IndoorRate: unknown }>>`
+        SELECT "DoctorId", "Doctor", "IndoorRate"
+          FROM doctormaster
+         WHERE "DoctorId" = ${doctorId}
+           AND (${hospitalId}::int IS NULL OR hospital_id = ${hospitalId} OR (${includeLegacy}::boolean AND hospital_id IS NULL))
+         LIMIT 1
       `
       if (master.length > 0) {
         resolvedDoctorId = master[0].DoctorId
+        doctorName = doctorName ?? master[0].Doctor ?? null
         if (bookingPrice <= 0) bookingPrice = Number(master[0].IndoorRate ?? 0)
       }
     }
@@ -90,7 +105,6 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ success: false, message: 'Doctor not found' }, { status: 404 })
     }
 
-    const hospitalId = await resolvePatientHospital(session)
     const created = await prisma.appointment_booking_app_appointments.create({
       data: {
         patient_id: session.patientId,
@@ -105,20 +119,51 @@ export async function POST(request: NextRequest) {
         payment_method: 'cash',
         booking_price: bookingPrice,
       },
-      select: { id: true, date: true, time: true, status: true, appointment_type: true, booking_price: true },
+      select: {
+        id: true,
+        patient_id: true,
+        hospital_id: true,
+        doctor_id: true,
+        date: true,
+        time: true,
+        problem: true,
+        status: true,
+        appointment_type: true,
+        booking_price: true,
+        payment_method: true,
+        transaction_id: true,
+        createdAt: true,
+      },
     })
 
     // Video consultations get their join link automatically. A provider
     // failure must never block the booking; the join endpoint retries later.
+    let meetingUrl: string | null = null
     if (/video|online/i.test(appointmentType) && hospitalId) {
       try {
-        await ensureMeetingForAppointment(created.id, hospitalId)
+        const meeting = await ensureMeetingForAppointment(created.id, hospitalId)
+        meetingUrl = (meeting as { video_call_link?: string | null } | null)?.video_call_link ?? null
       } catch (meetingError) {
         console.warn('video meeting provisioning deferred:', meetingError)
       }
     }
 
-    return NextResponse.json({ success: true, message: 'Appointment booked successfully', appointment: created }, { status: 201 })
+    const priceNum = Number(created.booking_price ?? bookingPrice ?? 0)
+    return NextResponse.json(
+      {
+        success: true,
+        message: 'Appointment booked successfully',
+        appointment: {
+          ...created,
+          doctor_name: doctorName ?? '—',
+          booking_price: priceNum,
+          payment_status: created.transaction_id ? 'paid' : 'unpaid',
+          canPayOnline: priceNum > 0 && !created.transaction_id,
+          video_call_link: meetingUrl,
+        },
+      },
+      { status: 201 }
+    )
   } catch (e) {
     console.error('patient appointment booking error:', e)
     return NextResponse.json({ success: false, message: 'Could not book appointment' }, { status: 500 })

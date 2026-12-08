@@ -113,8 +113,24 @@ export async function POST(request: NextRequest) {
       },
       select: {
         id: true,
+        hospital_id: true,
+        patient_id: true,
         test_id: true,
+        name: true,
+        email: true,
+        phone: true,
         status: true,
+        collection_type: true,
+        collection_address: true,
+        booking_for: true,
+        patient_gender: true,
+        patient_age: true,
+        total_rate: true,
+        advance_amount: true,
+        due_amount: true,
+        razorpay_order_id: true,
+        razorpay_payment_id: true,
+        booking_date: true,
         appointment_date: true,
         appointment_time: true,
       },
@@ -129,11 +145,23 @@ export async function POST(request: NextRequest) {
       redirectLink: '/DiagnosticBookingList',
     })
 
+    const totalRate = Number(created.total_rate ?? rate)
+    const advanceAmount = Number(created.advance_amount ?? 0)
+    const dueAmount = Number(created.due_amount ?? totalRate)
+
     return NextResponse.json(
       {
         success: true,
         message: `${test.Test ?? 'Test'} booked successfully`,
-        booking: created,
+        booking: {
+          ...created,
+          test_name: test.Test ?? 'Diagnostic Test',
+          total_rate: totalRate,
+          advance_amount: advanceAmount,
+          due_amount: dueAmount,
+          payment_status: created.razorpay_payment_id ? 'paid' : 'unpaid',
+          canPayOnline: dueAmount > 0 && !created.razorpay_payment_id,
+        },
       },
       { status: 201 }
     )

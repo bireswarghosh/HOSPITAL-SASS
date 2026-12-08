@@ -73,7 +73,17 @@ export async function POST(request: NextRequest) {
         paymentMethod,
         notes: notes || null,
       },
-      select: { id: true, purchaseAmount: true, paymentStatus: true, purchaseDate: true },
+      select: {
+        id: true,
+        patientId: true,
+        hospital_id: true,
+        packageId: true,
+        purchaseAmount: true,
+        paymentStatus: true,
+        paymentMethod: true,
+        notes: true,
+        purchaseDate: true,
+      },
     })
     await createHospitalNotification({
       hospitalId,
@@ -83,8 +93,18 @@ export async function POST(request: NextRequest) {
       bookingId: created.id,
       redirectLink: '/PackageManagement',
     })
+    const amountNum = Number(created.purchaseAmount ?? pkg.packagePrice ?? 0)
     return NextResponse.json(
-      { success: true, message: `${pkg.packageName} booked successfully`, booking: created },
+      {
+        success: true,
+        message: `${pkg.packageName} booked successfully`,
+        booking: {
+          ...created,
+          packageName: pkg.packageName,
+          purchaseAmount: amountNum,
+          canPayOnline: amountNum > 0 && created.paymentStatus !== 'paid',
+        },
+      },
       { status: 201 }
     )
   } catch (e) {
