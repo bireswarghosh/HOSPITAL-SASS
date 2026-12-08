@@ -358,6 +358,47 @@ curl -X GET "https://appstromate.vercel.app/api/v1/patient/records?tab=ambulance
   -H "Accept: application/json"
 ```
 
+**Success Response (`200 OK`):**
+```json
+{
+  "success": true,
+  "tab": "ambulance",
+  "pickupRequests": [
+    {
+      "id": 87,
+      "ambulance_id": 45,
+      "pickup_area": "Park Street, Kolkata",
+      "pickup_address": "12 Park Street, Kolkata, West Bengal - 700016",
+      "destination_area": "Alipore, Kolkata",
+      "destination_address": "CMRI Hospital, Alipore",
+      "name": "Akash",
+      "phone_number": "+919570325649",
+      "status": "completed",
+      "patient_id": 140,
+      "hospital_id": 1,
+      "createdAt": "2026-12-07T16:22:01.000Z",
+      "updatedAt": "2026-12-07T16:22:01.000Z",
+      "driver_id": 3,
+      "driver_name": "Dipak Kumar",
+      "driver_phone": "9832778899",
+      "vehicle_number": "WB 12 CD 9012",
+      "fare_amount": 1400,
+      "payment_status": "paid",
+      "payment_method": "Razorpay",
+      "transaction_id": "pay_xxx",
+      "notes": "Patient requires oxygen support",
+      "ambulance_name": "Ambulance ICU",
+      "patient_name": "Akash",
+      "pickupArea": "Park Street, Kolkata",
+      "pickupLandmark": "12 Park Street, Kolkata, West Bengal - 700016",
+      "destinationArea": "Alipore, Kolkata",
+      "destinationLandmark": "CMRI Hospital, Alipore",
+      "phone": "+919570325649"
+    }
+  ]
+}
+```
+
 ---
 
 ### 4. Track Assigned Driver
@@ -557,4 +598,31 @@ curl -X POST "https://appstromate.vercel.app/api/v1/patient/payments/verify" \
     "razorpay_payment_id": "pay_xxx",
     "razorpay_signature": "hmac_sha256_hex"
   }'
+```
+
+**Create Order Response (`200 OK`):**
+```json
+{
+  "success": true,
+  "order_id": "order_xxx",
+  "amount": 1400,
+  "amount_paise": 140000,
+  "currency": "INR",
+  "key_id": "rzp_live_xxx",
+  "booking_type": "ambulance",
+  "booking_id": 87
+}
+```
+
+**Verify Payment Response (`200 OK`):**
+```json
+{
+  "success": true,
+  "message": "Payment verified and booking confirmed",
+  "booking_type": "ambulance",
+  "booking_id": 87,
+  "payment_status": "paid",
+  "payment_method": "Razorpay",
+  "transaction_id": "pay_xxx"
+}
 ```
