@@ -76,7 +76,7 @@ export async function POST(request: NextRequest) {
           catalogScope(hospitalId, await legacyCatalogBelongsTo(hospitalId)),
         ],
       },
-      select: { id: true, package_name: true },
+      select: { id: true, package_name: true, duration: true, price: true, advance_booking_price: true },
     })
     if (!pkg) {
       return NextResponse.json({ success: false, message: 'Care package not found' }, { status: 404 })
@@ -103,7 +103,25 @@ export async function POST(request: NextRequest) {
             ? `Preferred nurse: ${preferredNurseName || `#${preferredNurseId}`}${preferredNurseId !== null ? ` (ID ${preferredNurseId})` : ''} — requested by patient via portal.`
             : null,
       },
-      select: { id: true, start_date: true, end_date: true, status: true },
+      select: {
+        id: true,
+        nursing_package_id: true,
+        patient_id: true,
+        hospital_id: true,
+        patient_name: true,
+        phone_number: true,
+        email: true,
+        address: true,
+        start_date: true,
+        end_date: true,
+        status: true,
+        payment_status: true,
+        payment_method: true,
+        assigned_nurse_id: true,
+        assigned_nurse_name: true,
+        assigned_nurse_phone: true,
+        notes: true,
+      },
     })
     await createHospitalNotification({
       hospitalId,
@@ -113,7 +131,16 @@ export async function POST(request: NextRequest) {
       bookingId: created.id,
       redirectLink: '/nursing-bookings',
     })
-    return NextResponse.json({ success: true, message: `${pkg.package_name} booked successfully`, booking: created }, { status: 201 })
+    const fullBooking = {
+      ...created,
+      package_name: pkg.package_name,
+      duration: pkg.duration,
+      price: pkg.price !== null && pkg.price !== undefined ? Number(pkg.price) : 0,
+      advance_booking_price: pkg.advance_booking_price !== null && pkg.advance_booking_price !== undefined ? Number(pkg.advance_booking_price) : 0,
+      payment_status: created.payment_status ?? 'unpaid',
+      payment_method: created.payment_method ?? 'Cash',
+    }
+    return NextResponse.json({ success: true, message: `${pkg.package_name} booked successfully`, booking: fullBooking }, { status: 201 })
   } catch (e) {
     console.error('patient nursing booking error:', e)
     return NextResponse.json({ success: false, message: 'Could not book care package' }, { status: 500 })

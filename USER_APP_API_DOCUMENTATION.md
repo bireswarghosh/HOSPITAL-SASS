@@ -399,17 +399,25 @@ curl -X GET "https://appstromate.vercel.app/api/v1/patient/records?tab=ambulance
 
 ---
 
-### 4. Track Assigned Driver
-Returns the assigned driver's name, phone, vehicle number, and booking status for `{bookingId}`.
+### 4. Track Assigned Driver & Fare
+Returns the assigned driver's details (`id`, `name`, `phone`, `vehicleNumber`, `assignedAt`), `fare_amount`, `payment_status`, `payment_method`, `transaction_id`, and the full `booking` object for `{bookingId}`.
 
 - **Endpoint:** `GET /api/v1/patient/bookings/ambulance/{bookingId}/driver`
 - **Auth:** `Authorization: Bearer <ACCESS_TOKEN>`
 
 ```bash
-curl -X GET "https://appstromate.vercel.app/api/v1/patient/bookings/ambulance/1/driver" \
+curl -X GET "https://appstromate.vercel.app/api/v1/patient/bookings/ambulance/87/driver" \
   -H "Authorization: Bearer <ACCESS_TOKEN>" \
   -H "Accept: application/json"
 ```
+
+---
+
+### 5. Ambulance Payment (Create Razorpay Order & Verify Online/Cash)
+- **Create Order:** `POST /api/v1/patient/bookings/ambulance/{bookingId}/payment/create-order` (uses the hospital's Razorpay credentials & `fare_amount`, or optional `{ "amount": 1400 }`)
+- **Verify Payment / Cash:** `POST /api/v1/patient/bookings/ambulance/{bookingId}/payment/verify`
+  - Online Razorpay: `{ "payment_method": "razorpay", "razorpay_order_id": "...", "razorpay_payment_id": "...", "razorpay_signature": "..." }` -> sets `payment_status = "paid"`, `status = "confirmed"`, notifies admin.
+  - Cash: `{ "payment_method": "cash" }` -> sets `payment_status = "cash_pending"`, `payment_method = "Cash"`.
 
 ---
 
@@ -471,7 +479,7 @@ curl -X POST "https://appstromate.vercel.app/api/v1/patient/bookings/nursing" \
 ---
 
 ### 4. My Nursing Bookings History
-Returns the signed-in patient's nursing bookings, including admin-updated status, payment status, and assigned nurse details.
+Returns the signed-in patient's nursing bookings with full fields (`id`, `nursing_package_id`, `package_name`, `duration`, `price`, `advance_booking_price`, `patient_id`, `patient_name`, `phone_number`, `address`, `status`, `payment_status`, `payment_method`, `assigned_nurse_id`, `assigned_nurse_name`, `assigned_nurse_phone`, `notes`, `hospital_id`, `start_date`, `end_date`).
 
 - **Endpoint:** `GET /api/v1/patient/records?tab=nursing`
 - **Auth:** `Authorization: Bearer <ACCESS_TOKEN>`
@@ -481,6 +489,14 @@ curl -X GET "https://appstromate.vercel.app/api/v1/patient/records?tab=nursing" 
   -H "Authorization: Bearer <ACCESS_TOKEN>" \
   -H "Accept: application/json"
 ```
+
+---
+
+### 5. Nursing Care Payment (Create Razorpay Order & Verify Online/Cash)
+- **Create Order:** `POST /api/v1/patient/bookings/nursing/{bookingId}/payment/create-order` (uses the hospital's Razorpay credentials & package price/advance, or optional `{ "amount": 1500 }`)
+- **Verify Payment / Cash:** `POST /api/v1/patient/bookings/nursing/{bookingId}/payment/verify`
+  - Online Razorpay: `{ "payment_method": "razorpay", "razorpay_order_id": "...", "razorpay_payment_id": "...", "razorpay_signature": "..." }` -> sets `payment_status = "paid"`, `status = "confirmed"`, notifies admin.
+  - Cash: `{ "payment_method": "cash" }` -> sets `payment_status = "cash_pending"`, `payment_method = "Cash"`.
 
 ---
 

@@ -81,7 +81,30 @@ export async function POST(request: NextRequest) {
         notes: notes || null,
         status: 'pending',
       },
-      select: { id: true, status: true, createdAt: true },
+      select: {
+        id: true,
+        ambulance_id: true,
+        pickup_area: true,
+        pickup_address: true,
+        destination_area: true,
+        destination_address: true,
+        name: true,
+        phone_number: true,
+        status: true,
+        patient_id: true,
+        hospital_id: true,
+        createdAt: true,
+        updatedAt: true,
+        driver_id: true,
+        driver_name: true,
+        driver_phone: true,
+        vehicle_number: true,
+        fare_amount: true,
+        payment_status: true,
+        payment_method: true,
+        transaction_id: true,
+        notes: true,
+      },
     })
     await createHospitalNotification({
       hospitalId,
@@ -91,8 +114,21 @@ export async function POST(request: NextRequest) {
       bookingId: created.id,
       redirectLink: '/pickup-requests',
     })
+    const fullBooking = {
+      ...created,
+      fare_amount: created.fare_amount !== null && created.fare_amount !== undefined ? Number(created.fare_amount) : 0,
+      payment_status: created.payment_status ?? 'unpaid',
+      payment_method: created.payment_method ?? 'Cash',
+      ambulance_name: vehicle.name,
+      patient_name: created.name,
+      pickupArea: created.pickup_area,
+      pickupLandmark: created.pickup_address,
+      destinationArea: created.destination_area,
+      destinationLandmark: created.destination_address,
+      phone: created.phone_number,
+    }
     return NextResponse.json(
-      { success: true, message: `${vehicle.name} booked successfully`, booking: created },
+      { success: true, message: `${vehicle.name} booked successfully`, booking: fullBooking },
       { status: 201 }
     )
   } catch (e) {
