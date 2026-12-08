@@ -79,6 +79,11 @@
       "key": "appointmentBookingId",
       "value": "1",
       "type": "string"
+    },
+    {
+      "key": "nursingBookingId",
+      "value": "1",
+      "type": "string"
     }
   ],
   "item": [
@@ -614,6 +619,41 @@
               ]
             }
           }
+        },
+        {
+          "name": "5. Create Ambulance Payment Order (Razorpay)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{accessToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": { "mode": "raw", "raw": "{\n  \"amount\": 1400\n}" },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/patient/bookings/ambulance/{{ambulanceBookingId}}/payment/create-order",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "patient", "bookings", "ambulance", "{{ambulanceBookingId}}", "payment", "create-order"]
+            }
+          }
+        },
+        {
+          "name": "6. Verify Ambulance Payment (Online or Cash)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{accessToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"payment_method\": \"razorpay\",\n  \"razorpay_order_id\": \"order_example123\",\n  \"razorpay_payment_id\": \"pay_example123\",\n  \"razorpay_signature\": \"hmac_sha256_hex\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/patient/bookings/ambulance/{{ambulanceBookingId}}/payment/verify",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "patient", "bookings", "ambulance", "{{ambulanceBookingId}}", "payment", "verify"]
+            }
+          }
         }
       ]
     },
@@ -732,7 +772,19 @@
                 "nursing"
               ]
             }
-          }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const json = pm.response.json();",
+                  "if (json.booking && json.booking.id) pm.collectionVariables.set('nursingBookingId', String(json.booking.id));"
+                ]
+              }
+            }
+          ]
         },
         {
           "name": "4. My Nursing Bookings",
@@ -765,6 +817,41 @@
                   "value": "nursing"
                 }
               ]
+            }
+          }
+        },
+        {
+          "name": "5. Create Nursing Payment Order (Razorpay)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{accessToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": { "mode": "raw", "raw": "{\n  \"amount\": 1500\n}" },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/patient/bookings/nursing/{{nursingBookingId}}/payment/create-order",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "patient", "bookings", "nursing", "{{nursingBookingId}}", "payment", "create-order"]
+            }
+          }
+        },
+        {
+          "name": "6. Verify Nursing Payment (Online or Cash)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{accessToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"payment_method\": \"razorpay\",\n  \"razorpay_order_id\": \"order_example123\",\n  \"razorpay_payment_id\": \"pay_example123\",\n  \"razorpay_signature\": \"hmac_sha256_hex\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/patient/bookings/nursing/{{nursingBookingId}}/payment/verify",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "patient", "bookings", "nursing", "{{nursingBookingId}}", "payment", "verify"]
             }
           }
         }
