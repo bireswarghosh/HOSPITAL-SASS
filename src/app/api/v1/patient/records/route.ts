@@ -77,10 +77,11 @@ export async function GET(request: NextRequest) {
           include: { appointment_booking_app_ambulance: { select: { name: true } } },
           orderBy: { id: 'desc' },
         })
-        return NextResponse.json({
-          success: true,
-          tab,
-          pickupRequests: rows.map((r) => ({
+        const mapped = rows.map((r) => {
+          const fare = r.fare_amount !== null && r.fare_amount !== undefined ? Number(r.fare_amount) : 0
+          const payStatus = r.payment_status ?? 'unpaid'
+          const driverAssigned = Boolean(r.driver_id || r.driver_name || r.driver_phone || r.vehicle_number)
+          return {
             id: r.id,
             ambulance_id: r.ambulance_id,
             pickup_area: r.pickup_area,
@@ -89,7 +90,7 @@ export async function GET(request: NextRequest) {
             destination_address: r.destination_address,
             name: r.name,
             phone_number: r.phone_number,
-            status: r.status,
+            status: r.status ?? 'pending',
             patient_id: r.patient_id,
             hospital_id: r.hospital_id,
             createdAt: r.createdAt,
@@ -98,10 +99,12 @@ export async function GET(request: NextRequest) {
             driver_name: r.driver_name,
             driver_phone: r.driver_phone,
             vehicle_number: r.vehicle_number,
-            fare_amount: r.fare_amount !== null && r.fare_amount !== undefined ? Number(r.fare_amount) : 0,
-            payment_status: r.payment_status ?? 'unpaid',
+            driverAssigned,
+            fare_amount: fare,
+            payment_status: payStatus,
             payment_method: r.payment_method ?? 'Cash',
             transaction_id: r.transaction_id,
+            canPayOnline: fare > 0 && payStatus !== 'paid',
             notes: r.notes,
             ambulance_name: r.appointment_booking_app_ambulance?.name ?? '—',
             patient_name: r.name,
@@ -110,7 +113,15 @@ export async function GET(request: NextRequest) {
             destinationArea: r.destination_area,
             destinationLandmark: r.destination_address,
             phone: r.phone_number,
-          })),
+          }
+        })
+        const isDone = (s: string) => ['completed', 'cancelled', 'canceled', 'rejected'].includes(s.toLowerCase())
+        return NextResponse.json({
+          success: true,
+          tab,
+          pickupRequests: mapped,
+          activeRequests: mapped.filter((r) => !isDone(r.status)),
+          previousRequests: mapped.filter((r) => isDone(r.status)),
         })
       }
       case 'nursing': {
@@ -123,31 +134,45 @@ export async function GET(request: NextRequest) {
           },
           orderBy: { id: 'desc' },
         })
-        return NextResponse.json({
-          success: true,
-          tab,
-          bookings: rows.map((b) => ({
+        const mapped = rows.map((b) => {
+          const pkgPrice = b.appointment_booking_app_nursing_packages?.price !== null && b.appointment_booking_app_nursing_packages?.price !== undefined ? Number(b.appointment_booking_app_nursing_packages.price) : 0
+          const advPrice = b.appointment_booking_app_nursing_packages?.advance_booking_price !== null && b.appointment_booking_app_nursing_packages?.advance_booking_price !== undefined ? Number(b.appointment_booking_app_nursing_packages.advance_booking_price) : 0
+          const payableAmount = advPrice > 0 ? advPrice : pkgPrice
+          const payStatus = b.payment_status ?? 'unpaid'
+          const nurseAssigned = Boolean(b.assigned_nurse_id || b.assigned_nurse_name || b.assigned_nurse_phone)
+          return {
             id: b.id,
             nursing_package_id: b.nursing_package_id,
             package_name: b.appointment_booking_app_nursing_packages?.package_name ?? '—',
             duration: b.appointment_booking_app_nursing_packages?.duration ?? '—',
-            price: b.appointment_booking_app_nursing_packages?.price !== null && b.appointment_booking_app_nursing_packages?.price !== undefined ? Number(b.appointment_booking_app_nursing_packages.price) : null,
-            advance_booking_price: b.appointment_booking_app_nursing_packages?.advance_booking_price !== null && b.appointment_booking_app_nursing_packages?.advance_booking_price !== undefined ? Number(b.appointment_booking_app_nursing_packages.advance_booking_price) : null,
+            price: pkgPrice,
+            advance_booking_price: advPrice,
+            payable_amount: payableAmount,
             patient_id: b.patient_id,
             patient_name: b.patient_name,
             phone_number: b.phone_number,
             address: b.address,
-            status: b.status,
-            payment_status: b.payment_status ?? 'unpaid',
+            status: b.status ?? 'pending',
+            payment_status: payStatus,
             payment_method: b.payment_method ?? 'Cash',
+            canPayOnline: payableAmount > 0 && payStatus !== 'paid',
             assigned_nurse_id: b.assigned_nurse_id,
             assigned_nurse_name: b.assigned_nurse_name,
             assigned_nurse_phone: b.assigned_nurse_phone,
+            nurseAssigned,
             notes: b.notes,
             hospital_id: b.hospital_id,
             start_date: b.start_date,
             end_date: b.end_date,
-          })),
+          }
+        })
+        const isDone = (s: string) => ['completed', 'cancelled', 'canceled', 'rejected'].includes(s.toLowerCase())
+        return NextResponse.json({
+          success: true,
+          tab,
+          bookings: mapped,
+          activeBookings: mapped.filter((b) => !isDone(b.status)),
+          previousBookings: mapped.filter((b) => isDone(b.status)),
         })
       }
       case 'appointments':
