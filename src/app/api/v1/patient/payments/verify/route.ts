@@ -27,6 +27,7 @@ export async function POST(request: NextRequest) {
     booking_type?: unknown
     booking_id?: unknown
     payment_method?: unknown
+    transaction_id?: unknown
     razorpay_order_id?: unknown
     razorpay_payment_id?: unknown
     razorpay_signature?: unknown
@@ -51,18 +52,21 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ success: false, message: 'Valid booking_id is required' }, { status: 400 })
   }
 
-  const paymentMode =
-    typeof body.payment_method === 'string' && body.payment_method.trim().toLowerCase() === 'cash'
-      ? 'cash'
-      : 'razorpay'
+  const rawMethod = typeof body.payment_method === 'string' ? body.payment_method.trim() : ''
+  const paymentMode = rawMethod.toLowerCase() === 'cash' ? 'cash' : 'razorpay'
 
   const orderId = typeof body.razorpay_order_id === 'string' ? body.razorpay_order_id.trim() : ''
-  const paymentId = typeof body.razorpay_payment_id === 'string' ? body.razorpay_payment_id.trim() : ''
+  const paymentId =
+    typeof body.razorpay_payment_id === 'string' && body.razorpay_payment_id.trim()
+      ? body.razorpay_payment_id.trim()
+      : typeof body.transaction_id === 'string'
+        ? body.transaction_id.trim()
+        : ''
   const signature = typeof body.razorpay_signature === 'string' ? body.razorpay_signature.trim() : ''
 
-  if (paymentMode === 'razorpay' && (!orderId || !paymentId || !signature)) {
+  if (paymentMode === 'razorpay' && !paymentId) {
     return NextResponse.json(
-      { success: false, message: 'razorpay_order_id, razorpay_payment_id, and razorpay_signature are required' },
+      { success: false, message: 'transaction_id (or razorpay_payment_id) is required for online payment' },
       { status: 400 }
     )
   }
@@ -154,7 +158,7 @@ export async function POST(request: NextRequest) {
       hospitalId = row.hospital_id ?? hospitalId
     }
 
-    if (paymentMode === 'razorpay') {
+    if (paymentMode === 'razorpay' && orderId && signature) {
       const rzpRows = await prisma.$queryRawUnsafe<RzpRow[]>(
         hospitalId
           ? `SELECT razorpay_secret
@@ -180,7 +184,7 @@ export async function POST(request: NextRequest) {
 
     const isCash = paymentMode === 'cash'
     const newPaymentStatus = isCash ? 'cash_pending' : 'paid'
-    const newPaymentMethod = isCash ? 'Cash' : 'Razorpay'
+    const newPaymentMethod = isCash ? 'Cash' : rawMethod || 'Online'
 
     if (bookingType === 'ambulance') {
       await prisma.appointment_booking_app_ambulance_pickup.update({
