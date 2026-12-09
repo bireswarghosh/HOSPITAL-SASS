@@ -106,7 +106,10 @@ export async function GET(request: NextRequest) {
       const test = testMap.get(r.test_id)
       return {
         ...r,
-        test_name: test?.Test ?? `Test #${r.test_id}`,
+        test_name:
+          r.test_id === 0 && r.diagnostic_prescription
+            ? 'Prescription Upload (Doctor Slip)'
+            : test?.Test ?? `Test #${r.test_id}`,
         test_rate: Number(test?.Rate ?? 0),
         advance_amount: Number(r.advance_amount ?? 0),
         due_amount: Number(r.due_amount ?? 0),

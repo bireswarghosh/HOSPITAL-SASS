@@ -258,7 +258,13 @@ export async function GET(request: NextRequest) {
           where: { patient_id: patientId, ...inHospital },
           orderBy: { id: 'desc' },
         })
-        const testIds = Array.from(new Set(rows.map((r) => r.test_id).filter((id): id is number => Number.isInteger(id) && id > 0)))
+        const testIds = Array.from(
+          new Set(
+            rows
+              .flatMap((r) => [r.test_id, ...(Array.isArray(r.test_ids) ? r.test_ids.map(Number) : [])])
+              .filter((id): id is number => Number.isInteger(id) && id > 0)
+          )
+        )
         const tests = testIds.length
           ? await prisma.test.findMany({
               where: { TestId: { in: testIds } },
@@ -274,10 +280,21 @@ export async function GET(request: NextRequest) {
             const advanceAmount = d.advance_amount !== null && d.advance_amount !== undefined ? Number(d.advance_amount) : 0
             const dueAmount = d.due_amount !== null && d.due_amount !== undefined ? Number(d.due_amount) : 0
             const isPaid = Boolean(d.razorpay_payment_id) || (totalRate > 0 && dueAmount === 0)
+            const testIdsList = Array.isArray(d.test_ids)
+              ? d.test_ids.map(Number).filter((n) => Number.isInteger(n) && n > 0)
+              : []
+            const isPrescriptionOnly = d.test_id === 0 && testIdsList.length === 0 && Boolean(d.diagnostic_prescription)
             return {
               id: d.id,
               test_id: d.test_id,
-              test_name: testMap.get(d.test_id) ?? null,
+              test_ids: testIdsList,
+              booking_group_id: d.booking_group_id,
+              is_prescription_only: isPrescriptionOnly,
+              test_name: isPrescriptionOnly
+                ? 'Prescription Upload (Doctor Slip)'
+                : testIdsList.length > 1
+                  ? testIdsList.map((tid) => testMap.get(tid) ?? `Test #${tid}`).join(', ')
+                  : testMap.get(d.test_id) ?? null,
               patient_id: d.patient_id,
               hospital_id: d.hospital_id,
               name: d.name,
