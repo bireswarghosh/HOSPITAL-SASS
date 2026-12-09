@@ -21,6 +21,7 @@ export async function GET(request: NextRequest) {
   const url = new URL(request.url)
   const bookingTypeRaw = (url.searchParams.get('booking_type') ?? '').trim().toLowerCase()
   const bookingId = Number(url.searchParams.get('booking_id'))
+  const queryOrderId = (url.searchParams.get('order_id') ?? '').trim()
 
   if (!(BOOKING_TYPES as readonly string[]).includes(bookingTypeRaw)) {
     return NextResponse.json(
@@ -34,23 +35,62 @@ export async function GET(request: NextRequest) {
 
   const bookingType = bookingTypeRaw as BookingType
 
+  async function tryVerifyFromRazorpayOrder(orderId: string, hospitalId: number | null): Promise<{ paid: boolean; paymentId?: string }> {
+    if (!orderId) return { paid: false }
+    try {
+      const rzpRows = await prisma.$queryRawUnsafe<Array<{ razorpay_key: string | null; razorpay_secret: string | null }>>(
+        hospitalId
+          ? `SELECT razorpay_key, razorpay_secret FROM appointment_booking_app_rozerpaysecrect WHERE hospital_id = $1 OR hospital_id IS NULL ORDER BY (hospital_id IS NULL) ASC, id DESC LIMIT 1`
+          : `SELECT razorpay_key, razorpay_secret FROM appointment_booking_app_rozerpaysecrect ORDER BY id DESC LIMIT 1`,
+        ...(hospitalId ? [hospitalId] : [])
+      )
+      const rzp = rzpRows[0]
+      if (!rzp?.razorpay_key || !rzp?.razorpay_secret) return { paid: false }
+      const auth = Buffer.from(`${rzp.razorpay_key}:${rzp.razorpay_secret}`).toString('base64')
+      const res = await fetch(`https://api.razorpay.com/v1/orders/${encodeURIComponent(orderId)}/payments`, {
+        headers: { Authorization: `Basic ${auth}` },
+      })
+      if (!res.ok) return { paid: false }
+      const data = (await res.json().catch(() => ({}))) as { items?: Array<{ id?: string; status?: string }> }
+      const captured = (data.items ?? []).find((p) => p.status === 'captured' || p.status === 'authorized')
+      if (captured?.id) return { paid: true, paymentId: captured.id }
+      return { paid: false }
+    } catch {
+      return { paid: false }
+    }
+  }
+
   try {
     if (bookingType === 'ambulance') {
       const row = await prisma.appointment_booking_app_ambulance_pickup.findFirst({
         where: { id: bookingId, patient_id: session.patientId },
-        select: { id: true, status: true, fare_amount: true, payment_status: true, payment_method: true, transaction_id: true },
+        select: { id: true, hospital_id: true, status: true, fare_amount: true, payment_status: true, payment_method: true, transaction_id: true },
       })
       if (!row) return NextResponse.json({ success: false, message: 'Ambulance booking not found' }, { status: 404 })
-      const isPaid = String(row.payment_status ?? '').toLowerCase() === 'paid'
+      let isPaid = String(row.payment_status ?? '').toLowerCase() === 'paid'
+      let txId = row.transaction_id ?? null
+      let payStatus = row.payment_status ?? 'unpaid'
+      let payMethod = row.payment_method ?? null
+      let bookStatus = row.status
+      if (!isPaid && queryOrderId) {
+        const check = await tryVerifyFromRazorpayOrder(queryOrderId, row.hospital_id)
+        if (check.paid && check.paymentId) {
+          await prisma.appointment_booking_app_ambulance_pickup.update({
+            where: { id: bookingId },
+            data: { payment_status: 'paid', payment_method: 'Razorpay', transaction_id: check.paymentId, status: 'confirmed' },
+          })
+          isPaid = true; txId = check.paymentId; payStatus = 'paid'; payMethod = 'Razorpay'; bookStatus = 'confirmed'
+        }
+      }
       return NextResponse.json({
         success: true,
         booking_type: bookingType,
         booking_id: row.id,
-        booking_status: row.status,
-        payment_status: row.payment_status ?? 'unpaid',
-        payment_method: row.payment_method ?? null,
+        booking_status: bookStatus,
+        payment_status: payStatus,
+        payment_method: payMethod,
         amount: Number(row.fare_amount ?? 0),
-        transaction_id: row.transaction_id ?? null,
+        transaction_id: txId,
         is_paid: isPaid,
       })
     }
