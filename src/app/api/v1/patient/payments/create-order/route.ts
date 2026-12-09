@@ -48,9 +48,15 @@ export async function POST(request: NextRequest) {
     if (bookingType === 'ambulance') {
       const row = await prisma.appointment_booking_app_ambulance_pickup.findFirst({
         where: { id: bookingId, patient_id: session.patientId },
-        select: { id: true, hospital_id: true, fare_amount: true },
+        select: { id: true, hospital_id: true, fare_amount: true, payment_status: true },
       })
       if (!row) return NextResponse.json({ success: false, message: 'Ambulance booking not found' }, { status: 404 })
+      if (String(row.payment_status ?? '').toLowerCase() === 'paid') {
+        return NextResponse.json(
+          { success: false, already_paid: true, message: 'Payment is already completed for this ambulance booking. Duplicate payment is not allowed.' },
+          { status: 409 }
+        )
+      }
       hospitalId = row.hospital_id ?? hospitalId
       computedAmount = Number(row.fare_amount ?? 0)
     } else if (bookingType === 'nursing') {
@@ -61,6 +67,12 @@ export async function POST(request: NextRequest) {
         },
       })
       if (!row) return NextResponse.json({ success: false, message: 'Nursing booking not found' }, { status: 404 })
+      if (String(row.payment_status ?? '').toLowerCase() === 'paid') {
+        return NextResponse.json(
+          { success: false, already_paid: true, message: 'Payment is already completed for this nursing booking. Duplicate payment is not allowed.' },
+          { status: 409 }
+        )
+      }
       hospitalId = row.hospital_id ?? hospitalId
       const adv = Number(row.appointment_booking_app_nursing_packages?.advance_booking_price ?? 0)
       const full = Number(row.appointment_booking_app_nursing_packages?.price ?? 0)
@@ -68,9 +80,15 @@ export async function POST(request: NextRequest) {
     } else if (bookingType === 'diagnostic') {
       const row = await prisma.diagnostic_bookings.findFirst({
         where: { id: bookingId, patient_id: session.patientId },
-        select: { id: true, hospital_id: true, total_rate: true, due_amount: true, advance_amount: true },
+        select: { id: true, hospital_id: true, total_rate: true, due_amount: true, advance_amount: true, razorpay_payment_id: true },
       })
       if (!row) return NextResponse.json({ success: false, message: 'Diagnostic booking not found' }, { status: 404 })
+      if (row.razorpay_payment_id || (Number(row.total_rate ?? 0) > 0 && Number(row.due_amount ?? 0) === 0)) {
+        return NextResponse.json(
+          { success: false, already_paid: true, message: 'Payment is already completed for this diagnostic booking. Duplicate payment is not allowed.' },
+          { status: 409 }
+        )
+      }
       hospitalId = row.hospital_id ?? hospitalId
       const due = Number(row.due_amount ?? 0)
       const total = Number(row.total_rate ?? 0)
@@ -78,17 +96,29 @@ export async function POST(request: NextRequest) {
     } else if (bookingType === 'package') {
       const row = await prisma.appointment_booking_app_package_purchases.findFirst({
         where: { id: bookingId, patientId: session.patientId },
-        select: { id: true, hospital_id: true, purchaseAmount: true },
+        select: { id: true, hospital_id: true, purchaseAmount: true, paymentStatus: true },
       })
       if (!row) return NextResponse.json({ success: false, message: 'Package booking not found' }, { status: 404 })
+      if (String(row.paymentStatus ?? '').toLowerCase() === 'paid') {
+        return NextResponse.json(
+          { success: false, already_paid: true, message: 'Payment is already completed for this health package. Duplicate payment is not allowed.' },
+          { status: 409 }
+        )
+      }
       hospitalId = row.hospital_id ?? hospitalId
       computedAmount = Number(row.purchaseAmount ?? 0)
     } else if (bookingType === 'appointment') {
       const row = await prisma.appointment_booking_app_appointments.findFirst({
         where: { id: bookingId, patient_id: session.patientId },
-        select: { id: true, hospital_id: true, booking_price: true },
+        select: { id: true, hospital_id: true, booking_price: true, transaction_id: true },
       })
       if (!row) return NextResponse.json({ success: false, message: 'Appointment not found' }, { status: 404 })
+      if (row.transaction_id) {
+        return NextResponse.json(
+          { success: false, already_paid: true, message: 'Payment is already completed for this appointment. Duplicate payment is not allowed.' },
+          { status: 409 }
+        )
+      }
       hospitalId = row.hospital_id ?? hospitalId
       computedAmount = Number(row.booking_price ?? 0)
     } else if (bookingType === 'health_card') {
@@ -101,6 +131,12 @@ export async function POST(request: NextRequest) {
         include: { health_card_plans: { select: { card_price: true } } },
       })
       if (!row) return NextResponse.json({ success: false, message: 'Health card request not found' }, { status: 404 })
+      if (String(row.status ?? '').toUpperCase() === 'ACTIVE') {
+        return NextResponse.json(
+          { success: false, already_paid: true, message: 'Payment is already completed for this health card. Duplicate payment is not allowed.' },
+          { status: 409 }
+        )
+      }
       hospitalId = row.hospital_id ?? hospitalId
       computedAmount = Number(row.health_card_plans?.card_price ?? 0)
     }
