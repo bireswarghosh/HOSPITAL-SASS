@@ -40,6 +40,10 @@ const ACCESS_TOKEN_TTL_SECONDS = 7 * 24 * 60 * 60 // 7 days for smooth app & Pos
 export async function POST(request: NextRequest) {
   let body: {
     mobileNo?: unknown
+    identifier?: unknown
+    mobile?: unknown
+    phone?: unknown
+    email?: unknown
     password?: unknown
     hospital_code?: unknown
     hospitalCode?: unknown
@@ -51,7 +55,19 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ message: 'Invalid JSON body' }, { status: 400 })
   }
 
-  const mobileNo = typeof body.mobileNo === 'string' ? body.mobileNo.trim() : ''
+  const rawId =
+    typeof body.mobileNo === 'string'
+      ? body.mobileNo
+      : typeof body.identifier === 'string'
+        ? body.identifier
+        : typeof body.mobile === 'string'
+          ? body.mobile
+          : typeof body.phone === 'string'
+            ? body.phone
+            : typeof body.email === 'string'
+              ? body.email
+              : ''
+  const mobileNo = rawId.trim()
   const password = typeof body.password === 'string' ? body.password : ''
   if (!mobileNo) {
     return NextResponse.json({ message: 'mobileNo is required' }, { status: 400 })

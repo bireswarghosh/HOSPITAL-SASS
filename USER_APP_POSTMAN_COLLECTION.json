@@ -288,7 +288,7 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"hospitalCode\": \"{{hospitalCode}}\",\n  \"identifier\": \"9876543210\",\n  \"password\": \"Password@123\"\n}",
+              "raw": "{\n  \"hospitalCode\": \"{{hospitalCode}}\",\n  \"mobileNo\": \"9876543210\",\n  \"password\": \"Password@123\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -321,7 +321,7 @@
                 ],
                 "body": {
                   "mode": "raw",
-                  "raw": "{\n  \"hospitalCode\": \"{{hospitalCode}}\",\n  \"identifier\": \"9876543210\",\n  \"password\": \"Password@123\"\n}",
+                  "raw": "{\n  \"hospitalCode\": \"{{hospitalCode}}\",\n  \"mobileNo\": \"9876543210\",\n  \"password\": \"Password@123\"\n}",
                   "options": {
                     "raw": {
                       "language": "json"
