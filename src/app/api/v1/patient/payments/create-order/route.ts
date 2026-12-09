@@ -105,14 +105,25 @@ export async function POST(request: NextRequest) {
       computedAmount = Number(row.health_card_plans?.card_price ?? 0)
     }
 
-    const overrideAmount = Number(body.amount)
-    const payAmount = Number.isFinite(overrideAmount) && overrideAmount > 0 ? overrideAmount : computedAmount
-    if (!Number.isFinite(payAmount) || payAmount <= 0) {
+    if (!Number.isFinite(computedAmount) || computedAmount <= 0) {
       return NextResponse.json(
-        { success: false, message: 'Booking amount is not set yet; provide a positive amount or wait for admin fare assignment' },
+        { success: false, message: 'Booking amount is not set yet; please wait for admin fare/price assignment' },
         { status: 400 }
       )
     }
+
+    const requestedAmount = Number(body.amount)
+    if (body.amount !== undefined && body.amount !== null && body.amount !== '' && (!Number.isFinite(requestedAmount) || Math.abs(requestedAmount - computedAmount) > 0.01)) {
+      return NextResponse.json(
+        {
+          success: false,
+          message: `Exact full booking amount of ₹${computedAmount} is required (cannot pay more or less than ₹${computedAmount})`,
+          expected_amount: computedAmount,
+        },
+        { status: 400 }
+      )
+    }
+    const payAmount = computedAmount
 
     const rzpRows = await prisma.$queryRawUnsafe<RzpRow[]>(
       hospitalId
@@ -178,6 +189,7 @@ export async function POST(request: NextRequest) {
       amount_paise: amountInPaise,
       currency: 'INR',
       key_id: rzp.razorpay_key,
+      razorpay_key: rzp.razorpay_key,
       booking_type: bookingType,
       booking_id: bookingId,
     })
