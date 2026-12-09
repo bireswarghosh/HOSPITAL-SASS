@@ -195,7 +195,7 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"hospitalCode\": \"{{hospitalCode}}\",\n  \"fullName\": \"Rahul Sharma\",\n  \"email\": \"rahul@example.com\",\n  \"mobileNo\": \"9876543210\",\n  \"password\": \"Password@123\",\n  \"gender\": \"Male\",\n  \"age\": 30\n}",
+              "raw": "{\n  \"hospitalCode\": \"{{hospitalCode}}\",\n  \"fullName\": \"Rahul Sharma\",\n  \"email\": \"rahul@example.com\",\n  \"mobileNo\": \"8145424329\",\n  \"password\": \"8145424329\",\n  \"gender\": \"Male\",\n  \"age\": 30\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -288,7 +288,7 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"hospitalCode\": \"{{hospitalCode}}\",\n  \"mobileNo\": \"9876543210\",\n  \"password\": \"Password@123\"\n}",
+              "raw": "{\n  \"hospitalCode\": \"{{hospitalCode}}\",\n  \"mobileNo\": \"8145424329\",\n  \"password\": \"8145424329\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -1403,7 +1403,7 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"razorpay_order_id\": \"order_Amb123\",\n  \"razorpay_payment_id\": \"pay_Amb999\",\n  \"razorpay_signature\": \"sig_xxx\",\n  \"payment_method\": \"razorpay\"\n}",
+              "raw": "{\n  \"payment_method\": \"Online\",\n  \"transaction_id\": \"TXN_123456789\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -1968,7 +1968,7 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"razorpay_order_id\": \"order_Nurse123\",\n  \"razorpay_payment_id\": \"pay_Nurse999\",\n  \"razorpay_signature\": \"sig_xxx\",\n  \"payment_method\": \"razorpay\"\n}",
+              "raw": "{\n  \"payment_method\": \"Online\",\n  \"transaction_id\": \"TXN_123456789\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -2628,7 +2628,7 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"booking_type\": \"diagnostic\",\n  \"booking_id\": \"{{diagnosticBookingId}}\",\n  \"amount\": 450,\n  \"razorpay_order_id\": \"order_Diag123\",\n  \"razorpay_payment_id\": \"pay_Diag999\",\n  \"razorpay_signature\": \"sig_xxx\",\n  \"payment_method\": \"razorpay\"\n}",
+              "raw": "{\n  \"booking_type\": \"diagnostic\",\n  \"booking_id\": \"{{diagnosticBookingId}}\",\n  \"amount\": 450,\n  \"payment_method\": \"Online\",\n  \"transaction_id\": \"TXN_123456789\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -3308,7 +3308,7 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"booking_type\": \"package\",\n  \"booking_id\": \"{{packageBookingId}}\",\n  \"razorpay_order_id\": \"order_Pkg123\",\n  \"razorpay_payment_id\": \"pay_Pkg999\",\n  \"razorpay_signature\": \"sig_xxx\",\n  \"payment_method\": \"razorpay\"\n}",
+              "raw": "{\n  \"booking_type\": \"package\",\n  \"booking_id\": \"{{packageBookingId}}\",\n  \"payment_method\": \"Online\",\n  \"transaction_id\": \"TXN_123456789\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -4581,7 +4581,7 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"booking_type\": \"appointment\",\n  \"booking_id\": \"{{appointmentBookingId}}\",\n  \"razorpay_order_id\": \"order_Appt123\",\n  \"razorpay_payment_id\": \"pay_Appt999\",\n  \"razorpay_signature\": \"sig_xxx\",\n  \"payment_method\": \"razorpay\"\n}",
+              "raw": "{\n  \"booking_type\": \"appointment\",\n  \"booking_id\": \"{{appointmentBookingId}}\",\n  \"payment_method\": \"Online\",\n  \"transaction_id\": \"TXN_123456789\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -5433,7 +5433,7 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"booking_type\": \"health_card\",\n  \"booking_id\": \"{{healthCardId}}\",\n  \"amount\": 999,\n  \"razorpay_order_id\": \"order_Card123\",\n  \"razorpay_payment_id\": \"pay_Card999\",\n  \"razorpay_signature\": \"sig_xxx\",\n  \"payment_method\": \"razorpay\"\n}",
+              "raw": "{\n  \"booking_type\": \"health_card\",\n  \"booking_id\": \"{{healthCardId}}\",\n  \"amount\": 999,\n  \"payment_method\": \"Online\",\n  \"transaction_id\": \"TXN_123456789\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
