@@ -174,7 +174,7 @@ export async function POST(request: NextRequest) {
 
     const token = await encryptPatientSession(patient.id, {
       ...(hospitalId ? { hospitalId } : {}),
-      expiresIn: '1h',
+      expiresIn: '7d',
     })
     const refresh = await issueRefreshToken(patient.id, {
       hospitalId,
@@ -188,7 +188,7 @@ export async function POST(request: NextRequest) {
         access_token: token,
         refresh_token: refresh.token,
         token_type: 'Bearer',
-        expires_in: 60 * 60,
+        expires_in: 7 * 24 * 60 * 60,
         refresh_expires_in: refresh.expiresIn,
         patient,
         hospital: hospitalPayload,

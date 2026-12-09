@@ -14,7 +14,7 @@ import {
 export const dynamic = 'force-dynamic'
 
 /** Access tokens are short-lived; the app renews them with `refresh_token`. */
-const ACCESS_TOKEN_TTL_SECONDS = 60 * 60
+const ACCESS_TOKEN_TTL_SECONDS = 7 * 24 * 60 * 60 // 7 days for smooth app & Postman testing
 
 /**
  * `POST /api/v1/patient-auth/signin` - Booking App patient login.

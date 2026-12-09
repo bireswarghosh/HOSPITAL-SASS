@@ -186,7 +186,6 @@ export async function POST(request: NextRequest) {
       success: true,
       order_id: rzpData.id,
       amount: payAmount,
-      amount_paise: amountInPaise,
       currency: 'INR',
       key_id: rzp.razorpay_key,
       razorpay_key: rzp.razorpay_key,

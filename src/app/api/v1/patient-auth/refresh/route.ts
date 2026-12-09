@@ -6,7 +6,7 @@ import { clientIp, rateLimit } from '@/lib/rate-limit'
 
 export const dynamic = 'force-dynamic'
 
-const ACCESS_TOKEN_TTL_SECONDS = 60 * 60
+const ACCESS_TOKEN_TTL_SECONDS = 7 * 24 * 60 * 60 // 7 days for smooth app & Postman testing
 
 /**
  * `POST /api/v1/patient-auth/refresh` — renew a Booking App session without a

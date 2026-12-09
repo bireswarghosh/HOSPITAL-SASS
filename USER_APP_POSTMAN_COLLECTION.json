@@ -1,7 +1,7 @@
 {
   "info": {
     "name": "Appstromed User App & Doctor App (Complete Multi-Tenant SaaS Collection)",
-    "description": "Complete multi-tenant SaaS API collection covering all 12 modules (excluding WhatsApp): Auth, Ambulance, Nursing (Categories -> Packages -> Pay, no nurse selection), Diagnostic (Subdepartments -> Tests -> 5km Check -> Book -> Pay -> Cancel), Health Packages (Normal & Diagnostic), Pharmacy & Generic Medicines, Medicine Reminders, Doctor Appointments + Video Call + Prescriptions + Cancel/Reschedule, Loyalty & Health Cards (Paribar), Blood Bank + App Config + FCM + Notifications, Unified History, and Doctor Panel. All User App bookings stay pending until online Razorpay payment is verified.",
+    "description": "Appstromed User App & Doctor App (Complete Multi-Tenant SaaS Collection). All monetary amounts are in INR Rupees. Signin/Signup & Booking requests automatically save tokens and booking IDs into collection variables for instant one-click testing. Change {{baseUrl}} to http://localhost:3010 for local testing or keep https://appstromate.vercel.app for live.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
@@ -258,7 +258,21 @@
                 }
               ],
               "cookie": [],
-              "body": "{\n  \"success\": true,\n  \"message\": \"Signup successful. You are signed in.\",\n  \"token\": \"eyJhbGciOiJIUzI1NiJ9...\",\n  \"access_token\": \"eyJhbGciOiJIUzI1NiJ9...\",\n  \"refresh_token\": \"3dN49gcKVSIq...\",\n  \"token_type\": \"Bearer\",\n  \"expires_in\": 3600,\n  \"patient\": {\n    \"id\": 12,\n    \"fullName\": \"Rahul Sharma\",\n    \"email\": \"rahul@example.com\",\n    \"mobileNo\": \"9876543210\",\n    \"gender\": \"Male\"\n  },\n  \"hospital\": {\n    \"id\": 1,\n    \"code\": \"LORDS\",\n    \"name\": \"LORDS HEALTH CARE\"\n  }\n}"
+              "body": "{\n  \"success\": true,\n  \"message\": \"Signup successful. You are signed in.\",\n  \"token\": \"eyJhbGciOiJIUzI1NiJ9...\",\n  \"access_token\": \"eyJhbGciOiJIUzI1NiJ9...\",\n  \"refresh_token\": \"3dN49gcKVSIq...\",\n  \"token_type\": \"Bearer\",\n  \"expires_in\": 604800,\n  \"patient\": {\n    \"id\": 12,\n    \"fullName\": \"Rahul Sharma\",\n    \"email\": \"rahul@example.com\",\n    \"mobileNo\": \"9876543210\",\n    \"gender\": \"Male\"\n  },\n  \"hospital\": {\n    \"id\": 1,\n    \"code\": \"LORDS\",\n    \"name\": \"LORDS HEALTH CARE\"\n  }\n}"
+            }
+          ],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const d = pm.response.json();",
+                  "if (d.access_token || d.token) pm.collectionVariables.set(\"accessToken\", d.access_token || d.token);",
+                  "if (d.refresh_token) pm.collectionVariables.set(\"refreshToken\", d.refresh_token);",
+                  "if (d.patient && d.patient.id) pm.collectionVariables.set(\"patientId\", String(d.patient.id));"
+                ]
+              }
             }
           ]
         },
@@ -337,7 +351,21 @@
                 }
               ],
               "cookie": [],
-              "body": "{\n  \"success\": true,\n  \"token\": \"eyJhbGciOiJIUzI1NiJ9...\",\n  \"access_token\": \"eyJhbGciOiJIUzI1NiJ9...\",\n  \"refresh_token\": \"3dN49gcKVSIq...\",\n  \"token_type\": \"Bearer\",\n  \"expires_in\": 3600,\n  \"patient\": {\n    \"id\": 12,\n    \"fullName\": \"Rahul Sharma\",\n    \"mobileNo\": \"9876543210\"\n  }\n}"
+              "body": "{\n  \"success\": true,\n  \"token\": \"eyJhbGciOiJIUzI1NiJ9...\",\n  \"access_token\": \"eyJhbGciOiJIUzI1NiJ9...\",\n  \"refresh_token\": \"3dN49gcKVSIq...\",\n  \"token_type\": \"Bearer\",\n  \"expires_in\": 604800,\n  \"patient\": {\n    \"id\": 12,\n    \"fullName\": \"Rahul Sharma\",\n    \"mobileNo\": \"9876543210\"\n  }\n}"
+            }
+          ],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const d = pm.response.json();",
+                  "if (d.access_token || d.token) pm.collectionVariables.set(\"accessToken\", d.access_token || d.token);",
+                  "if (d.refresh_token) pm.collectionVariables.set(\"refreshToken\", d.refresh_token);",
+                  "if (d.patient && d.patient.id) pm.collectionVariables.set(\"patientId\", String(d.patient.id));"
+                ]
+              }
             }
           ]
         },
@@ -629,7 +657,7 @@
                 }
               ],
               "cookie": [],
-              "body": "{\n  \"success\": true,\n  \"access_token\": \"eyJhbGciOiJIUzI1NiJ9_new...\",\n  \"refresh_token\": \"rt_new...\",\n  \"expires_in\": 3600\n}"
+              "body": "{\n  \"success\": true,\n  \"access_token\": \"eyJhbGciOiJIUzI1NiJ9_new...\",\n  \"refresh_token\": \"rt_new...\",\n  \"expires_in\": 604800\n}"
             }
           ]
         },
@@ -1110,6 +1138,18 @@
               "cookie": [],
               "body": "{\n  \"success\": true,\n  \"message\": \"Ambulance booked successfully\",\n  \"booking\": {\n    \"id\": 101,\n    \"ambulance_id\": 1,\n    \"ambulance_name\": \"BLS\",\n    \"status\": \"pending\",\n    \"fare_amount\": 0,\n    \"payment_status\": \"unpaid\",\n    \"driverAssigned\": false,\n    \"canPayOnline\": false\n  }\n}"
             }
+          ],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const d = pm.response.json();",
+                  "if (d.booking && d.booking.id) pm.collectionVariables.set(\"ambulanceBookingId\", String(d.booking.id));"
+                ]
+              }
+            }
           ]
         },
         {
@@ -1343,7 +1383,7 @@
                 }
               ],
               "cookie": [],
-              "body": "{\n  \"success\": true,\n  \"booking_id\": 101,\n  \"razorpay_key\": \"rzp_live_xxx\",\n  \"order_id\": \"order_Amb123\",\n  \"amount\": 1250,\n  \"amount_paise\": 125000,\n  \"currency\": \"INR\"\n}"
+              "body": "{\n  \"success\": true,\n  \"booking_id\": 101,\n  \"razorpay_key\": \"rzp_live_xxx\",\n  \"order_id\": \"order_Amb123\",\n  \"amount\": 1250,\n  \"currency\": \"INR\"\n}"
             }
           ]
         },
@@ -1668,6 +1708,18 @@
               "cookie": [],
               "body": "{\n  \"success\": true,\n  \"message\": \"Nursing package booked successfully\",\n  \"booking\": {\n    \"id\": 201,\n    \"package_name\": \"12-Hour ICU Home Nurse Care\",\n    \"price\": 1800,\n    \"payable_amount\": 500,\n    \"status\": \"pending\",\n    \"payment_status\": \"unpaid\",\n    \"canPayOnline\": true,\n    \"nurseAssigned\": false\n  }\n}"
             }
+          ],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const d = pm.response.json();",
+                  "if (d.booking && d.booking.id) pm.collectionVariables.set(\"nursingBookingId\", String(d.booking.id));"
+                ]
+              }
+            }
           ]
         },
         {
@@ -1761,7 +1813,7 @@
                 }
               ],
               "cookie": [],
-              "body": "{\n  \"success\": true,\n  \"booking_id\": 201,\n  \"razorpay_key\": \"rzp_live_xxx\",\n  \"order_id\": \"order_Nurse123\",\n  \"amount\": 500,\n  \"amount_paise\": 50000,\n  \"currency\": \"INR\"\n}"
+              "body": "{\n  \"success\": true,\n  \"booking_id\": 201,\n  \"razorpay_key\": \"rzp_live_xxx\",\n  \"order_id\": \"order_Nurse123\",\n  \"amount\": 500,\n  \"currency\": \"INR\"\n}"
             }
           ]
         },
@@ -2270,6 +2322,18 @@
               "cookie": [],
               "body": "{\n  \"success\": true,\n  \"message\": \"Complete Blood Count (CBC) booked successfully\",\n  \"booking\": {\n    \"id\": 301,\n    \"test_id\": 10,\n    \"test_name\": \"Complete Blood Count (CBC)\",\n    \"status\": \"pending\",\n    \"total_rate\": 450,\n    \"due_amount\": 450,\n    \"payment_status\": \"unpaid\",\n    \"canPayOnline\": true\n  }\n}"
             }
+          ],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const d = pm.response.json();",
+                  "if (d.booking && d.booking.id) pm.collectionVariables.set(\"diagnosticBookingId\", String(d.booking.id));"
+                ]
+              }
+            }
           ]
         },
         {
@@ -2357,7 +2421,7 @@
                 }
               ],
               "cookie": [],
-              "body": "{\n  \"success\": true,\n  \"booking_type\": \"diagnostic\",\n  \"booking_id\": 301,\n  \"razorpay_key\": \"rzp_live_xxx\",\n  \"order_id\": \"order_Diag123\",\n  \"amount\": 450,\n  \"amount_paise\": 45000,\n  \"currency\": \"INR\"\n}"
+              "body": "{\n  \"success\": true,\n  \"booking_type\": \"diagnostic\",\n  \"booking_id\": 301,\n  \"razorpay_key\": \"rzp_live_xxx\",\n  \"order_id\": \"order_Diag123\",\n  \"amount\": 450,\n  \"currency\": \"INR\"\n}"
             }
           ]
         },
@@ -2889,6 +2953,18 @@
               "cookie": [],
               "body": "{\n  \"success\": true,\n  \"message\": \"Executive Full Body Checkup booked successfully\",\n  \"booking\": {\n    \"id\": 401,\n    \"packageId\": 1,\n    \"packageName\": \"Executive Full Body Checkup\",\n    \"purchaseAmount\": 2499,\n    \"paymentStatus\": \"pending\",\n    \"paymentMethod\": \"Online\",\n    \"canPayOnline\": true\n  }\n}"
             }
+          ],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const d = pm.response.json();",
+                  "if (d.booking && d.booking.id) pm.collectionVariables.set(\"packageBookingId\", String(d.booking.id));"
+                ]
+              }
+            }
           ]
         },
         {
@@ -2976,7 +3052,7 @@
                 }
               ],
               "cookie": [],
-              "body": "{\n  \"success\": true,\n  \"booking_type\": \"package\",\n  \"booking_id\": 401,\n  \"razorpay_key\": \"rzp_live_xxx\",\n  \"order_id\": \"order_Pkg123\",\n  \"amount\": 2499,\n  \"amount_paise\": 249900,\n  \"currency\": \"INR\"\n}"
+              "body": "{\n  \"success\": true,\n  \"booking_type\": \"package\",\n  \"booking_id\": 401,\n  \"razorpay_key\": \"rzp_live_xxx\",\n  \"order_id\": \"order_Pkg123\",\n  \"amount\": 2499,\n  \"currency\": \"INR\"\n}"
             }
           ]
         },
@@ -4101,6 +4177,18 @@
               "cookie": [],
               "body": "{\n  \"success\": true,\n  \"message\": \"Appointment booked successfully\",\n  \"appointment\": {\n    \"id\": 701,\n    \"doctor_id\": 42,\n    \"doctor_name\": \"Dr. S. Mukherjee\",\n    \"appointment_type\": \"Video Consultation\",\n    \"status\": \"pending\",\n    \"booking_price\": 600,\n    \"payment_method\": \"Online\",\n    \"payment_status\": \"unpaid\",\n    \"canPayOnline\": true,\n    \"video_call_link\": \"https://meet.example.com/room-701\"\n  }\n}"
             }
+          ],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const d = pm.response.json();",
+                  "if (d.appointment && d.appointment.id) pm.collectionVariables.set(\"appointmentBookingId\", String(d.appointment.id));"
+                ]
+              }
+            }
           ]
         },
         {
@@ -4188,7 +4276,7 @@
                 }
               ],
               "cookie": [],
-              "body": "{\n  \"success\": true,\n  \"booking_type\": \"appointment\",\n  \"booking_id\": 701,\n  \"razorpay_key\": \"rzp_live_xxx\",\n  \"order_id\": \"order_Appt123\",\n  \"amount\": 600,\n  \"amount_paise\": 60000,\n  \"currency\": \"INR\"\n}"
+              "body": "{\n  \"success\": true,\n  \"booking_type\": \"appointment\",\n  \"booking_id\": 701,\n  \"razorpay_key\": \"rzp_live_xxx\",\n  \"order_id\": \"order_Appt123\",\n  \"amount\": 600,\n  \"currency\": \"INR\"\n}"
             }
           ]
         },
@@ -4892,6 +4980,18 @@
               "cookie": [],
               "body": "{\n  \"success\": true,\n  \"message\": \"Paribar Gold Card requested successfully\",\n  \"booking\": {\n    \"id\": 801,\n    \"card_number\": \"HC-12345678-ABCD\",\n    \"plan_name\": \"Paribar Gold Card\",\n    \"card_price\": 999,\n    \"status\": \"PENDING\",\n    \"payment_mode\": \"ONLINE\",\n    \"canPayOnline\": true\n  }\n}"
             }
+          ],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const d = pm.response.json();",
+                  "if (d.booking && d.booking.id) pm.collectionVariables.set(\"healthCardId\", String(d.booking.id));"
+                ]
+              }
+            }
           ]
         },
         {
@@ -4979,7 +5079,7 @@
                 }
               ],
               "cookie": [],
-              "body": "{\n  \"success\": true,\n  \"booking_type\": \"health_card\",\n  \"booking_id\": 801,\n  \"razorpay_key\": \"rzp_live_xxx\",\n  \"order_id\": \"order_Card123\",\n  \"amount\": 999,\n  \"amount_paise\": 99900,\n  \"currency\": \"INR\"\n}"
+              "body": "{\n  \"success\": true,\n  \"booking_type\": \"health_card\",\n  \"booking_id\": 801,\n  \"razorpay_key\": \"rzp_live_xxx\",\n  \"order_id\": \"order_Card123\",\n  \"amount\": 999,\n  \"currency\": \"INR\"\n}"
             }
           ]
         },
@@ -5858,6 +5958,18 @@
               ],
               "cookie": [],
               "body": "{\n  \"success\": true,\n  \"token\": \"eyJhbGciOiJIUzI1NiJ9_doc...\",\n  \"doctor\": {\n    \"id\": 42,\n    \"name\": \"Dr. S. Mukherjee\",\n    \"hospital_id\": 1\n  }\n}"
+            }
+          ],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const d = pm.response.json();",
+                  "if (d.token) pm.collectionVariables.set(\"doctorToken\", d.token);"
+                ]
+              }
             }
           ]
         },
