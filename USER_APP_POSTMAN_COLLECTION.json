@@ -1308,7 +1308,7 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{}",
+              "raw": "{\n  \"payment_method\": \"online\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -1403,7 +1403,7 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"razorpay_order_id\": \"order_Amb123\",\n  \"razorpay_payment_id\": \"pay_Amb999\",\n  \"razorpay_signature\": \"sig_xxx\"\n}",
+              "raw": "{\n  \"razorpay_order_id\": \"order_Amb123\",\n  \"razorpay_payment_id\": \"pay_Amb999\",\n  \"razorpay_signature\": \"sig_xxx\",\n  \"payment_method\": \"razorpay\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -1479,6 +1479,58 @@
               ],
               "cookie": [],
               "body": "{\n  \"success\": true,\n  \"message\": \"Payment verified and ambulance booking confirmed\",\n  \"booking\": {\n    \"id\": 101,\n    \"status\": \"confirmed\",\n    \"payment_status\": \"paid\",\n    \"payment_method\": \"Razorpay\",\n    \"transaction_id\": \"pay_Amb999\"\n  }\n}"
+            },
+            {
+              "name": "6. Verify Ambulance Online Payment (-> Confirmed) — Cash Selected (200)",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{accessToken}}"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"payment_method\": \"cash\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/patient/bookings/ambulance/{{ambulanceBookingId}}/payment/verify",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "patient",
+                    "bookings",
+                    "ambulance",
+                    "{{ambulanceBookingId}}",
+                    "payment",
+                    "verify"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"success\": true,\n  \"message\": \"Cash payment selected\",\n  \"payment_status\": \"cash_pending\",\n  \"payment_method\": \"Cash\",\n  \"transaction_id\": null\n}"
             }
           ]
         }
@@ -1738,7 +1790,7 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{}",
+              "raw": "{\n  \"payment_method\": \"online\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -1833,7 +1885,7 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"razorpay_order_id\": \"order_Nurse123\",\n  \"razorpay_payment_id\": \"pay_Nurse999\",\n  \"razorpay_signature\": \"sig_xxx\"\n}",
+              "raw": "{\n  \"razorpay_order_id\": \"order_Nurse123\",\n  \"razorpay_payment_id\": \"pay_Nurse999\",\n  \"razorpay_signature\": \"sig_xxx\",\n  \"payment_method\": \"razorpay\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -1909,6 +1961,58 @@
               ],
               "cookie": [],
               "body": "{\n  \"success\": true,\n  \"message\": \"Payment verified and nursing booking confirmed\",\n  \"booking\": {\n    \"id\": 201,\n    \"status\": \"confirmed\",\n    \"payment_status\": \"paid\",\n    \"payment_method\": \"Razorpay\"\n  }\n}"
+            },
+            {
+              "name": "5. Verify Nursing Online Payment (-> Confirmed) — Cash Selected (200)",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{accessToken}}"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"payment_method\": \"cash\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/patient/bookings/nursing/{{nursingBookingId}}/payment/verify",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "patient",
+                    "bookings",
+                    "nursing",
+                    "{{nursingBookingId}}",
+                    "payment",
+                    "verify"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"success\": true,\n  \"message\": \"Cash payment selected\",\n  \"payment_status\": \"cash_pending\",\n  \"payment_method\": \"Cash\",\n  \"transaction_id\": null\n}"
             }
           ]
         },
@@ -2352,7 +2456,7 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"booking_type\": \"diagnostic\",\n  \"booking_id\": \"{{diagnosticBookingId}}\"\n}",
+              "raw": "{\n  \"booking_type\": \"diagnostic\",\n  \"booking_id\": \"{{diagnosticBookingId}}\",\n  \"payment_method\": \"online\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -2441,7 +2545,7 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"booking_type\": \"diagnostic\",\n  \"booking_id\": \"{{diagnosticBookingId}}\",\n  \"amount\": 450,\n  \"razorpay_order_id\": \"order_Diag123\",\n  \"razorpay_payment_id\": \"pay_Diag999\",\n  \"razorpay_signature\": \"sig_xxx\"\n}",
+              "raw": "{\n  \"booking_type\": \"diagnostic\",\n  \"booking_id\": \"{{diagnosticBookingId}}\",\n  \"amount\": 450,\n  \"razorpay_order_id\": \"order_Diag123\",\n  \"razorpay_payment_id\": \"pay_Diag999\",\n  \"razorpay_signature\": \"sig_xxx\",\n  \"payment_method\": \"razorpay\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -2511,6 +2615,55 @@
               ],
               "cookie": [],
               "body": "{\n  \"success\": true,\n  \"message\": \"Payment verified and booking confirmed\",\n  \"booking_type\": \"diagnostic\",\n  \"booking_id\": 301,\n  \"payment_status\": \"paid\",\n  \"payment_method\": \"Razorpay\",\n  \"transaction_id\": \"pay_Diag999\"\n}"
+            },
+            {
+              "name": "6. Verify Diagnostic Online Payment (-> Confirmed) — Cash Selected (200)",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{accessToken}}"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"payment_method\": \"cash\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/patient/payments/verify",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "patient",
+                    "payments",
+                    "verify"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"success\": true,\n  \"message\": \"Cash payment selected\",\n  \"payment_status\": \"cash_pending\",\n  \"payment_method\": \"Cash\",\n  \"transaction_id\": null\n}"
             }
           ]
         },
@@ -2983,7 +3136,7 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"booking_type\": \"package\",\n  \"booking_id\": \"{{packageBookingId}}\"\n}",
+              "raw": "{\n  \"booking_type\": \"package\",\n  \"booking_id\": \"{{packageBookingId}}\",\n  \"payment_method\": \"online\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -3072,7 +3225,7 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"booking_type\": \"package\",\n  \"booking_id\": \"{{packageBookingId}}\",\n  \"razorpay_order_id\": \"order_Pkg123\",\n  \"razorpay_payment_id\": \"pay_Pkg999\",\n  \"razorpay_signature\": \"sig_xxx\"\n}",
+              "raw": "{\n  \"booking_type\": \"package\",\n  \"booking_id\": \"{{packageBookingId}}\",\n  \"razorpay_order_id\": \"order_Pkg123\",\n  \"razorpay_payment_id\": \"pay_Pkg999\",\n  \"razorpay_signature\": \"sig_xxx\",\n  \"payment_method\": \"razorpay\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -3142,6 +3295,55 @@
               ],
               "cookie": [],
               "body": "{\n  \"success\": true,\n  \"message\": \"Payment verified and booking confirmed\",\n  \"booking_type\": \"package\",\n  \"booking_id\": 401,\n  \"payment_status\": \"paid\",\n  \"payment_method\": \"Razorpay\"\n}"
+            },
+            {
+              "name": "6. Verify Package Online Payment (-> Paid) — Cash Selected (200)",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{accessToken}}"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"payment_method\": \"cash\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/patient/payments/verify",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "patient",
+                    "payments",
+                    "verify"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"success\": true,\n  \"message\": \"Cash payment selected\",\n  \"payment_status\": \"cash_pending\",\n  \"payment_method\": \"Cash\",\n  \"transaction_id\": null\n}"
             }
           ]
         },
@@ -4207,7 +4409,7 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"booking_type\": \"appointment\",\n  \"booking_id\": \"{{appointmentBookingId}}\"\n}",
+              "raw": "{\n  \"booking_type\": \"appointment\",\n  \"booking_id\": \"{{appointmentBookingId}}\",\n  \"payment_method\": \"online\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -4296,7 +4498,7 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"booking_type\": \"appointment\",\n  \"booking_id\": \"{{appointmentBookingId}}\",\n  \"razorpay_order_id\": \"order_Appt123\",\n  \"razorpay_payment_id\": \"pay_Appt999\",\n  \"razorpay_signature\": \"sig_xxx\"\n}",
+              "raw": "{\n  \"booking_type\": \"appointment\",\n  \"booking_id\": \"{{appointmentBookingId}}\",\n  \"razorpay_order_id\": \"order_Appt123\",\n  \"razorpay_payment_id\": \"pay_Appt999\",\n  \"razorpay_signature\": \"sig_xxx\",\n  \"payment_method\": \"razorpay\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -4366,6 +4568,55 @@
               ],
               "cookie": [],
               "body": "{\n  \"success\": true,\n  \"message\": \"Payment verified and booking confirmed\",\n  \"booking_type\": \"appointment\",\n  \"booking_id\": 701,\n  \"payment_status\": \"paid\",\n  \"payment_method\": \"Razorpay\",\n  \"transaction_id\": \"pay_Appt999\"\n}"
+            },
+            {
+              "name": "5. Verify Appointment Online Payment (-> Confirmed) — Cash Selected (200)",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{accessToken}}"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"payment_method\": \"cash\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/patient/payments/verify",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "patient",
+                    "payments",
+                    "verify"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"success\": true,\n  \"message\": \"Cash payment selected\",\n  \"payment_status\": \"cash_pending\",\n  \"payment_method\": \"Cash\",\n  \"transaction_id\": null\n}"
             }
           ]
         },
@@ -5010,7 +5261,7 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"booking_type\": \"health_card\",\n  \"booking_id\": \"{{healthCardId}}\"\n}",
+              "raw": "{\n  \"booking_type\": \"health_card\",\n  \"booking_id\": \"{{healthCardId}}\",\n  \"payment_method\": \"online\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -5099,7 +5350,7 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"booking_type\": \"health_card\",\n  \"booking_id\": \"{{healthCardId}}\",\n  \"amount\": 999,\n  \"razorpay_order_id\": \"order_Card123\",\n  \"razorpay_payment_id\": \"pay_Card999\",\n  \"razorpay_signature\": \"sig_xxx\"\n}",
+              "raw": "{\n  \"booking_type\": \"health_card\",\n  \"booking_id\": \"{{healthCardId}}\",\n  \"amount\": 999,\n  \"razorpay_order_id\": \"order_Card123\",\n  \"razorpay_payment_id\": \"pay_Card999\",\n  \"razorpay_signature\": \"sig_xxx\",\n  \"payment_method\": \"razorpay\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -5169,6 +5420,55 @@
               ],
               "cookie": [],
               "body": "{\n  \"success\": true,\n  \"message\": \"Payment verified and booking confirmed\",\n  \"booking_type\": \"health_card\",\n  \"booking_id\": 801,\n  \"payment_status\": \"paid\"\n}"
+            },
+            {
+              "name": "5. Verify Health Card Online Payment (-> Active) — Cash Selected (200)",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{accessToken}}"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"payment_method\": \"cash\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/patient/payments/verify",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "patient",
+                    "payments",
+                    "verify"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"success\": true,\n  \"message\": \"Cash payment selected\",\n  \"payment_status\": \"cash_pending\",\n  \"payment_method\": \"Cash\",\n  \"transaction_id\": null\n}"
             }
           ]
         },
