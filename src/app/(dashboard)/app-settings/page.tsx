@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useMemo, useState } from 'react'
+import { useState } from 'react'
 import dynamic from 'next/dynamic'
 import { Cloud, CreditCard, Image, ScrollText, Settings2, Share2, Sparkles, Video } from 'lucide-react'
 import RazorpaySettings from '@/components/app-settings/razorpay-settings'
@@ -21,37 +21,13 @@ const TABS: Array<{ key: Tab; label: string; hint: string; icon: React.ElementTy
   { key: 'banner', label: 'Banners', hint: 'Home screen banners & sliders', icon: Image, activeClass: 'bg-gradient-to-r from-orange-500 to-amber-500 text-white shadow-md' },
   { key: 'cloudinary', label: 'Cloudinary', hint: 'CDN & media credentials', icon: Cloud, activeClass: 'bg-gradient-to-r from-sky-500 to-cyan-500 text-white shadow-md' },
   { key: 'social', label: 'Social', hint: 'Social links for the app', icon: Share2, activeClass: 'bg-gradient-to-r from-cyan-500 to-teal-500 text-white shadow-md' },
-  { key: 'video', label: 'Video Consultations', hint: 'Meet, Jitsi, Agora and ZegoCloud', icon: Video, activeClass: 'bg-gradient-to-r from-violet-500 to-fuchsia-600 text-white shadow-md' },
+  { key: 'video', label: 'Video Consultations', hint: 'Agora, ZEGOCLOUD, 100ms, Jitsi & Meet', icon: Video, activeClass: 'bg-gradient-to-r from-violet-500 to-fuchsia-600 text-white shadow-md' },
 ]
 
 export default function AppSettingsPage() {
   const [activeTab, setActiveTab] = useState<Tab>('razorpay')
-  // Platform-controlled features. Video consultations only appear when the
-  // platform has at least one provider enabled; a hospital can then override
-  // credentials but cannot resurrect a provider the platform switched off.
-  const [videoAvailable, setVideoAvailable] = useState<boolean | null>(null)
 
-  useEffect(() => {
-    let active = true
-    fetch('/api/video-providers', { cache: 'no-store' })
-      .then((r) => r.json())
-      .then((json) => {
-        if (!active) return
-        const count = Array.isArray(json?.data?.providers) ? json.data.providers.length : 0
-        setVideoAvailable(json?.success ? count > 0 : false)
-      })
-      .catch(() => {
-        if (active) setVideoAvailable(false)
-      })
-    return () => {
-      active = false
-    }
-  }, [])
-
-  const tabs = useMemo(
-    () => TABS.filter((t) => t.key !== 'video' || videoAvailable === true),
-    [videoAvailable]
-  )
+  const tabs = TABS
   const active = tabs.find((t) => t.key === activeTab) ?? tabs[0]
 
   return (
@@ -109,7 +85,7 @@ export default function AppSettingsPage() {
         {activeTab === 'banner' && <AppBannerSettingsPage />}
         {activeTab === 'cloudinary' && <CloudinarySettings />}
         {activeTab === 'social' && <SocialMediaSettings />}
-        {activeTab === 'video' && videoAvailable === true && <VideoSettings />}
+        {activeTab === 'video' && <VideoSettings />}
       </div>
     </div>
   )

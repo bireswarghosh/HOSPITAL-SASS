@@ -374,11 +374,8 @@ export async function listHospitalVideoProviders(hospitalId: number): Promise<{
   return {
     hospitalId,
     hospitalName: hospital?.hospital_name ?? null,
-    // Platform-first: a provider the platform has not enabled is not offered to
-    // any hospital, even if the hospital has an old override row for it.
-    providers: VIDEO_PROVIDERS.flatMap((def) => {
+    providers: VIDEO_PROVIDERS.map((def) => {
       const platformRow = platform.get(def.key) ?? null
-      if (platformRow?.enabled !== true) return []
       const override = overrides.get(def.key) ?? null
       const merged: VideoProviderRow = {
         provider: def.key,
@@ -392,17 +389,15 @@ export async function listHospitalVideoProviders(hospitalId: number): Promise<{
         source: override ? 'hospital' : 'platform',
       }
       const view = viewFrom(def, merged, platformRow?.config)
-      return [
-        {
-          ...view,
-          hasOverride: Boolean(override),
-          overriddenFields: override ? Object.keys(override.config ?? {}) : [],
-          config: {
-            ...view.config,
-            _inherited: !override,
-          },
+      return {
+        ...view,
+        hasOverride: Boolean(override),
+        overriddenFields: override ? Object.keys(override.config ?? {}) : [],
+        config: {
+          ...view.config,
+          _inherited: !override,
         },
-      ]
+      }
     }),
   }
 }
