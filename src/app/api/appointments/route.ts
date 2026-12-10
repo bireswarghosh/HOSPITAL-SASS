@@ -1,3 +1,4 @@
+import bcrypt from 'bcryptjs'
 import { NextResponse, type NextRequest } from 'next/server'
 import type { Prisma } from '@prisma/client'
 import { prisma } from '@/lib/prisma'
@@ -126,12 +127,11 @@ export async function GET(request: NextRequest) {
       id: number
       video_provider: string | null
       video_call_link: string | null
-      video_join_payload: unknown
     }> = []
     if (ids.length > 0) {
       try {
         meetings = await prisma.$queryRawUnsafe(
-          `SELECT id, video_provider, video_call_link, video_join_payload
+          `SELECT id, video_provider, video_call_link
            FROM appointment_booking_app_appointments
            WHERE hospital_id = $1 AND id = ANY($2::int[])`,
           tenant.hospitalId,
@@ -151,7 +151,7 @@ export async function GET(request: NextRequest) {
       appointment_type: r.appointment_type,
       video_provider: meetingById.get(r.id)?.video_provider ?? null,
       video_call_link: meetingById.get(r.id)?.video_call_link ?? null,
-      video_join_payload: meetingById.get(r.id)?.video_join_payload ?? null,
+      video_join_payload: null,
       date: r.date,
       time: r.time,
       problem: r.problem,
@@ -178,4 +178,175 @@ export async function GET(request: NextRequest) {
       { status: 500 }
     )
   }
+}
+
+/**
+ * `POST /api/appointments` - Admin/Receptionist web booking from `/doctor-wise-appointments`.
+ * Creates an appointment in `appointment_booking_app_appointments` scoped to `tenant.hospitalId`.
+ */
+export async function POST(request: NextRequest) {
+  const session = await getSession()
+  if (!session) {
+    return NextResponse.json({ success: false, message: 'Unauthorized' }, { status: 401 })
+  }
+  const tenant = await getTenant()
+  if (!tenant) {
+    return NextResponse.json({ success: false, message: 'Tenant not found' }, { status: 400 })
+  }
+
+  const body = (await request.json().catch(() => null)) as Record<string, unknown> | null
+  if (!body) {
+    return NextResponse.json({ success: false, message: 'Invalid JSON body' }, { status: 400 })
+  }
+
+  const rawDoctorId = Number(body.doctor_id)
+  if (!Number.isInteger(rawDoctorId) || rawDoctorId <= 0) {
+    return NextResponse.json({ success: false, message: 'Please select a doctor' }, { status: 400 })
+  }
+
+  // Resolve doctormaster row (accepts either doctormaster.DoctorId or telemedicine_doctors.id)
+  let doctor = await prisma.doctormaster.findFirst({
+    where: { DoctorId: rawDoctorId, hospital_id: tenant.hospitalId },
+    select: { DoctorId: true, Doctor: true, OnlineTeleRate: true, OfflineTeleRate: true },
+  })
+  if (!doctor) {
+    const tele = await prisma.$queryRawUnsafe<
+      Array<{
+        id: number
+        doctor_name: string
+        qualification: string | null
+        email: string | null
+        phone: string | null
+        password: string | null
+        online_rate: number | null
+        offline_rate: number | null
+        status: string | null
+        legacy_doctor_id: number | null
+      }>
+    >(
+      `SELECT id, doctor_name, qualification, email, phone, password, online_rate, offline_rate, status, legacy_doctor_id
+         FROM telemedicine_doctors
+        WHERE id = $1 AND hospital_id = $2
+        LIMIT 1`,
+      rawDoctorId,
+      tenant.hospitalId
+    )
+    const td = tele[0]
+    if (td) {
+      if (td.legacy_doctor_id) {
+        doctor = await prisma.doctormaster.findFirst({
+          where: { DoctorId: td.legacy_doctor_id, hospital_id: tenant.hospitalId },
+          select: { DoctorId: true, Doctor: true, OnlineTeleRate: true, OfflineTeleRate: true },
+        })
+      }
+      if (!doctor) {
+        doctor = await prisma.doctormaster.create({
+          data: {
+            Doctor: td.doctor_name,
+            Qualification: td.qualification,
+            Phone: td.phone,
+            Email: td.email,
+            Password: td.password,
+            OnlineTeleRate: td.online_rate ?? 0,
+            OfflineTeleRate: td.offline_rate ?? 0,
+            TelemedicineYN: 'Y',
+            Status: td.status === 'off' ? 'off' : 'on',
+            hospital_id: tenant.hospitalId,
+          },
+          select: { DoctorId: true, Doctor: true, OnlineTeleRate: true, OfflineTeleRate: true },
+        })
+        await prisma.$executeRawUnsafe(
+          `UPDATE telemedicine_doctors SET legacy_doctor_id = $1 WHERE id = $2`,
+          doctor.DoctorId,
+          td.id
+        ).catch(() => {})
+      }
+    }
+  }
+  if (!doctor) {
+    return NextResponse.json({ success: false, message: 'Doctor not found in this hospital' }, { status: 404 })
+  }
+
+  let patientId = Number(body.patient_id)
+  if (!Number.isInteger(patientId) || patientId <= 0) {
+    const pName = typeof body.patient_name === 'string' ? body.patient_name.trim() : ''
+    const pPhone = typeof body.patient_phone === 'string' ? body.patient_phone.trim() : ''
+    if (!pName || !pPhone) {
+      return NextResponse.json(
+        { success: false, message: 'Select a patient or enter patient name & mobile number' },
+        { status: 400 }
+      )
+    }
+    const existingPat = await prisma.appointment_booking_app_patient.findFirst({
+      where: { hospital_id: tenant.hospitalId, mobileNo: pPhone },
+      select: { id: true },
+    })
+    if (existingPat) {
+      patientId = existingPat.id
+    } else {
+      const createdPat = await prisma.appointment_booking_app_patient.create({
+        data: {
+          fullName: pName,
+          mobileNo: pPhone,
+          email: `${pPhone.replace(/\D/g, '') || Date.now()}@walkin.local`,
+          password: await bcrypt.hash(pPhone, 8),
+          hospital_id: tenant.hospitalId,
+        },
+        select: { id: true },
+      })
+      patientId = createdPat.id
+    }
+  } else {
+    const owned = await prisma.appointment_booking_app_patient.findFirst({
+      where: { id: patientId, hospital_id: tenant.hospitalId },
+      select: { id: true },
+    })
+    if (!owned) {
+      return NextResponse.json({ success: false, message: 'Patient not found in this hospital' }, { status: 404 })
+    }
+  }
+
+  const dateStr = typeof body.date === 'string' ? body.date.trim() : ''
+  const parsedDate = dateStr ? new Date(`${dateStr.slice(0, 10)}T00:00:00.000Z`) : null
+  if (!parsedDate || Number.isNaN(parsedDate.getTime())) {
+    return NextResponse.json({ success: false, message: 'Valid appointment date is required' }, { status: 400 })
+  }
+
+  const time = typeof body.time === 'string' && body.time.trim() ? body.time.trim().slice(0, 10) : '10:00 AM'
+  const appointmentType =
+    typeof body.appointment_type === 'string' && body.appointment_type.trim()
+      ? body.appointment_type.trim()
+      : 'Video Consultation'
+  const isVideo = appointmentType.toLowerCase().includes('video') || appointmentType.toLowerCase().includes('online')
+  const rate = isVideo ? Number(doctor.OnlineTeleRate ?? 0) : Number(doctor.OfflineTeleRate ?? 0)
+  const price = body.booking_price != null && Number.isFinite(Number(body.booking_price)) ? Number(body.booking_price) : rate
+  const paymentMethod = typeof body.payment_method === 'string' && body.payment_method.trim() ? body.payment_method.trim() : 'Cash'
+  const status = typeof body.status === 'string' && body.status.trim() ? body.status.trim().toLowerCase() : 'confirmed'
+  const problem = typeof body.problem === 'string' ? body.problem.trim().slice(0, 255) : null
+
+  const created = await prisma.appointment_booking_app_appointments.create({
+    data: {
+      hospital_id: tenant.hospitalId,
+      patient_id: patientId,
+      doctor_id: doctor.DoctorId,
+      appointment_type: appointmentType,
+      date: parsedDate,
+      time,
+      problem,
+      status,
+      cancel_reason: '',
+      payment_method: paymentMethod,
+      booking_price: price,
+    },
+    select: { id: true },
+  })
+
+  return NextResponse.json(
+    {
+      success: true,
+      message: `Appointment #${created.id} booked successfully`,
+      appointment_id: created.id,
+    },
+    { status: 201 }
+  )
 }

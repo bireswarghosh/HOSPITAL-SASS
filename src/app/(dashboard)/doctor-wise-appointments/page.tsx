@@ -409,6 +409,23 @@ export default function DoctorWiseAppointmentsPage() {
   const [newDeptName, setNewDeptName] = useState('')
   const [addingDept, setAddingDept] = useState(false)
   const [showImportModal, setShowImportModal] = useState(false)
+  const [showBookModal, setShowBookModal] = useState(false)
+  const [bookingPatients, setBookingPatients] = useState<Array<{ id: number; fullName: string; mobileNo: string | null }>>([])
+  const [bookForm, setBookForm] = useState({
+    doctor_id: '',
+    patient_mode: 'existing' as 'existing' | 'new',
+    patient_id: '',
+    patient_name: '',
+    patient_phone: '',
+    appointment_type: 'Video Consultation',
+    date: '',
+    time: '10:00 AM',
+    problem: '',
+    payment_method: 'Cash',
+    status: 'confirmed',
+  })
+  const [bookSaving, setBookSaving] = useState(false)
+  const [bookError, setBookError] = useState<string | null>(null)
   const [importRows, setImportRows] = useState<Array<Record<string, string>>>([])
   const [importFileName, setImportFileName] = useState('')
   const [importingDoctors, setImportingDoctors] = useState(false)
@@ -957,6 +974,74 @@ export default function DoctorWiseAppointmentsPage() {
    * Blank editor for a brand-new telemedicine doctor. Uses the same modal as
    * the edit flow so both paths share validation, quota and schedule widgets.
    */
+  const openBookModal = () => {
+    setBookError(null)
+    setBookForm({
+      doctor_id: doctors[0] ? String(doctors[0].DoctorId) : '',
+      patient_mode: bookingPatients.length > 0 ? 'existing' : 'new',
+      patient_id: bookingPatients[0] ? String(bookingPatients[0].id) : '',
+      patient_name: '',
+      patient_phone: '',
+      appointment_type: 'Video Consultation',
+      date: selectedDate || dayToday,
+      time: '10:00 AM',
+      problem: '',
+      payment_method: 'Cash',
+      status: 'confirmed',
+    })
+    setShowBookModal(true)
+    if (bookingPatients.length === 0) {
+      fetch('/api/booking-patients?limit=200', { cache: 'no-store' })
+        .then((r) => r.json())
+        .then((j) => {
+          const list = Array.isArray(j?.patients) ? j.patients : Array.isArray(j?.data) ? j.data : []
+          setBookingPatients(list)
+          if (list.length > 0) {
+            setBookForm((f) => ({ ...f, patient_mode: 'existing', patient_id: String(list[0].id) }))
+          }
+        })
+        .catch(() => {})
+    }
+  }
+
+  const submitBookAppointment = async (e: React.FormEvent) => {
+    e.preventDefault()
+    if (bookSaving) return
+    setBookSaving(true)
+    setBookError(null)
+    try {
+      const payload: Record<string, unknown> = {
+        doctor_id: Number(bookForm.doctor_id),
+        appointment_type: bookForm.appointment_type,
+        date: bookForm.date,
+        time: bookForm.time,
+        problem: bookForm.problem,
+        payment_method: bookForm.payment_method,
+        status: bookForm.status,
+      }
+      if (bookForm.patient_mode === 'existing' && bookForm.patient_id) {
+        payload.patient_id = Number(bookForm.patient_id)
+      } else {
+        payload.patient_name = bookForm.patient_name
+        payload.patient_phone = bookForm.patient_phone
+      }
+      const res = await fetch('/api/appointments', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      })
+      const json = await res.json()
+      if (!res.ok || !json.success) throw new Error(json.message || 'Booking failed')
+      setShowBookModal(false)
+      setNotice(json.message || 'Appointment booked')
+      await refresh()
+    } catch (err) {
+      setBookError(err instanceof Error ? err.message : 'Booking failed')
+    } finally {
+      setBookSaving(false)
+    }
+  }
+
   const openCreateDoctor = () => {
     setEditingDoctor(null)
     setCreatingDoctor(true)
@@ -1556,6 +1641,9 @@ function withDr(name: string | null | undefined): string {
             <div className="rounded-full border border-white/40 bg-white/20 px-3 py-2 text-[11.5px] font-black backdrop-blur">
               <Video className="mr-1 inline h-3.5 w-3.5 text-cyan-300" /> Telemedicine Portal ({doctors.length} Doctors)
             </div>
+            <button type="button" onClick={openBookModal} className={`${GHOST_BUTTON} h-9 rounded-full border-amber-200/60 bg-amber-300 px-3 text-slate-900 hover:bg-amber-200`}>
+              <CalendarCheck className="h-3.5 w-3.5" /> Book Appointment
+            </button>
             <button type="button" onClick={openCreateDoctor} className={`${GHOST_BUTTON} h-9 rounded-full border-cyan-200/60 bg-cyan-300 px-3 text-slate-900 hover:bg-cyan-200`}>
               <UserPlus className="h-3.5 w-3.5" /> Add Doctor
             </button>
@@ -2824,6 +2912,203 @@ function withDr(name: string | null | undefined): string {
               </button>
             </div>
           </div>
+        </div>
+      ) : null}
+
+      {showBookModal ? (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-4 backdrop-blur-sm">
+          <form
+            onSubmit={submitBookAppointment}
+            className="max-h-[90vh] w-full max-w-lg space-y-3 overflow-y-auto rounded-2xl bg-white p-5 shadow-2xl"
+          >
+            <div className="flex items-center justify-between border-b border-slate-100 pb-3">
+              <div>
+                <h2 className="text-sm font-black text-slate-900">Book Doctor Appointment</h2>
+                <p className="text-[11px] font-semibold text-slate-500">
+                  Creates an appointment directly in the Telemedicine &amp; OPD schedule
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setShowBookModal(false)}
+                className="rounded-full p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-700"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+
+            {bookError ? (
+              <div className="rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-bold text-rose-700">
+                {bookError}
+              </div>
+            ) : null}
+
+            <label className="block">
+              <span className={FIELD_LABEL}>Select Doctor *</span>
+              <select
+                required
+                value={bookForm.doctor_id}
+                onChange={(e) => setBookForm({ ...bookForm, doctor_id: e.target.value })}
+                className={FIELD}
+              >
+                <option value="">-- Choose Doctor --</option>
+                {doctors.map((d) => (
+                  <option key={d.DoctorId} value={String(d.DoctorId)}>
+                    {d.Doctor ?? d.doctor_name} (Video ₹{Number(d.OnlineTeleRate ?? 0)} / OPD ₹{Number(d.OfflineTeleRate ?? 0)})
+                  </option>
+                ))}
+              </select>
+            </label>
+
+            <div className="space-y-2 rounded-xl border border-slate-200 bg-slate-50 p-3">
+              <div className="flex items-center justify-between">
+                <span className={FIELD_LABEL}>Patient</span>
+                <div className="flex gap-1">
+                  <button
+                    type="button"
+                    onClick={() => setBookForm({ ...bookForm, patient_mode: 'existing' })}
+                    className={`rounded-lg px-2 py-1 text-[10px] font-black ${
+                      bookForm.patient_mode === 'existing'
+                        ? 'bg-sky-600 text-white'
+                        : 'bg-white text-slate-600'
+                    }`}
+                  >
+                    Existing Patient
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setBookForm({ ...bookForm, patient_mode: 'new' })}
+                    className={`rounded-lg px-2 py-1 text-[10px] font-black ${
+                      bookForm.patient_mode === 'new'
+                        ? 'bg-sky-600 text-white'
+                        : 'bg-white text-slate-600'
+                    }`}
+                  >
+                    New Patient
+                  </button>
+                </div>
+              </div>
+
+              {bookForm.patient_mode === 'existing' ? (
+                <select
+                  value={bookForm.patient_id}
+                  onChange={(e) => setBookForm({ ...bookForm, patient_id: e.target.value })}
+                  className={FIELD}
+                >
+                  <option value="">-- Select Patient --</option>
+                  {bookingPatients.map((p) => (
+                    <option key={p.id} value={String(p.id)}>
+                      {p.fullName} {p.mobileNo ? `(${p.mobileNo})` : ''}
+                    </option>
+                  ))}
+                </select>
+              ) : (
+                <div className="grid gap-2 sm:grid-cols-2">
+                  <input
+                    required
+                    placeholder="Patient Full Name *"
+                    value={bookForm.patient_name}
+                    onChange={(e) => setBookForm({ ...bookForm, patient_name: e.target.value })}
+                    className={FIELD}
+                  />
+                  <input
+                    required
+                    placeholder="Mobile Number *"
+                    value={bookForm.patient_phone}
+                    onChange={(e) => setBookForm({ ...bookForm, patient_phone: e.target.value })}
+                    className={FIELD}
+                  />
+                </div>
+              )}
+            </div>
+
+            <div className="grid gap-2 sm:grid-cols-2">
+              <label className="block">
+                <span className={FIELD_LABEL}>Consultation Type</span>
+                <select
+                  value={bookForm.appointment_type}
+                  onChange={(e) => setBookForm({ ...bookForm, appointment_type: e.target.value })}
+                  className={FIELD}
+                >
+                  <option value="Video Consultation">Video Consultation</option>
+                  <option value="Offline Consultation">Offline Consultation</option>
+                </select>
+              </label>
+              <label className="block">
+                <span className={FIELD_LABEL}>Appointment Date *</span>
+                <input
+                  type="date"
+                  required
+                  value={bookForm.date}
+                  onChange={(e) => setBookForm({ ...bookForm, date: e.target.value })}
+                  className={FIELD}
+                />
+              </label>
+            </div>
+
+            <div className="grid gap-2 sm:grid-cols-3">
+              <label className="block">
+                <span className={FIELD_LABEL}>Time Slot</span>
+                <input
+                  type="text"
+                  value={bookForm.time}
+                  onChange={(e) => setBookForm({ ...bookForm, time: e.target.value })}
+                  placeholder="10:00 AM"
+                  className={FIELD}
+                />
+              </label>
+              <label className="block">
+                <span className={FIELD_LABEL}>Payment Method</span>
+                <select
+                  value={bookForm.payment_method}
+                  onChange={(e) => setBookForm({ ...bookForm, payment_method: e.target.value })}
+                  className={FIELD}
+                >
+                  <option value="Cash">Cash</option>
+                  <option value="Online">Online / UPI</option>
+                </select>
+              </label>
+              <label className="block">
+                <span className={FIELD_LABEL}>Initial Status</span>
+                <select
+                  value={bookForm.status}
+                  onChange={(e) => setBookForm({ ...bookForm, status: e.target.value })}
+                  className={FIELD}
+                >
+                  <option value="confirmed">Confirmed</option>
+                  <option value="pending">Pending</option>
+                </select>
+              </label>
+            </div>
+
+            <label className="block">
+              <span className={FIELD_LABEL}>Problem / Notes</span>
+              <input
+                type="text"
+                value={bookForm.problem}
+                onChange={(e) => setBookForm({ ...bookForm, problem: e.target.value })}
+                placeholder="Symptoms or booking note"
+                className={FIELD}
+              />
+            </label>
+
+            <div className="flex justify-end gap-2 border-t border-slate-100 pt-3">
+              <button
+                type="button"
+                onClick={() => setShowBookModal(false)}
+                className="rounded-xl border border-slate-300 px-4 py-2 text-xs font-bold text-slate-700 hover:bg-slate-50"
+              >
+                Cancel
+              </button>
+              <button
+                type="submit"
+                disabled={bookSaving}
+                className="rounded-xl bg-sky-600 px-4 py-2 text-xs font-black text-white hover:bg-sky-700 disabled:opacity-50"
+              >
+                {bookSaving ? 'Booking…' : 'Confirm Booking'}
+              </button>
+            </div>
+          </form>
         </div>
       ) : null}
     </div>

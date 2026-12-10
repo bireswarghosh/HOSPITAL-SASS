@@ -1,15 +1,18 @@
 'use client'
 
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import {
+  Ban,
   Calendar,
+  Check,
   FileText,
   LogOut,
   PhoneOff,
   Play,
   Plus,
   RefreshCw,
+  Search,
   Stethoscope,
   Trash2,
   Video,
@@ -49,6 +52,8 @@ type MedicineInput = {
   instructions: string
 }
 
+type FilterTab = 'all' | 'today' | 'online' | 'offline' | 'pending' | 'completed'
+
 export default function DoctorPortalPage() {
   const router = useRouter()
   const [token, setToken] = useState<string | null>(null)
@@ -65,6 +70,8 @@ export default function DoctorPortalPage() {
   const [loading, setLoading] = useState(true)
   const [busyId, setBusyId] = useState<number | null>(null)
   const [banner, setBanner] = useState<{ ok: boolean; text: string } | null>(null)
+  const [filterTab, setFilterTab] = useState<FilterTab>('all')
+  const [search, setSearch] = useState('')
 
   const [sessionModal, setSessionModal] = useState<Record<string, unknown> | null>(null)
   const [rxAppt, setRxAppt] = useState<Appointment | null>(null)
@@ -83,7 +90,7 @@ export default function DoctorPortalPage() {
       try {
         const headers = { Authorization: `Bearer ${tok}` }
         const [apptRes, vsRes] = await Promise.all([
-          fetch('/api/v1/doctor/appointments?scope=all&type=all&status=all&limit=100', {
+          fetch('/api/v1/doctor/appointments?scope=all&type=all&status=all&limit=200', {
             headers,
             cache: 'no-store',
           }),
@@ -122,6 +129,55 @@ export default function DoctorPortalPage() {
     }
     loadData(tok)
   }, [loadData, router])
+
+  const todayStr = new Date().toISOString().slice(0, 10)
+  const stats = useMemo(() => {
+    const todayCount = appointments.filter((a) => a.date === todayStr).length
+    const pendingCount = appointments.filter((a) => !a.status || a.status === 'pending').length
+    const onlineCount = appointments.filter((a) => a.booking_type === 'online').length
+    const completedCount = appointments.filter((a) => a.status === 'completed' || a.status === 'complete').length
+    return { todayCount, pendingCount, onlineCount, completedCount }
+  }, [appointments, todayStr])
+
+  const filteredAppointments = useMemo(() => {
+    const q = search.trim().toLowerCase()
+    return appointments.filter((a) => {
+      if (filterTab === 'today' && a.date !== todayStr) return false
+      if (filterTab === 'online' && a.booking_type !== 'online') return false
+      if (filterTab === 'offline' && a.booking_type !== 'offline') return false
+      if (filterTab === 'pending' && a.status !== 'pending') return false
+      if (filterTab === 'completed' && a.status !== 'completed' && a.status !== 'complete') return false
+      if (q) {
+        const hay = `${a.patient_name} ${a.patient_phone ?? ''} ${a.problem ?? ''} ${a.id}`.toLowerCase()
+        if (!hay.includes(q)) return false
+      }
+      return true
+    })
+  }, [appointments, filterTab, search, todayStr])
+
+  const updateAppointmentStatus = async (apptId: number, status: 'accepted' | 'completed' | 'cancelled') => {
+    if (!token) return
+    setBusyId(apptId)
+    setBanner(null)
+    try {
+      const res = await fetch(`/api/v1/doctor/appointments/${apptId}/status`, {
+        method: 'PUT',
+        headers: {
+          Authorization: `Bearer ${token}`,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ status }),
+      })
+      const json = await res.json()
+      if (!res.ok || !json.success) throw new Error(json.message || 'Status update failed')
+      setBanner({ ok: true, text: `Appointment #${apptId} marked ${status}.` })
+      await loadData(token)
+    } catch (e) {
+      setBanner({ ok: false, text: e instanceof Error ? e.message : 'Status update failed' })
+    } finally {
+      setBusyId(null)
+    }
+  }
 
   const callVideoAction = async (apptId: number, action: 'start' | 'join' | 'end') => {
     if (!token) return
@@ -165,6 +221,43 @@ export default function DoctorPortalPage() {
       setBanner({ ok: false, text: e instanceof Error ? e.message : 'Action failed' })
     } finally {
       setBusyId(null)
+    }
+  }
+
+  const openPrescriptionEditor = async (a: Appointment) => {
+    setRxAppt(a)
+    setDiagnosis('')
+    setNotes('')
+    setAdvice('')
+    setFollowUpDate('')
+    setMedicines([{ name: '', dosage: '', frequency: '', duration: '', instructions: '' }])
+    if (!token || !a.prescription_available) return
+    try {
+      const res = await fetch(`/api/v1/doctor/appointments/${a.id}/prescription`, {
+        headers: { Authorization: `Bearer ${token}` },
+        cache: 'no-store',
+      })
+      const json = await res.json()
+      const rx = json?.prescription
+      if (rx) {
+        setDiagnosis(rx.diagnosis || '')
+        setNotes(rx.consultation_notes || '')
+        setAdvice(rx.advice || '')
+        setFollowUpDate(rx.follow_up_date || '')
+        if (Array.isArray(rx.medicines) && rx.medicines.length > 0) {
+          setMedicines(
+            rx.medicines.map((m: Partial<MedicineInput>) => ({
+              name: m.name || '',
+              dosage: m.dosage || '',
+              frequency: m.frequency || '',
+              duration: m.duration || '',
+              instructions: m.instructions || '',
+            }))
+          )
+        }
+      }
+    } catch {
+      // ignore
     }
   }
 
@@ -217,7 +310,7 @@ export default function DoctorPortalPage() {
             </span>
             <div>
               <h1 className="text-base font-black text-white">
-                {profile?.doctor?.name ?? 'Doctor Portal'}
+                {profile?.doctor?.name ?? 'Telemedicine Doctor Portal'}
               </h1>
               <p className="text-xs text-slate-400">
                 {profile?.hospital?.name ?? 'Hospital'}{' '}
@@ -247,6 +340,25 @@ export default function DoctorPortalPage() {
           </div>
         </header>
 
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+          <div className="rounded-2xl border border-white/10 bg-slate-900/70 p-4">
+            <p className="text-[11px] font-bold text-slate-400">Today&apos;s Visits</p>
+            <p className="mt-1 text-2xl font-black text-white">{stats.todayCount}</p>
+          </div>
+          <div className="rounded-2xl border border-amber-500/20 bg-amber-500/10 p-4">
+            <p className="text-[11px] font-bold text-amber-300">Pending Review</p>
+            <p className="mt-1 text-2xl font-black text-amber-200">{stats.pendingCount}</p>
+          </div>
+          <div className="rounded-2xl border border-violet-500/20 bg-violet-500/10 p-4">
+            <p className="text-[11px] font-bold text-violet-300">Online Video</p>
+            <p className="mt-1 text-2xl font-black text-violet-200">{stats.onlineCount}</p>
+          </div>
+          <div className="rounded-2xl border border-emerald-500/20 bg-emerald-500/10 p-4">
+            <p className="text-[11px] font-bold text-emerald-300">Completed</p>
+            <p className="mt-1 text-2xl font-black text-emerald-200">{stats.completedCount}</p>
+          </div>
+        </div>
+
         {banner && (
           <div
             className={`rounded-xl border px-4 py-3 text-xs font-semibold ${
@@ -260,94 +372,157 @@ export default function DoctorPortalPage() {
         )}
 
         <section className="rounded-2xl border border-white/10 bg-slate-900/70 p-4 shadow-xl">
-          <div className="mb-4 flex items-center justify-between">
-            <h2 className="flex items-center gap-2 text-sm font-black text-white">
-              <Calendar className="h-4 w-4 text-indigo-400" /> Appointments ({appointments.length})
-            </h2>
+          <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+            <div className="flex flex-wrap items-center gap-1.5">
+              {(
+                [
+                  ['all', `All (${appointments.length})`],
+                  ['today', `Today (${stats.todayCount})`],
+                  ['online', 'Video Calls'],
+                  ['offline', 'OPD Visits'],
+                  ['pending', `Pending (${stats.pendingCount})`],
+                  ['completed', `Completed (${stats.completedCount})`],
+                ] as Array<[FilterTab, string]>
+              ).map(([k, label]) => (
+                <button
+                  key={k}
+                  type="button"
+                  onClick={() => setFilterTab(k)}
+                  className={`rounded-xl px-3 py-1.5 text-xs font-bold transition ${
+                    filterTab === k
+                      ? 'bg-indigo-600 text-white'
+                      : 'border border-white/10 bg-white/5 text-slate-300 hover:bg-white/10'
+                  }`}
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
+
+            <div className="relative min-w-[220px]">
+              <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-400" />
+              <input
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                placeholder="Search patient, phone, ID…"
+                className="w-full rounded-xl border border-white/10 bg-slate-950 py-1.5 pl-8 pr-3 text-xs text-white outline-none focus:border-indigo-500"
+              />
+            </div>
           </div>
 
           {loading ? (
             <div className="py-12 text-center text-xs text-slate-400">Loading appointments…</div>
-          ) : appointments.length === 0 ? (
-            <div className="py-12 text-center text-xs text-slate-400">No appointments assigned yet.</div>
+          ) : filteredAppointments.length === 0 ? (
+            <div className="py-12 text-center text-xs text-slate-400">
+              <Calendar className="mx-auto mb-2 h-6 w-6 text-slate-500" />
+              No matching appointments found.
+            </div>
           ) : (
             <div className="space-y-3">
-              {appointments.map((a) => (
-                <div
-                  key={a.id}
-                  className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-white/10 bg-slate-950/60 p-4"
-                >
-                  <div className="space-y-1">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <span className="text-sm font-bold text-white">{a.patient_name}</span>
-                      <span className="rounded-full bg-indigo-500/20 px-2 py-0.5 text-[10px] font-bold text-indigo-200">
-                        #{a.id} · {a.appointment_type ?? a.booking_type}
-                      </span>
-                      <span className="rounded-full bg-white/10 px-2 py-0.5 text-[10px] font-bold uppercase text-slate-200">
-                        {a.status}
-                      </span>
-                      {a.video_status && (
-                        <span className="rounded-full bg-violet-500/20 px-2 py-0.5 text-[10px] font-bold uppercase text-violet-200">
-                          Video: {a.video_status} ({a.video_provider})
+              {filteredAppointments.map((a) => {
+                const isDone = a.status === 'completed' || a.status === 'complete' || a.status === 'cancelled'
+                return (
+                  <div
+                    key={a.id}
+                    className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-white/10 bg-slate-950/60 p-4"
+                  >
+                    <div className="space-y-1">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className="text-sm font-bold text-white">{a.patient_name}</span>
+                        <span className="rounded-full bg-indigo-500/20 px-2 py-0.5 text-[10px] font-bold text-indigo-200">
+                          #{a.id} · {a.appointment_type ?? a.booking_type}
                         </span>
-                      )}
+                        <span className="rounded-full bg-white/10 px-2 py-0.5 text-[10px] font-bold uppercase text-slate-200">
+                          {a.status}
+                        </span>
+                        {a.video_status && (
+                          <span className="rounded-full bg-violet-500/20 px-2 py-0.5 text-[10px] font-bold uppercase text-violet-200">
+                            Video: {a.video_status} ({a.video_provider})
+                          </span>
+                        )}
+                      </div>
+                      <p className="text-xs text-slate-400">
+                        {a.date} {a.time ? `at ${a.time}` : ''} · {a.patient_phone || 'No phone'}
+                        {a.problem ? ` · "${a.problem}"` : ''}
+                      </p>
                     </div>
-                    <p className="text-xs text-slate-400">
-                      {a.date} {a.time ? `at ${a.time}` : ''} · {a.patient_phone || 'No phone'}
-                      {a.problem ? ` · "${a.problem}"` : ''}
-                    </p>
-                  </div>
 
-                  <div className="flex flex-wrap items-center gap-2">
-                    {a.booking_type === 'online' && a.status !== 'cancelled' && a.status !== 'completed' && (
-                      <>
+                    <div className="flex flex-wrap items-center gap-2">
+                      {a.status === 'pending' && (
                         <button
                           type="button"
                           disabled={busyId === a.id}
-                          onClick={() => callVideoAction(a.id, a.video_session_id ? 'join' : 'start')}
-                          className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-violet-600 to-indigo-600 px-3 py-1.5 text-xs font-bold text-white hover:brightness-110 disabled:opacity-50"
+                          onClick={() => updateAppointmentStatus(a.id, 'accepted')}
+                          className="inline-flex items-center gap-1 rounded-xl bg-emerald-600 px-3 py-1.5 text-xs font-bold text-white hover:bg-emerald-500 disabled:opacity-50"
                         >
-                          {a.video_session_id ? (
-                            <>
-                              <Video className="h-3.5 w-3.5" /> Join Video
-                            </>
-                          ) : (
-                            <>
-                              <Play className="h-3.5 w-3.5" /> Start Video
-                            </>
-                          )}
+                          <Check className="h-3.5 w-3.5" /> Accept
                         </button>
-                        {a.video_session_id && (
+                      )}
+
+                      {a.booking_type === 'online' && !isDone && (
+                        <>
                           <button
                             type="button"
                             disabled={busyId === a.id}
-                            onClick={() => callVideoAction(a.id, 'end')}
-                            className="inline-flex items-center gap-1.5 rounded-xl border border-rose-500/30 bg-rose-500/15 px-3 py-1.5 text-xs font-bold text-rose-200 hover:bg-rose-500/25 disabled:opacity-50"
+                            onClick={() => callVideoAction(a.id, a.video_session_id ? 'join' : 'start')}
+                            className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-violet-600 to-indigo-600 px-3 py-1.5 text-xs font-bold text-white hover:brightness-110 disabled:opacity-50"
                           >
-                            <PhoneOff className="h-3.5 w-3.5" /> End Call
+                            {a.video_session_id ? (
+                              <>
+                                <Video className="h-3.5 w-3.5" /> Join Video
+                              </>
+                            ) : (
+                              <>
+                                <Play className="h-3.5 w-3.5" /> Start Video
+                              </>
+                            )}
                           </button>
-                        )}
-                      </>
-                    )}
+                          {a.video_session_id && (
+                            <button
+                              type="button"
+                              disabled={busyId === a.id}
+                              onClick={() => callVideoAction(a.id, 'end')}
+                              className="inline-flex items-center gap-1.5 rounded-xl border border-rose-500/30 bg-rose-500/15 px-3 py-1.5 text-xs font-bold text-rose-200 hover:bg-rose-500/25 disabled:opacity-50"
+                            >
+                              <PhoneOff className="h-3.5 w-3.5" /> End Call
+                            </button>
+                          )}
+                        </>
+                      )}
 
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setRxAppt(a)
-                        setDiagnosis('')
-                        setNotes('')
-                        setAdvice('')
-                        setFollowUpDate('')
-                        setMedicines([{ name: '', dosage: '', frequency: '', duration: '', instructions: '' }])
-                      }}
-                      className="inline-flex items-center gap-1.5 rounded-xl border border-emerald-500/30 bg-emerald-500/15 px-3 py-1.5 text-xs font-bold text-emerald-200 hover:bg-emerald-500/25"
-                    >
-                      <FileText className="h-3.5 w-3.5" />{' '}
-                      {a.prescription_available ? 'Update Rx' : 'Write Rx'}
-                    </button>
+                      {!isDone && (
+                        <>
+                          <button
+                            type="button"
+                            disabled={busyId === a.id}
+                            onClick={() => updateAppointmentStatus(a.id, 'completed')}
+                            className="inline-flex items-center gap-1 rounded-xl border border-sky-500/30 bg-sky-500/15 px-3 py-1.5 text-xs font-bold text-sky-200 hover:bg-sky-500/25 disabled:opacity-50"
+                          >
+                            <Check className="h-3.5 w-3.5" /> Complete
+                          </button>
+                          <button
+                            type="button"
+                            disabled={busyId === a.id}
+                            onClick={() => updateAppointmentStatus(a.id, 'cancelled')}
+                            className="inline-flex items-center gap-1 rounded-xl border border-rose-500/30 bg-rose-500/15 px-3 py-1.5 text-xs font-bold text-rose-200 hover:bg-rose-500/25 disabled:opacity-50"
+                          >
+                            <Ban className="h-3.5 w-3.5" /> Cancel
+                          </button>
+                        </>
+                      )}
+
+                      <button
+                        type="button"
+                        onClick={() => void openPrescriptionEditor(a)}
+                        className="inline-flex items-center gap-1.5 rounded-xl border border-emerald-500/30 bg-emerald-500/15 px-3 py-1.5 text-xs font-bold text-emerald-200 hover:bg-emerald-500/25"
+                      >
+                        <FileText className="h-3.5 w-3.5" />{' '}
+                        {a.prescription_available ? 'Edit Rx' : 'Write Rx'}
+                      </button>
+                    </div>
                   </div>
-                </div>
-              ))}
+                )
+              })}
             </div>
           )}
         </section>
