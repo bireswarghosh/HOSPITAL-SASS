@@ -17,6 +17,9 @@ const publicPaths = [
   '/hospital-registration',
   '/patient-login',
   '/patient',
+  '/doctor-login',
+  '/doctor-signin',
+  '/doctor-portal',
   // Token-gated Agora call page used by the doctor panel. The short-lived RTC
   // token in the query string is the credential; the page renders no hospital
   // data and does not expose any tenant API.
