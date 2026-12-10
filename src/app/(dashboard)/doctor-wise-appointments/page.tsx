@@ -1651,7 +1651,7 @@ function withDr(name: string | null | undefined): string {
               href="/doctor-login"
               target="_blank"
               rel="noopener noreferrer"
-              className={`${GHOST_BUTTON} h-9 rounded-full border-indigo-200/60 bg-indigo-500 px-3 text-white hover:bg-indigo-400`}
+              className="inline-flex h-9 items-center gap-1.5 rounded-full border border-indigo-300/60 bg-indigo-600 px-3 text-[11.5px] font-black text-white shadow transition hover:bg-indigo-500"
             >
               <LogIn className="h-3.5 w-3.5" /> Doctor Login
             </a>

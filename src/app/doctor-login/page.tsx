@@ -146,17 +146,17 @@ export default function DoctorLoginPage() {
 
           <div>
             <label htmlFor="doctorEmail" className={authLabelClass}>
-              Doctor Email or Mobile Number
+              Doctor Email
             </label>
             <div className="relative">
               <Mail className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
               <input
                 id="doctorEmail"
-                type="text"
+                type="email"
                 required
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                placeholder="doctor@hospital.com or 98XXXXXXXX"
+                placeholder="doctor@hospital.com"
                 className={`${authFieldClass} pl-9`}
               />
             </div>
@@ -187,7 +187,7 @@ export default function DoctorLoginPage() {
 
           <p className="pt-2 text-center text-[11px] text-slate-400">
             <Stethoscope className="mr-1 inline h-3.5 w-3.5 text-indigo-400" />
-            Credentials are managed by your Hospital Admin under <span className="text-slate-200">/doctor</span>.
+            Credentials are managed by your Hospital Admin under <span className="text-slate-200">/doctor-wise-appointments</span>.
           </p>
         </form>
       )}
