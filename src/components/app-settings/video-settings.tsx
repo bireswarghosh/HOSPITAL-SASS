@@ -51,10 +51,40 @@ function formFrom(provider: Provider): FormState {
   return { enabled: provider.enabled, priority: provider.priority, values }
 }
 
+type GlobalVideoPolicy = {
+  enabled: boolean
+  default_provider: string
+  fallback_provider: string | null
+  max_call_duration_minutes: number
+  join_before_minutes: number
+  waiting_timeout_seconds: number
+  recording_enabled: boolean
+}
+
+type AdminSessionSummary = {
+  session_id: string
+  appointment_id: number
+  provider: string
+  status: string
+  duration_seconds: number
+  created_at: string
+}
+
 export default function VideoSettings() {
   const [hospitalName, setHospitalName] = useState<string | null>(null)
   const [providers, setProviders] = useState<Provider[]>([])
   const [forms, setForms] = useState<Record<string, FormState>>({})
+  const [policy, setPolicy] = useState<GlobalVideoPolicy>({
+    enabled: true,
+    default_provider: 'jitsi',
+    fallback_provider: '100ms',
+    max_call_duration_minutes: 30,
+    join_before_minutes: 5,
+    waiting_timeout_seconds: 120,
+    recording_enabled: false,
+  })
+  const [sessions, setSessions] = useState<AdminSessionSummary[]>([])
+  const [savingPolicy, setSavingPolicy] = useState(false)
   const [loading, setLoading] = useState(true)
   const [busy, setBusy] = useState<string | null>(null)
   const [notice, setNotice] = useState<{ ok: boolean; text: string } | null>(null)
@@ -62,17 +92,60 @@ export default function VideoSettings() {
   async function load() {
     setLoading(true)
     try {
-      const res = await fetch('/api/video-providers', { cache: 'no-store' })
+      const [res, polRes, sessRes] = await Promise.all([
+        fetch('/api/video-providers', { cache: 'no-store' }),
+        fetch('/api/v1/admin/video-settings', { cache: 'no-store' }),
+        fetch('/api/v1/admin/video-sessions?limit=10', { cache: 'no-store' }),
+      ])
       const json = await res.json()
       if (!res.ok || !json.success) throw new Error(json.message ?? 'Could not load providers')
       const list = (json.data?.providers ?? []) as Provider[]
       setHospitalName(json.data?.hospitalName ?? null)
       setProviders(list)
       setForms(Object.fromEntries(list.map((p) => [p.key, formFrom(p)])))
+      if (polRes.ok) {
+        const pJson = await polRes.json().catch(() => null)
+        if (pJson?.success && pJson.data) {
+          setPolicy({
+            enabled: Boolean(pJson.data.enabled),
+            default_provider: String(pJson.data.default_provider || 'jitsi'),
+            fallback_provider: pJson.data.fallback_provider ? String(pJson.data.fallback_provider) : null,
+            max_call_duration_minutes: Number(pJson.data.max_call_duration_minutes || 30),
+            join_before_minutes: Number(pJson.data.join_before_minutes ?? 5),
+            waiting_timeout_seconds: Number(pJson.data.waiting_timeout_seconds || 120),
+            recording_enabled: Boolean(pJson.data.recording_enabled),
+          })
+        }
+      }
+      if (sessRes.ok) {
+        const sJson = await sessRes.json().catch(() => null)
+        if (sJson?.success && Array.isArray(sJson.sessions)) {
+          setSessions(sJson.sessions)
+        }
+      }
     } catch (e) {
       setNotice({ ok: false, text: e instanceof Error ? e.message : 'Could not load providers' })
     } finally {
       setLoading(false)
+    }
+  }
+
+  async function savePolicy() {
+    setSavingPolicy(true)
+    setNotice(null)
+    try {
+      const res = await fetch('/api/v1/admin/video-settings', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(policy),
+      })
+      const json = await res.json().catch(() => null)
+      if (!res.ok || !json?.success) throw new Error(json?.message ?? 'Failed to save global settings')
+      setNotice({ ok: true, text: json.message ?? 'Video consultation settings saved.' })
+    } catch (e) {
+      setNotice({ ok: false, text: e instanceof Error ? e.message : 'Failed to save global settings' })
+    } finally {
+      setSavingPolicy(false)
     }
   }
 
@@ -185,6 +258,126 @@ export default function VideoSettings() {
           {notice.text}
         </div>
       ) : null}
+
+      <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
+          <div>
+            <h3 className="text-xs font-black text-slate-900">Hospital Dynamic Video Policy & Runtime Limits</h3>
+            <p className="text-[11px] text-slate-500">
+              Switch providers dynamically without updating the mobile apps. Applies to new consultations only.
+            </p>
+          </div>
+          <label className="inline-flex cursor-pointer items-center gap-2 text-xs font-bold text-slate-800">
+            <input
+              type="checkbox"
+              checked={policy.enabled}
+              onChange={(e) => setPolicy((p) => ({ ...p, enabled: e.target.checked }))}
+              className="h-4 w-4 rounded border-slate-300 text-indigo-600"
+            />
+            Video Consultation Enabled
+          </label>
+        </div>
+
+        <div className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          <label className="block text-[11px] font-bold text-slate-700">
+            Default Active Provider
+            <select
+              value={policy.default_provider}
+              onChange={(e) => setPolicy((p) => ({ ...p, default_provider: e.target.value }))}
+              className="mt-1 w-full rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-900"
+            >
+              <option value="zegocloud">ZEGOCLOUD</option>
+              <option value="100ms">100ms</option>
+              <option value="jitsi">Jitsi Meet</option>
+              <option value="google_meet">Google Meet</option>
+              <option value="agora">Agora</option>
+            </select>
+          </label>
+
+          <label className="block text-[11px] font-bold text-slate-700">
+            Optional Fallback Provider
+            <select
+              value={policy.fallback_provider ?? ''}
+              onChange={(e) => setPolicy((p) => ({ ...p, fallback_provider: e.target.value || null }))}
+              className="mt-1 w-full rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-900"
+            >
+              <option value="">None</option>
+              <option value="100ms">100ms</option>
+              <option value="jitsi">Jitsi Meet</option>
+              <option value="zegocloud">ZEGOCLOUD</option>
+            </select>
+          </label>
+
+          <label className="block text-[11px] font-bold text-slate-700">
+            Max Call Duration (minutes)
+            <input
+              type="number"
+              min={1}
+              max={240}
+              value={policy.max_call_duration_minutes}
+              onChange={(e) => setPolicy((p) => ({ ...p, max_call_duration_minutes: Number(e.target.value) || 30 }))}
+              className="mt-1 w-full rounded-lg border border-slate-200 px-2.5 py-1.5 text-xs font-semibold text-slate-900"
+            />
+          </label>
+
+          <label className="block text-[11px] font-bold text-slate-700">
+            Join Before Window (minutes)
+            <input
+              type="number"
+              min={0}
+              max={60}
+              value={policy.join_before_minutes}
+              onChange={(e) => setPolicy((p) => ({ ...p, join_before_minutes: Number(e.target.value) || 0 }))}
+              className="mt-1 w-full rounded-lg border border-slate-200 px-2.5 py-1.5 text-xs font-semibold text-slate-900"
+            />
+          </label>
+
+          <label className="block text-[11px] font-bold text-slate-700">
+            Waiting Timeout (seconds)
+            <input
+              type="number"
+              min={15}
+              max={600}
+              value={policy.waiting_timeout_seconds}
+              onChange={(e) => setPolicy((p) => ({ ...p, waiting_timeout_seconds: Number(e.target.value) || 120 }))}
+              className="mt-1 w-full rounded-lg border border-slate-200 px-2.5 py-1.5 text-xs font-semibold text-slate-900"
+            />
+          </label>
+
+          <div className="flex items-end justify-between gap-2 pb-1">
+            <label className="inline-flex cursor-pointer items-center gap-2 text-[11px] font-bold text-slate-700">
+              <input
+                type="checkbox"
+                checked={policy.recording_enabled}
+                onChange={(e) => setPolicy((p) => ({ ...p, recording_enabled: e.target.checked }))}
+                className="h-4 w-4 rounded border-slate-300 text-indigo-600"
+              />
+              Recording Enabled
+            </label>
+            <button
+              type="button"
+              disabled={savingPolicy}
+              onClick={savePolicy}
+              className="rounded-lg bg-indigo-600 px-3 py-1.5 text-xs font-bold text-white hover:bg-indigo-700 disabled:opacity-60"
+            >
+              {savingPolicy ? 'Saving…' : 'Save Policy'}
+            </button>
+          </div>
+        </div>
+
+        {sessions.length > 0 ? (
+          <div className="mt-3 border-t border-slate-100 pt-3">
+            <p className="text-[11px] font-black text-slate-700">Recent Video Consultation Sessions ({sessions.length})</p>
+            <div className="mt-1.5 flex flex-wrap gap-1.5">
+              {sessions.slice(0, 6).map((s) => (
+                <span key={s.session_id} className="rounded-lg border border-slate-200 bg-slate-50 px-2 py-1 text-[10px] font-semibold text-slate-700">
+                  Appt #{s.appointment_id} · {s.provider} · {s.status} ({Math.round((s.duration_seconds || 0) / 60)}m)
+                </span>
+              ))}
+            </div>
+          </div>
+        ) : null}
+      </div>
 
       {!loading && providers.length === 0 ? (
         <div className="rounded-2xl border border-dashed border-slate-300 bg-slate-50 px-4 py-8 text-center">

@@ -119,6 +119,26 @@
       "key": "prescriptionBookingId",
       "value": "1",
       "type": "string"
+    },
+    {
+      "key": "videoSessionId",
+      "value": "VS_701_001",
+      "type": "string"
+    },
+    {
+      "key": "prescriptionId",
+      "value": "1",
+      "type": "string"
+    },
+    {
+      "key": "deviceId",
+      "value": "flutter-device-001",
+      "type": "string"
+    },
+    {
+      "key": "videoProvider",
+      "value": "zegocloud",
+      "type": "string"
     }
   ],
   "item": [
@@ -4954,6 +4974,964 @@
               "body": "{\n  \"success\": true,\n  \"message\": \"Appointment cancelled successfully\",\n  \"appointment\": {\n    \"id\": 701,\n    \"status\": \"cancelled\"\n  }\n}"
             }
           ]
+        },
+        {
+          "name": "13. Get Single Appointment Details (Full Status & Video Fields)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/patient/bookings/appointment/{{appointmentBookingId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "patient",
+                "bookings",
+                "appointment",
+                "{{appointmentBookingId}}"
+              ]
+            }
+          },
+          "response": [
+            {
+              "name": "13. Get Single Appointment Details (Full Status & Video Fields) — Success (200)",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{accessToken}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/patient/bookings/appointment/{{appointmentBookingId}}",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "patient",
+                    "bookings",
+                    "appointment",
+                    "{{appointmentBookingId}}"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"success\": true,\n  \"appointment\": {\n    \"id\": 701,\n    \"hospital_id\": 1,\n    \"patient_id\": 140,\n    \"doctor_id\": 10155,\n    \"doctor_name\": \"Dr. Rahul Sharma\",\n    \"appointment_type\": \"Video Consultation\",\n    \"date\": \"2026-12-20T00:00:00.000Z\",\n    \"time\": \"10:30 AM\",\n    \"problem\": \"Fever and persistent cough since 3 days\",\n    \"status\": \"confirmed\",\n    \"booking_price\": 500,\n    \"payment_method\": \"Razorpay\",\n    \"transaction_id\": \"pay_Q9x7abc123\",\n    \"payment_status\": \"paid\",\n    \"video_enabled\": true,\n    \"video_provider\": \"zegocloud\",\n    \"video_session_id\": \"VS_701_001\",\n    \"video_status\": \"started\",\n    \"room_id\": \"hosp_1_appt_701_a1b2c3d4\",\n    \"canJoinVideo\": true,\n    \"doctor_joined\": true,\n    \"patient_joined\": false,\n    \"started_at\": \"2026-12-20T10:28:00.000Z\",\n    \"ended_at\": null,\n    \"duration_seconds\": 0,\n    \"prescription_id\": null,\n    \"prescription_available\": false\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "14. Get Patient Video Settings (Active Provider & Timeouts)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/patient/video-settings",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "patient",
+                "video-settings"
+              ]
+            }
+          },
+          "response": [
+            {
+              "name": "14. Get Patient Video Settings (Active Provider & Timeouts) — Success (200)",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{accessToken}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/patient/video-settings",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "patient",
+                    "video-settings"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"success\": true,\n  \"data\": {\n    \"enabled\": true,\n    \"default_provider\": \"zegocloud\",\n    \"fallback_provider\": \"100ms\",\n    \"max_call_duration_minutes\": 30,\n    \"join_before_minutes\": 5,\n    \"waiting_timeout_seconds\": 120,\n    \"recording_enabled\": false,\n    \"enabled_providers\": [\n      \"zegocloud\",\n      \"100ms\",\n      \"jitsi\"\n    ]\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "15. Poll Appointment Video Status",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/patient/appointments/{{appointmentBookingId}}/video/status",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "patient",
+                "appointments",
+                "{{appointmentBookingId}}",
+                "video",
+                "status"
+              ]
+            }
+          },
+          "response": [
+            {
+              "name": "15. Poll Appointment Video Status — Success (200)",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{accessToken}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/patient/appointments/{{appointmentBookingId}}/video/status",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "patient",
+                    "appointments",
+                    "{{appointmentBookingId}}",
+                    "video",
+                    "status"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"success\": true,\n  \"data\": {\n    \"appointment_id\": 701,\n    \"session_id\": \"VS_701_001\",\n    \"provider\": \"zegocloud\",\n    \"room_id\": \"hosp_1_appt_701_a1b2c3d4\",\n    \"video_status\": \"started\",\n    \"doctor_joined\": true,\n    \"patient_joined\": false,\n    \"can_join\": true,\n    \"started_at\": \"2026-12-20T10:28:00.000Z\",\n    \"connected_at\": null,\n    \"ended_at\": null,\n    \"duration_seconds\": 0\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "16. Patient Accept Incoming Video Call",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/patient/appointments/{{appointmentBookingId}}/video/accept",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "patient",
+                "appointments",
+                "{{appointmentBookingId}}",
+                "video",
+                "accept"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "name": "16. Patient Accept Incoming Video Call — Success (200)",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{accessToken}}"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/patient/appointments/{{appointmentBookingId}}/video/accept",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "patient",
+                    "appointments",
+                    "{{appointmentBookingId}}",
+                    "video",
+                    "accept"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"success\": true,\n  \"message\": \"Call accepted\",\n  \"data\": {\n    \"appointment_id\": 701,\n    \"session_id\": \"VS_701_001\",\n    \"video_status\": \"accepted\"\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "17. Patient Reject Incoming Video Call",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/patient/appointments/{{appointmentBookingId}}/video/reject",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "patient",
+                "appointments",
+                "{{appointmentBookingId}}",
+                "video",
+                "reject"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"reason\": \"Busy right now, will call back later\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "name": "17. Patient Reject Incoming Video Call — Success (200)",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{accessToken}}"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/patient/appointments/{{appointmentBookingId}}/video/reject",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "patient",
+                    "appointments",
+                    "{{appointmentBookingId}}",
+                    "video",
+                    "reject"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"reason\": \"Busy right now, will call back later\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"success\": true,\n  \"message\": \"Call rejected\",\n  \"data\": {\n    \"appointment_id\": 701,\n    \"session_id\": \"VS_701_001\",\n    \"video_status\": \"rejected\"\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "18. Patient Join Video Call (Get Provider Room & Patient Token)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/patient/appointments/{{appointmentBookingId}}/video/join",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "patient",
+                "appointments",
+                "{{appointmentBookingId}}",
+                "video",
+                "join"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "name": "18. Patient Join Video Call (Get Provider Room & Patient Token) — Success (200)",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{accessToken}}"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/patient/appointments/{{appointmentBookingId}}/video/join",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "patient",
+                    "appointments",
+                    "{{appointmentBookingId}}",
+                    "video",
+                    "join"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"success\": true,\n  \"message\": \"Video session ready\",\n  \"data\": {\n    \"appointment_id\": 701,\n    \"session_id\": \"VS_701_001\",\n    \"provider\": \"zegocloud\",\n    \"room_id\": \"hosp_1_appt_701_a1b2c3d4\",\n    \"user_id\": \"patient_140\",\n    \"user_name\": \"bg\",\n    \"role\": \"patient\",\n    \"video_status\": \"ongoing\",\n    \"can_join\": true,\n    \"connection\": {\n      \"app_id\": 1234567890,\n      \"room_id\": \"hosp_1_appt_701_a1b2c3d4\",\n      \"user_id\": \"patient_140\",\n      \"user_name\": \"bg\",\n      \"token\": \"04AAAAAGxxxx_SERVER_GENERATED_TOKEN\"\n    },\n    \"token_expires_at\": \"2026-12-20T12:30:00.000Z\"\n  }\n}"
+            }
+          ],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "try {",
+                  "  const j = pm.response.json();",
+                  "  if (j && j.data && j.data.session_id) pm.collectionVariables.set(\"videoSessionId\", j.data.session_id);",
+                  "} catch(e) {}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "19. Patient Rejoin Video Call After Disconnection",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/patient/appointments/{{appointmentBookingId}}/video/rejoin",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "patient",
+                "appointments",
+                "{{appointmentBookingId}}",
+                "video",
+                "rejoin"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "name": "19. Patient Rejoin Video Call After Disconnection — Success (200)",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{accessToken}}"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/patient/appointments/{{appointmentBookingId}}/video/rejoin",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "patient",
+                    "appointments",
+                    "{{appointmentBookingId}}",
+                    "video",
+                    "rejoin"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"success\": true,\n  \"message\": \"Video session ready\",\n  \"data\": {\n    \"appointment_id\": 701,\n    \"session_id\": \"VS_701_001\",\n    \"provider\": \"zegocloud\",\n    \"room_id\": \"hosp_1_appt_701_a1b2c3d4\",\n    \"user_id\": \"patient_140\",\n    \"user_name\": \"bg\",\n    \"role\": \"patient\",\n    \"video_status\": \"ongoing\",\n    \"can_join\": true,\n    \"connection\": {\n      \"app_id\": 1234567890,\n      \"room_id\": \"hosp_1_appt_701_a1b2c3d4\",\n      \"user_id\": \"patient_140\",\n      \"user_name\": \"bg\",\n      \"token\": \"04AAAAAGyyyy_FRESH_RECONNECT_TOKEN\"\n    },\n    \"token_expires_at\": \"2026-12-20T12:45:00.000Z\"\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "20. Patient Refresh Video Auth Token",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/patient/appointments/{{appointmentBookingId}}/video/token/refresh",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "patient",
+                "appointments",
+                "{{appointmentBookingId}}",
+                "video",
+                "token",
+                "refresh"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "name": "20. Patient Refresh Video Auth Token — Success (200)",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{accessToken}}"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/patient/appointments/{{appointmentBookingId}}/video/token/refresh",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "patient",
+                    "appointments",
+                    "{{appointmentBookingId}}",
+                    "video",
+                    "token",
+                    "refresh"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"success\": true,\n  \"message\": \"Video session ready\",\n  \"data\": {\n    \"appointment_id\": 701,\n    \"session_id\": \"VS_701_001\",\n    \"provider\": \"zegocloud\",\n    \"room_id\": \"hosp_1_appt_701_a1b2c3d4\",\n    \"user_id\": \"patient_140\",\n    \"user_name\": \"bg\",\n    \"role\": \"patient\",\n    \"video_status\": \"ongoing\",\n    \"can_join\": true,\n    \"connection\": {\n      \"app_id\": 1234567890,\n      \"room_id\": \"hosp_1_appt_701_a1b2c3d4\",\n      \"user_id\": \"patient_140\",\n      \"user_name\": \"bg\",\n      \"token\": \"04AAAAAGzzzz_REFRESHED_TOKEN\"\n    },\n    \"token_expires_at\": \"2026-12-20T13:00:00.000Z\"\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "21. Patient Leave Video Call Temporarily (Session Continues)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/patient/appointments/{{appointmentBookingId}}/video/leave",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "patient",
+                "appointments",
+                "{{appointmentBookingId}}",
+                "video",
+                "leave"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "name": "21. Patient Leave Video Call Temporarily (Session Continues) — Success (200)",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{accessToken}}"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/patient/appointments/{{appointmentBookingId}}/video/leave",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "patient",
+                    "appointments",
+                    "{{appointmentBookingId}}",
+                    "video",
+                    "leave"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"success\": true,\n  \"message\": \"Left video call temporarily. You can rejoin while the consultation is active.\",\n  \"data\": {\n    \"appointment_id\": 701,\n    \"session_id\": \"VS_701_001\",\n    \"video_status\": \"disconnected\"\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "22. Stream Patient Video Call Events (SSE Real-Time)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/patient/appointments/{{appointmentBookingId}}/video/events",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "patient",
+                "appointments",
+                "{{appointmentBookingId}}",
+                "video",
+                "events"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "23. Patient Video Call History",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/patient/video-history?limit=50",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "patient",
+                "video-history"
+              ],
+              "query": [
+                {
+                  "key": "limit",
+                  "value": "50"
+                }
+              ]
+            }
+          },
+          "response": [
+            {
+              "name": "23. Patient Video Call History — Success (200)",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{accessToken}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/patient/video-history?limit=50",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "patient",
+                    "video-history"
+                  ],
+                  "query": [
+                    {
+                      "key": "limit",
+                      "value": "50"
+                    }
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"success\": true,\n  \"count\": 1,\n  \"sessions\": [\n    {\n      \"session_id\": \"VS_701_001\",\n      \"appointment_id\": 701,\n      \"hospital_id\": 1,\n      \"doctor_id\": 10155,\n      \"patient_id\": 140,\n      \"provider\": \"zegocloud\",\n      \"room_id\": \"hosp_1_appt_701_a1b2c3d4\",\n      \"status\": \"completed\",\n      \"doctor_joined\": true,\n      \"patient_joined\": true,\n      \"started_at\": \"2026-12-20T10:28:00.000Z\",\n      \"connected_at\": \"2026-12-20T10:29:15.000Z\",\n      \"ended_at\": \"2026-12-20T10:44:15.000Z\",\n      \"duration_seconds\": 900,\n      \"end_reason\": \"ended_by_doctor\"\n    }\n  ]\n}"
+            }
+          ]
+        },
+        {
+          "name": "24. Get Structured Prescription by ID",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/patient/prescriptions/{{prescriptionId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "patient",
+                "prescriptions",
+                "{{prescriptionId}}"
+              ]
+            }
+          },
+          "response": [
+            {
+              "name": "24. Get Structured Prescription by ID — Success (200)",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{accessToken}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/patient/prescriptions/{{prescriptionId}}",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "patient",
+                    "prescriptions",
+                    "{{prescriptionId}}"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"success\": true,\n  \"prescription\": {\n    \"id\": 1,\n    \"appointment_id\": 701,\n    \"hospital_id\": 1,\n    \"doctor_id\": 10155,\n    \"patient_id\": 140,\n    \"diagnosis\": \"Acute viral upper respiratory infection\",\n    \"consultation_notes\": \"Mild throat congestion, vitals stable.\",\n    \"follow_up_date\": \"2026-12-27\",\n    \"medicines\": [\n      {\n        \"name\": \"Paracetamol 650mg\",\n        \"dosage\": \"1 tablet\",\n        \"frequency\": \"SOS (max 3 times/day)\",\n        \"duration\": \"3 days\",\n        \"instructions\": \"Take after food for fever > 100F\"\n      },\n      {\n        \"name\": \"Cetirizine 10mg\",\n        \"dosage\": \"1 tablet\",\n        \"frequency\": \"Once daily at night\",\n        \"duration\": \"5 days\",\n        \"instructions\": \"After dinner\"\n      }\n    ],\n    \"advice\": \"Drink warm water, take steam inhalation twice daily.\",\n    \"pdf_url\": \"/api/v1/patient/prescriptions/1/download\",\n    \"doctor_name\": \"Dr. Rahul Sharma\",\n    \"patient_name\": \"bg\"\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "25. Download Official Prescription PDF",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/patient/prescriptions/{{prescriptionId}}/download",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "patient",
+                "prescriptions",
+                "{{prescriptionId}}",
+                "download"
+              ]
+            }
+          },
+          "response": []
         }
       ]
     },
@@ -6006,6 +6984,158 @@
               "body": "{\n  \"success\": true,\n  \"razorpay_key\": \"rzp_test_ShCsZlBHwUMcF0\",\n  \"key_id\": \"rzp_test_ShCsZlBHwUMcF0\",\n  \"hospital_id\": 1,\n  \"data\": {\n    \"id\": 1,\n    \"hospital_id\": 1,\n    \"razorpay_key\": \"rzp_test_ShCsZlBHwUMcF0\"\n  }\n}"
             }
           ]
+        },
+        {
+          "name": "9. Register Patient Device & FCM Token (Multi-Device)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/patient/devices/register",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "patient",
+                "devices",
+                "register"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"device_id\": \"{{deviceId}}\",\n  \"fcm_token\": \"fcm_patient_token_example_xyz\",\n  \"platform\": \"android\",\n  \"app_version\": \"2.4.0\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "name": "9. Register Patient Device & FCM Token (Multi-Device) — Success (200)",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{accessToken}}"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/patient/devices/register",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "patient",
+                    "devices",
+                    "register"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"device_id\": \"{{deviceId}}\",\n  \"fcm_token\": \"fcm_patient_token_example_xyz\",\n  \"platform\": \"android\",\n  \"app_version\": \"2.4.0\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"success\": true,\n  \"message\": \"Patient device registered\",\n  \"device_id\": \"flutter-device-001\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "10. Unregister Patient Device Token (Logout)",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/patient/devices/{{deviceId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "patient",
+                "devices",
+                "{{deviceId}}"
+              ]
+            }
+          },
+          "response": [
+            {
+              "name": "10. Unregister Patient Device Token (Logout) — Success (200)",
+              "originalRequest": {
+                "method": "DELETE",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{accessToken}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/patient/devices/{{deviceId}}",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "patient",
+                    "devices",
+                    "{{deviceId}}"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"success\": true,\n  \"message\": \"Patient device unregistered\",\n  \"device_id\": \"flutter-device-001\"\n}"
+            }
+          ]
         }
       ]
     },
@@ -6695,6 +7825,1472 @@
               "body": "{\n  \"success\": true,\n  \"message\": \"Prescription saved\"\n}"
             }
           ]
+        },
+        {
+          "name": "9. Get Doctor Video Settings (Active Provider)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{doctorToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/doctor/video-settings",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "doctor",
+                "video-settings"
+              ]
+            }
+          },
+          "response": [
+            {
+              "name": "9. Get Doctor Video Settings (Active Provider) — Success (200)",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{doctorToken}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/doctor/video-settings",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "doctor",
+                    "video-settings"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"success\": true,\n  \"data\": {\n    \"enabled\": true,\n    \"default_provider\": \"zegocloud\",\n    \"fallback_provider\": \"100ms\",\n    \"max_call_duration_minutes\": 30,\n    \"join_before_minutes\": 5,\n    \"waiting_timeout_seconds\": 120,\n    \"recording_enabled\": false,\n    \"enabled_providers\": [\n      \"zegocloud\",\n      \"100ms\",\n      \"jitsi\"\n    ]\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "10. Register Doctor Device & FCM Token",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{doctorToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/doctor/devices/register",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "doctor",
+                "devices",
+                "register"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"device_id\": \"doctor-android-01\",\n  \"fcm_token\": \"fcm_doctor_token_example_abc\",\n  \"platform\": \"android\",\n  \"app_version\": \"2.1.0\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "name": "10. Register Doctor Device & FCM Token — Success (200)",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{doctorToken}}"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/doctor/devices/register",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "doctor",
+                    "devices",
+                    "register"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"device_id\": \"doctor-android-01\",\n  \"fcm_token\": \"fcm_doctor_token_example_abc\",\n  \"platform\": \"android\",\n  \"app_version\": \"2.1.0\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"success\": true,\n  \"message\": \"Doctor device registered\",\n  \"device_id\": \"doctor-android-01\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "11. Unregister Doctor Device Token (Logout)",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{doctorToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/doctor/devices/doctor-android-01",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "doctor",
+                "devices",
+                "doctor-android-01"
+              ]
+            }
+          },
+          "response": [
+            {
+              "name": "11. Unregister Doctor Device Token (Logout) — Success (200)",
+              "originalRequest": {
+                "method": "DELETE",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{doctorToken}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/doctor/devices/doctor-android-01",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "doctor",
+                    "devices",
+                    "doctor-android-01"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"success\": true,\n  \"message\": \"Doctor device unregistered\",\n  \"device_id\": \"doctor-android-01\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "12. Doctor Check Video Session Status",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{doctorToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/doctor/appointments/{{appointmentBookingId}}/video/status",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "doctor",
+                "appointments",
+                "{{appointmentBookingId}}",
+                "video",
+                "status"
+              ]
+            }
+          },
+          "response": [
+            {
+              "name": "12. Doctor Check Video Session Status — Success (200)",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{doctorToken}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/doctor/appointments/{{appointmentBookingId}}/video/status",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "doctor",
+                    "appointments",
+                    "{{appointmentBookingId}}",
+                    "video",
+                    "status"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"success\": true,\n  \"data\": {\n    \"appointment_id\": 701,\n    \"session_id\": \"VS_701_001\",\n    \"provider\": \"zegocloud\",\n    \"room_id\": \"hosp_1_appt_701_a1b2c3d4\",\n    \"video_status\": \"started\",\n    \"doctor_joined\": true,\n    \"patient_joined\": false,\n    \"can_join\": true,\n    \"started_at\": \"2026-12-20T10:28:00.000Z\",\n    \"ended_at\": null,\n    \"duration_seconds\": 0\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "13. Doctor Start Video Consultation (Creates Room & Pushes Incoming Call)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{doctorToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/doctor/appointments/{{appointmentBookingId}}/video/start",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "doctor",
+                "appointments",
+                "{{appointmentBookingId}}",
+                "video",
+                "start"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "name": "13. Doctor Start Video Consultation (Creates Room & Pushes Incoming Call) — Success (200)",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{doctorToken}}"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/doctor/appointments/{{appointmentBookingId}}/video/start",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "doctor",
+                    "appointments",
+                    "{{appointmentBookingId}}",
+                    "video",
+                    "start"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"success\": true,\n  \"message\": \"Video session started\",\n  \"data\": {\n    \"appointment_id\": 701,\n    \"session_id\": \"VS_701_001\",\n    \"provider\": \"zegocloud\",\n    \"room_id\": \"hosp_1_appt_701_a1b2c3d4\",\n    \"user_id\": \"doctor_10155\",\n    \"user_name\": \"Dr. Rahul Sharma\",\n    \"role\": \"doctor\",\n    \"video_status\": \"started\",\n    \"can_join\": true,\n    \"connection\": {\n      \"app_id\": 1234567890,\n      \"room_id\": \"hosp_1_appt_701_a1b2c3d4\",\n      \"user_id\": \"doctor_10155\",\n      \"user_name\": \"Dr. Rahul Sharma\",\n      \"token\": \"04AAAAAG_DOCTOR_TOKEN\"\n    },\n    \"token_expires_at\": \"2026-12-20T12:30:00.000Z\"\n  }\n}"
+            }
+          ],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "try {",
+                  "  const j = pm.response.json();",
+                  "  if (j && j.data && j.data.session_id) pm.collectionVariables.set(\"videoSessionId\", j.data.session_id);",
+                  "} catch(e) {}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "14. Doctor Join Video Consultation",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{doctorToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/doctor/appointments/{{appointmentBookingId}}/video/join",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "doctor",
+                "appointments",
+                "{{appointmentBookingId}}",
+                "video",
+                "join"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "name": "14. Doctor Join Video Consultation — Success (200)",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{doctorToken}}"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/doctor/appointments/{{appointmentBookingId}}/video/join",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "doctor",
+                    "appointments",
+                    "{{appointmentBookingId}}",
+                    "video",
+                    "join"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"success\": true,\n  \"message\": \"Video session ready\",\n  \"data\": {\n    \"appointment_id\": 701,\n    \"session_id\": \"VS_701_001\",\n    \"provider\": \"zegocloud\",\n    \"room_id\": \"hosp_1_appt_701_a1b2c3d4\",\n    \"user_id\": \"doctor_10155\",\n    \"user_name\": \"Dr. Rahul Sharma\",\n    \"role\": \"doctor\",\n    \"video_status\": \"ongoing\",\n    \"can_join\": true,\n    \"connection\": {\n      \"app_id\": 1234567890,\n      \"room_id\": \"hosp_1_appt_701_a1b2c3d4\",\n      \"user_id\": \"doctor_10155\",\n      \"user_name\": \"Dr. Rahul Sharma\",\n      \"token\": \"04AAAAAG_DOCTOR_JOIN_TOKEN\"\n    },\n    \"token_expires_at\": \"2026-12-20T12:30:00.000Z\"\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "15. Doctor Rejoin Video Consultation After Disconnect",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{doctorToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/doctor/appointments/{{appointmentBookingId}}/video/rejoin",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "doctor",
+                "appointments",
+                "{{appointmentBookingId}}",
+                "video",
+                "rejoin"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "name": "15. Doctor Rejoin Video Consultation After Disconnect — Success (200)",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{doctorToken}}"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/doctor/appointments/{{appointmentBookingId}}/video/rejoin",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "doctor",
+                    "appointments",
+                    "{{appointmentBookingId}}",
+                    "video",
+                    "rejoin"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"success\": true,\n  \"message\": \"Video session ready\",\n  \"data\": {\n    \"appointment_id\": 701,\n    \"session_id\": \"VS_701_001\",\n    \"provider\": \"zegocloud\",\n    \"room_id\": \"hosp_1_appt_701_a1b2c3d4\",\n    \"user_id\": \"doctor_10155\",\n    \"user_name\": \"Dr. Rahul Sharma\",\n    \"role\": \"doctor\",\n    \"video_status\": \"ongoing\",\n    \"can_join\": true,\n    \"connection\": {\n      \"app_id\": 1234567890,\n      \"room_id\": \"hosp_1_appt_701_a1b2c3d4\",\n      \"user_id\": \"doctor_10155\",\n      \"user_name\": \"Dr. Rahul Sharma\",\n      \"token\": \"04AAAAAG_DOCTOR_REJOIN_TOKEN\"\n    },\n    \"token_expires_at\": \"2026-12-20T12:45:00.000Z\"\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "16. Doctor Refresh Short-Lived Video Token",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{doctorToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/doctor/appointments/{{appointmentBookingId}}/video/token/refresh",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "doctor",
+                "appointments",
+                "{{appointmentBookingId}}",
+                "video",
+                "token",
+                "refresh"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "17. Doctor Leave Video Call Temporarily",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{doctorToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/doctor/appointments/{{appointmentBookingId}}/video/leave",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "doctor",
+                "appointments",
+                "{{appointmentBookingId}}",
+                "video",
+                "leave"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "name": "17. Doctor Leave Video Call Temporarily — Success (200)",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{doctorToken}}"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/doctor/appointments/{{appointmentBookingId}}/video/leave",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "doctor",
+                    "appointments",
+                    "{{appointmentBookingId}}",
+                    "video",
+                    "leave"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"success\": true,\n  \"message\": \"Left video call temporarily. You can rejoin while the consultation is active.\",\n  \"data\": {\n    \"appointment_id\": 701,\n    \"session_id\": \"VS_701_001\",\n    \"video_status\": \"disconnected\"\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "18. Doctor End Video Consultation (Calculates Duration & Completes)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{doctorToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/doctor/appointments/{{appointmentBookingId}}/video/end",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "doctor",
+                "appointments",
+                "{{appointmentBookingId}}",
+                "video",
+                "end"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"end_reason\": \"ended_by_doctor\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "name": "18. Doctor End Video Consultation (Calculates Duration & Completes) — Success (200)",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{doctorToken}}"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/doctor/appointments/{{appointmentBookingId}}/video/end",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "doctor",
+                    "appointments",
+                    "{{appointmentBookingId}}",
+                    "video",
+                    "end"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"end_reason\": \"ended_by_doctor\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"success\": true,\n  \"message\": \"Video consultation completed\",\n  \"data\": {\n    \"appointment_id\": 701,\n    \"session_id\": \"VS_701_001\",\n    \"video_status\": \"completed\",\n    \"duration_seconds\": 900,\n    \"ended_at\": \"2026-12-20T10:44:15.000Z\"\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "19. Stream Doctor Video Call Events (SSE Real-Time)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{doctorToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/doctor/appointments/{{appointmentBookingId}}/video/events",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "doctor",
+                "appointments",
+                "{{appointmentBookingId}}",
+                "video",
+                "events"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "20. Doctor Video Call History",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{doctorToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/doctor/video-history?limit=50",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "doctor",
+                "video-history"
+              ],
+              "query": [
+                {
+                  "key": "limit",
+                  "value": "50"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "21. Add Structured Prescription & Notes (Doctor)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{doctorToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/doctor/appointments/{{appointmentBookingId}}/prescription",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "doctor",
+                "appointments",
+                "{{appointmentBookingId}}",
+                "prescription"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"diagnosis\": \"Acute viral upper respiratory infection\",\n  \"consultation_notes\": \"Throat slightly congested, no wheezing, vitals normal.\",\n  \"follow_up_date\": \"2026-12-27\",\n  \"medicines\": [\n    {\n      \"name\": \"Paracetamol 650mg\",\n      \"dosage\": \"1 tablet\",\n      \"frequency\": \"SOS (max 3/day)\",\n      \"duration\": \"3 days\",\n      \"instructions\": \"After food if fever > 100F\"\n    },\n    {\n      \"name\": \"Cetirizine 10mg\",\n      \"dosage\": \"1 tablet\",\n      \"frequency\": \"Once daily at night\",\n      \"duration\": \"5 days\",\n      \"instructions\": \"After dinner\"\n    }\n  ],\n  \"advice\": \"Hydrate well and take steam inhalation twice a day.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "name": "21. Add Structured Prescription & Notes (Doctor) — Success (200)",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{doctorToken}}"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/doctor/appointments/{{appointmentBookingId}}/prescription",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "doctor",
+                    "appointments",
+                    "{{appointmentBookingId}}",
+                    "prescription"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"diagnosis\": \"Acute viral upper respiratory infection\",\n  \"consultation_notes\": \"Throat slightly congested, no wheezing, vitals normal.\",\n  \"follow_up_date\": \"2026-12-27\",\n  \"medicines\": [\n    {\n      \"name\": \"Paracetamol 650mg\",\n      \"dosage\": \"1 tablet\",\n      \"frequency\": \"SOS (max 3/day)\",\n      \"duration\": \"3 days\",\n      \"instructions\": \"After food if fever > 100F\"\n    },\n    {\n      \"name\": \"Cetirizine 10mg\",\n      \"dosage\": \"1 tablet\",\n      \"frequency\": \"Once daily at night\",\n      \"duration\": \"5 days\",\n      \"instructions\": \"After dinner\"\n    }\n  ],\n  \"advice\": \"Hydrate well and take steam inhalation twice a day.\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"success\": true,\n  \"message\": \"Prescription saved and patient notified\",\n  \"prescription\": {\n    \"id\": 1,\n    \"appointment_id\": 701,\n    \"diagnosis\": \"Acute viral upper respiratory infection\",\n    \"consultation_notes\": \"Throat slightly congested, no wheezing, vitals normal.\",\n    \"follow_up_date\": \"2026-12-27\",\n    \"medicines\": [\n      {\n        \"name\": \"Paracetamol 650mg\",\n        \"dosage\": \"1 tablet\",\n        \"frequency\": \"SOS (max 3/day)\",\n        \"duration\": \"3 days\",\n        \"instructions\": \"After food if fever > 100F\"\n      }\n    ],\n    \"advice\": \"Hydrate well and take steam inhalation twice a day.\",\n    \"pdf_url\": \"/api/v1/patient/prescriptions/1/download\"\n  }\n}"
+            }
+          ],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "try {",
+                  "  const j = pm.response.json();",
+                  "  if (j && j.prescription && j.prescription.id) pm.collectionVariables.set(\"prescriptionId\", String(j.prescription.id));",
+                  "} catch(e) {}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "22. Get Appointment Structured Prescription (Doctor)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{doctorToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/doctor/appointments/{{appointmentBookingId}}/prescription",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "doctor",
+                "appointments",
+                "{{appointmentBookingId}}",
+                "prescription"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "23. Update Structured Prescription by ID",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{doctorToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/doctor/prescriptions/{{prescriptionId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "doctor",
+                "prescriptions",
+                "{{prescriptionId}}"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"diagnosis\": \"Acute viral URI (Updated)\",\n  \"advice\": \"Rest + warm saline gargles 3 times daily.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "13 - Admin Video Consultation Control (Hospital Panel)",
+      "description": "Requires an authenticated Hospital Admin browser session cookie (`session`). Configure dynamic provider (`zegocloud`, `100ms`, `jitsi`), test credentials, monitor active sessions, logs & analytics.",
+      "item": [
+        {
+          "name": "1. Get Admin Video Policy Settings",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/admin/video-settings",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "admin",
+                "video-settings"
+              ]
+            }
+          },
+          "response": [
+            {
+              "name": "1. Get Admin Video Policy Settings — Success (200)",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/admin/video-settings",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "admin",
+                    "video-settings"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"success\": true,\n  \"data\": {\n    \"hospital_id\": 1,\n    \"enabled\": true,\n    \"default_provider\": \"zegocloud\",\n    \"fallback_provider\": \"100ms\",\n    \"max_call_duration_minutes\": 30,\n    \"join_before_minutes\": 5,\n    \"waiting_timeout_seconds\": 120,\n    \"recording_enabled\": false\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "2. Update Admin Video Policy & Switch Active Provider",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/admin/video-settings",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "admin",
+                "video-settings"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"enabled\": true,\n  \"default_provider\": \"zegocloud\",\n  \"fallback_provider\": \"100ms\",\n  \"max_call_duration_minutes\": 30,\n  \"join_before_minutes\": 5,\n  \"waiting_timeout_seconds\": 120,\n  \"recording_enabled\": false\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "name": "2. Update Admin Video Policy & Switch Active Provider — Success (200)",
+              "originalRequest": {
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/admin/video-settings",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "admin",
+                    "video-settings"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"enabled\": true,\n  \"default_provider\": \"zegocloud\",\n  \"fallback_provider\": \"100ms\",\n  \"max_call_duration_minutes\": 30,\n  \"join_before_minutes\": 5,\n  \"waiting_timeout_seconds\": 120,\n  \"recording_enabled\": false\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"success\": true,\n  \"message\": \"Video consultation settings updated (applies to new sessions immediately)\",\n  \"data\": {\n    \"hospital_id\": 1,\n    \"enabled\": true,\n    \"default_provider\": \"zegocloud\",\n    \"fallback_provider\": \"100ms\",\n    \"max_call_duration_minutes\": 30,\n    \"join_before_minutes\": 5,\n    \"waiting_timeout_seconds\": 120,\n    \"recording_enabled\": false\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "3. List All Video Providers (Secrets Masked)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/admin/video-providers",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "admin",
+                "video-providers"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "4. Configure Provider Credentials (ZEGOCLOUD / 100ms / Jitsi)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/admin/video-providers/{{videoProvider}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "admin",
+                "video-providers",
+                "{{videoProvider}}"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"enabled\": true,\n  \"config\": {\n    \"appId\": \"1234567890\",\n    \"serverSecret\": \"32char_or_hex_zego_server_secret_here\"\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "5. Test Video Provider Connectivity",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/admin/video-providers/{{videoProvider}}/test",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "admin",
+                "video-providers",
+                "{{videoProvider}}",
+                "test"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "6. List Active & Past Video Sessions",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/admin/video-sessions?status=all&limit=50",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "admin",
+                "video-sessions"
+              ],
+              "query": [
+                {
+                  "key": "status",
+                  "value": "all"
+                },
+                {
+                  "key": "limit",
+                  "value": "50"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "7. Get Single Video Session Detail & Participant History",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/admin/video-sessions/{{videoSessionId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "admin",
+                "video-sessions",
+                "{{videoSessionId}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "8. Get Video Call Event & Audit Logs",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/admin/video-logs?limit=100",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "admin",
+                "video-logs"
+              ],
+              "query": [
+                {
+                  "key": "limit",
+                  "value": "100"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "9. Get Provider-Wise Video Analytics",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/admin/video-analytics",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "admin",
+                "video-analytics"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "14 - Video Provider Webhooks (Jitsi / 100ms / ZEGOCLOUD)",
+      "description": "Idempotent server-to-server webhook receivers updating room lifecycle & call logs.",
+      "item": [
+        {
+          "name": "1. ZEGOCLOUD Webhook Receiver",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/webhooks/video/zegocloud",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "webhooks",
+                "video",
+                "zegocloud"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"event_id\": \"zego_evt_1001\",\n  \"event\": \"room_closed\",\n  \"room_id\": \"hosp_1_appt_701_a1b2c3d4\",\n  \"duration_seconds\": 900\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "2. 100ms Webhook Receiver",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/webhooks/video/100ms",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "webhooks",
+                "video",
+                "100ms"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"id\": \"hms_evt_1001\",\n  \"type\": \"session.open.success\",\n  \"data\": {\n    \"room_id\": \"hosp_1_appt_701_a1b2c3d4\"\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "3. Jitsi Webhook Receiver",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/webhooks/video/jitsi",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "webhooks",
+                "video",
+                "jitsi"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"id\": \"jitsi_evt_1001\",\n  \"eventType\": \"PARTICIPANT_JOINED\",\n  \"fqn\": \"hosp_1_appt_701_a1b2c3d4\",\n  \"role\": \"patient\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
         }
       ]
     }

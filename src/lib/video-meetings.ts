@@ -7,6 +7,7 @@ import { getProviderUsage, providerInCooldown, recordMeetingCreated } from '@/li
 import type { ResolvedVideoProvider } from '@/lib/video-providers'
 import { env } from '@/lib/env'
 import { RtcRole, RtcTokenBuilder } from 'agora-token'
+import { generateZegoToken04 } from '@/lib/zego-token'
 
 /**
  * Automatic video-meeting orchestration.
@@ -247,9 +248,45 @@ async function createAgora(
 async function createZego(
   provider: ResolvedVideoProvider,
   hospitalId: number,
-  appointmentId: number
+  appointmentId: number,
+  appointment?: AppointmentRow
 ): Promise<MeetingJoinPayload> {
-  throw new Error('ZegoCloud in-app call screen is not enabled in this app build')
+  const appId = Number(provider.config.appId)
+  const serverSecret = (provider.config.serverSecret || '').trim()
+  if (!Number.isInteger(appId) || appId <= 0 || serverSecret.length !== 32) {
+    throw new Error('ZegoCloud requires a valid numeric App ID and 32-character Server Secret')
+  }
+  const roomId = `zego_${hospitalId}_${appointmentId}_${randomBytes(3).toString('hex')}`
+  const ttlSeconds = 3 * 60 * 60
+  const expiresAt = new Date(Date.now() + ttlSeconds * 1000).toISOString()
+  const patientUserId = `patient_${appointment?.patient_id ?? appointmentId}`
+  const doctorUserId = `doctor_${appointmentId}`
+
+  const token = generateZegoToken04({
+    appId,
+    userId: patientUserId,
+    serverSecret,
+    effectiveTimeInSeconds: ttlSeconds,
+    roomId,
+  })
+  const doctorToken = generateZegoToken04({
+    appId,
+    userId: doctorUserId,
+    serverSecret,
+    effectiveTimeInSeconds: ttlSeconds,
+    roomId,
+  })
+
+  return {
+    provider: 'zego',
+    mode: 'sdk',
+    room: roomId,
+    channel: roomId,
+    appId: String(appId),
+    token,
+    doctorToken,
+    expiresAt,
+  }
 }
 
 /**
@@ -383,7 +420,7 @@ async function createWithProvider(
     case 'agora':
       return createAgora(provider, appointment)
     case 'zego':
-      return createZego(provider, appointment.hospital_id, appointment.id)
+      return createZego(provider, appointment.hospital_id, appointment.id, appointment)
     case 'hundredms':
       return createHundredMs(provider, appointment.hospital_id, appointment.id, appointment)
     default:
@@ -399,9 +436,8 @@ export function patientMeetingPayload(payload: MeetingJoinPayload): MeetingJoinP
 
 /** Staff/doctor view: Agora uses the doctor UID/token and web call URL. */
 export function doctorMeetingPayload(payload: MeetingJoinPayload): MeetingJoinPayload {
-  // Agora exposes a separate UID + web panel; 100ms only swaps the auth token
-  // (the same room is used for both roles).
-  if (payload.provider !== 'agora' && payload.provider !== 'hundredms') return payload
+  // Agora, 100ms, and ZegoCloud swap the participant token while sharing the room.
+  if (payload.provider !== 'agora' && payload.provider !== 'hundredms' && payload.provider !== 'zego') return payload
   return {
     ...payload,
     uid: payload.doctorUid ?? payload.uid,

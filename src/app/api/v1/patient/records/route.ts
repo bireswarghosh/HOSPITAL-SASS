@@ -2,8 +2,7 @@ import { NextResponse, type NextRequest } from 'next/server'
 import { prisma } from '@/lib/prisma'
 import { getPatientSession } from '@/lib/patient-session'
 import { resolveCatalogHospital } from '@/lib/patient-auth'
-import { patientMeetingPayload } from '@/lib/video-meetings'
-import type { MeetingJoinPayload } from '@/lib/video-meetings'
+import { ensureVideoTables, getHospitalVideoSettings, toPublicProviderName } from '@/lib/video-service'
 
 export const dynamic = 'force-dynamic'
 
@@ -182,8 +181,8 @@ export async function GET(request: NextRequest) {
           include: { doctormaster: { select: { Doctor: true } } },
           orderBy: { id: 'desc' },
         })
-        // The generated Prisma client predates the video meeting columns, so
-        // read them with a narrow raw query and attach them per appointment.
+        await ensureVideoTables()
+        const videoPolicy = hospitalId != null ? await getHospitalVideoSettings(hospitalId).catch(() => null) : null
         const ids = rows.map((a) => a.id)
         const meetings = ids.length
           ? await prisma.$queryRawUnsafe<
@@ -191,10 +190,9 @@ export async function GET(request: NextRequest) {
                 id: number
                 video_provider: string | null
                 video_call_link: string | null
-                video_join_payload: unknown
               }>
             >(
-              `SELECT id, video_provider, video_call_link, video_join_payload
+              `SELECT id, video_provider, video_call_link
                FROM appointment_booking_app_appointments
                WHERE patient_id = $1 AND id = ANY($2::int[])`,
               patientId,
@@ -203,11 +201,77 @@ export async function GET(request: NextRequest) {
           : []
         const meetingById = new Map(meetings.map((m) => [m.id, m]))
 
+        const sessions = ids.length
+          ? await prisma.$queryRawUnsafe<
+              Array<{
+                appointment_id: number
+                session_id: string
+                provider: string
+                room_id: string
+                status: string
+                doctor_joined: boolean
+                patient_joined: boolean
+                started_at: Date | null
+                ended_at: Date | null
+                duration_seconds: number
+              }>
+            >(
+              `SELECT DISTINCT ON (appointment_id)
+                      appointment_id, session_id, provider, room_id, status,
+                      doctor_joined, patient_joined, started_at, ended_at, duration_seconds
+                 FROM video_sessions
+                WHERE patient_id = $1 AND appointment_id = ANY($2::int[])
+                ORDER BY appointment_id, id DESC`,
+              patientId,
+              ids
+            ).catch(() => [])
+          : []
+        const sessionByApptId = new Map(sessions.map((s) => [s.appointment_id, s]))
+
+        const rxRows = ids.length
+          ? await prisma.$queryRawUnsafe<Array<{ id: number; appointment_id: number; pdf_url: string | null }>>(
+              `SELECT id, appointment_id, pdf_url
+                 FROM doctor_prescriptions
+                WHERE patient_id = $1 AND appointment_id = ANY($2::int[])`,
+              patientId,
+              ids
+            ).catch(() => [])
+          : []
+        const rxByApptId = new Map(rxRows.map((p) => [p.appointment_id, p]))
+
+        const JOINABLE_STATUSES = new Set([
+          'scheduled',
+          'waiting',
+          'ringing',
+          'accepted',
+          'started',
+          'ongoing',
+          'disconnected',
+          'reconnecting',
+        ])
+
         const shaped = rows.map((a) => {
           const meeting = meetingById.get(a.id)
-          const active = !['cancelled', 'canceled', 'rejected'].includes(
+          const vs = sessionByApptId.get(a.id)
+          const rx = rxByApptId.get(a.id)
+          const active = !['cancelled', 'canceled', 'rejected', 'completed'].includes(
             String(a.status ?? '').toLowerCase()
           )
+          const typeStr = String(a.appointment_type ?? '').toLowerCase()
+          const isVideoType = typeStr.includes('video') || typeStr.includes('online')
+          const policyEnabled = videoPolicy ? videoPolicy.enabled : true
+          const effectiveProvider = vs?.provider
+            ? toPublicProviderName(vs.provider)
+            : meeting?.video_provider
+              ? toPublicProviderName(meeting.video_provider)
+              : isVideoType && policyEnabled && videoPolicy
+                ? toPublicProviderName(videoPolicy.default_provider)
+                : null
+          const vsStatus = vs?.status ?? (isVideoType ? 'scheduled' : null)
+          const canJoinVideo = Boolean(
+            active && isVideoType && policyEnabled && vs && JOINABLE_STATUSES.has(vs.status)
+          )
+          const hasRx = Boolean(rx || (a.prescription_by_doctor && a.prescription_by_doctor.trim()))
           return {
             id: a.id,
             patient_id: a.patient_id,
@@ -234,23 +298,29 @@ export async function GET(request: NextRequest) {
             hospital_id: a.hospital_id,
             createdAt: a.createdAt,
             prescription_by_doctor: a.prescription_by_doctor,
+            prescription_id: rx?.id ?? null,
+            prescription_available: hasRx,
             appointment_type: a.appointment_type,
-            video_provider: active ? meeting?.video_provider ?? null : null,
-            video_call_link:
-              active && meeting?.video_join_payload
-                ? meeting.video_call_link ?? null
-                : null,
-            video_join_payload:
-              active && meeting?.video_join_payload
-                ? patientMeetingPayload(meeting.video_join_payload as MeetingJoinPayload)
-                : null,
+            video_enabled: Boolean(isVideoType && policyEnabled),
+            video_provider: active || vs ? effectiveProvider : null,
+            video_session_id: vs?.session_id ?? null,
+            video_status: vsStatus,
+            video_call_link: effectiveProvider === 'jitsi' ? meeting?.video_call_link ?? null : null,
+            room_id: vs?.room_id ?? null,
+            canJoinVideo,
+            doctor_joined: Boolean(vs?.doctor_joined),
+            patient_joined: Boolean(vs?.patient_joined),
+            video_join_payload: null,
+            started_at: vs?.started_at ? vs.started_at.toISOString() : null,
+            ended_at: vs?.ended_at ? vs.ended_at.toISOString() : null,
+            duration_seconds: vs?.duration_seconds ?? 0,
           }
         })
         return NextResponse.json({
           success: true,
           tab,
           appointments:
-            tab === 'prescriptions' ? shaped.filter((a) => a.prescription_by_doctor?.trim()) : shaped,
+            tab === 'prescriptions' ? shaped.filter((a) => a.prescription_available) : shaped,
         })
       }
       case 'diagnostic': {

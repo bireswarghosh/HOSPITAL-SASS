@@ -151,9 +151,25 @@ export async function testVideoProvider(
     }
 
     if (providerKey === 'zego') {
+      const appId = Number(provider.config.appId)
+      const secret = (provider.config.serverSecret || '').trim()
+      if (!Number.isInteger(appId) || appId <= 0 || secret.length !== 32) {
+        return {
+          ok: false,
+          message: 'ZegoCloud requires a valid numeric App ID and a 32-character Server Secret.',
+        }
+      }
+      const { generateZegoToken04 } = await import('@/lib/zego-token')
+      generateZegoToken04({
+        appId,
+        userId: 'connection_test',
+        serverSecret: secret,
+        effectiveTimeInSeconds: 300,
+        roomId: 'connection_test_room',
+      })
       return {
-        ok: Boolean(provider.config.appId && provider.config.serverSecret),
-        message: 'ZegoCloud credentials are stored. Native call screen is enabled by the app build.',
+        ok: true,
+        message: 'ZegoCloud App ID and Server Secret are valid; Token04 generation succeeded.' + disabledNote,
       }
     }
 

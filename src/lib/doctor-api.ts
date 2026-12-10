@@ -1,6 +1,7 @@
 import 'server-only'
 
 import { prisma } from '@/lib/prisma'
+import { ensureVideoTables, getHospitalVideoSettings, toPublicProviderName } from '@/lib/video-service'
 
 export type DoctorAppointmentFilter = {
   scope?: 'all' | 'today' | 'upcoming' | 'past'
@@ -24,8 +25,20 @@ export type DoctorAppointment = {
   problem: string | null
   payment_method: string | null
   created_at: string | null
+  video_enabled: boolean
   video_provider: string | null
+  video_session_id: string | null
+  video_status: string | null
   video_call_link: string | null
+  room_id: string | null
+  canJoinVideo: boolean
+  doctor_joined: boolean
+  patient_joined: boolean
+  started_at: string | null
+  ended_at: string | null
+  duration_seconds: number
+  prescription_available: boolean
+  prescription_id: number | null
   has_meeting: boolean
 }
 
@@ -81,6 +94,8 @@ export async function listDoctorAppointments(
     take: Math.min(500, Math.max(1, filter.limit ?? 200)),
   })
 
+  await ensureVideoTables()
+  const videoPolicy = await getHospitalVideoSettings(hospitalId).catch(() => null)
   const ids = rows.map((r) => r.id)
   const meetings = ids.length
     ? await prisma.$queryRawUnsafe<
@@ -88,20 +103,75 @@ export async function listDoctorAppointments(
           id: number
           video_provider: string | null
           video_call_link: string | null
-          video_join_payload: unknown
         }>
       >(
-        `SELECT id, video_provider, video_call_link, video_join_payload
+        `SELECT id, video_provider, video_call_link
          FROM appointment_booking_app_appointments
          WHERE hospital_id = $1 AND id = ANY($2::int[])`,
         hospitalId,
         ids
-      )
+      ).catch(() => [])
     : []
   const meetingById = new Map(meetings.map((m) => [m.id, m]))
 
+  const sessions = ids.length
+    ? await prisma.$queryRawUnsafe<
+        Array<{
+          appointment_id: number
+          session_id: string
+          provider: string
+          room_id: string
+          status: string
+          doctor_joined: boolean
+          patient_joined: boolean
+          started_at: Date | null
+          ended_at: Date | null
+          duration_seconds: number
+        }>
+      >(
+        `SELECT DISTINCT ON (appointment_id)
+                appointment_id, session_id, provider, room_id, status,
+                doctor_joined, patient_joined, started_at, ended_at, duration_seconds
+           FROM video_sessions
+          WHERE hospital_id = $1 AND appointment_id = ANY($2::int[])
+          ORDER BY appointment_id, id DESC`,
+        hospitalId,
+        ids
+      ).catch(() => [])
+    : []
+  const sessionByApptId = new Map(sessions.map((s) => [s.appointment_id, s]))
+
+  const rxRows = ids.length
+    ? await prisma.$queryRawUnsafe<Array<{ id: number; appointment_id: number }>>(
+        `SELECT id, appointment_id
+           FROM doctor_prescriptions
+          WHERE hospital_id = $1 AND appointment_id = ANY($2::int[])`,
+        hospitalId,
+        ids
+      ).catch(() => [])
+    : []
+  const rxByApptId = new Map(rxRows.map((p) => [p.appointment_id, p]))
+
   return rows.map((r) => {
     const meeting = meetingById.get(r.id)
+    const vs = sessionByApptId.get(r.id)
+    const rx = rxByApptId.get(r.id)
+    const online = isOnlineType(r.appointment_type)
+    const policyEnabled = videoPolicy ? videoPolicy.enabled : true
+    const stLower = String(r.status ?? 'pending').toLowerCase()
+    const canJoin = Boolean(
+      online &&
+        policyEnabled &&
+        !['cancelled', 'canceled', 'rejected', 'completed'].includes(stLower) &&
+        (!vs || !['completed', 'cancelled', 'rejected'].includes(vs.status))
+    )
+    const effectiveProvider = vs?.provider
+      ? toPublicProviderName(vs.provider)
+      : meeting?.video_provider
+        ? toPublicProviderName(meeting.video_provider)
+        : online && policyEnabled && videoPolicy
+          ? toPublicProviderName(videoPolicy.default_provider)
+          : null
     return {
       id: r.id,
       patient_id: r.patient_id,
@@ -115,14 +185,26 @@ export async function listDoctorAppointments(
       date: dateOnly(r.date),
       time: r.time,
       appointment_type: r.appointment_type,
-      booking_type: isOnlineType(r.appointment_type) ? 'online' : 'offline',
-      status: String(r.status ?? 'pending').toLowerCase(),
+      booking_type: online ? 'online' : 'offline',
+      status: stLower,
       problem: r.problem,
       payment_method: r.payment_method,
       created_at: r.createdAt ? r.createdAt.toISOString() : null,
-      video_provider: meeting?.video_provider ?? null,
-      video_call_link: meeting?.video_call_link ?? null,
-      has_meeting: Boolean(meeting?.video_join_payload),
+      video_enabled: Boolean(online && policyEnabled),
+      video_provider: effectiveProvider,
+      video_session_id: vs?.session_id ?? null,
+      video_status: vs?.status ?? (online ? 'scheduled' : null),
+      video_call_link: effectiveProvider === 'jitsi' ? meeting?.video_call_link ?? null : null,
+      room_id: vs?.room_id ?? null,
+      canJoinVideo: canJoin,
+      doctor_joined: Boolean(vs?.doctor_joined),
+      patient_joined: Boolean(vs?.patient_joined),
+      started_at: vs?.started_at ? vs.started_at.toISOString() : null,
+      ended_at: vs?.ended_at ? vs.ended_at.toISOString() : null,
+      duration_seconds: vs?.duration_seconds ?? 0,
+      prescription_available: Boolean(rx || (r.prescription_by_doctor && r.prescription_by_doctor.trim())),
+      prescription_id: rx?.id ?? null,
+      has_meeting: Boolean(vs || meeting?.video_call_link),
     }
   })
 }

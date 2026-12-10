@@ -208,7 +208,16 @@ export type VideoProviderView = {
 }
 
 function parseConfig(raw: unknown): Record<string, unknown> {
-  if (!raw || typeof raw !== 'object') return {}
+  if (!raw) return {}
+  if (typeof raw === 'string') {
+    try {
+      const parsed = JSON.parse(raw)
+      return parsed && typeof parsed === 'object' ? (parsed as Record<string, unknown>) : {}
+    } catch {
+      return {}
+    }
+  }
+  if (typeof raw !== 'object') return {}
   return raw as Record<string, unknown>
 }
 
@@ -493,7 +502,7 @@ export async function saveHospitalVideoProvider(
     hospitalId,
     provider,
     input.enabled !== false,
-    input.priority == null ? null : Math.trunc(input.priority),
+    input.priority == null ? 100 : Math.trunc(input.priority),
     JSON.stringify(next),
     input.enabled !== false ? 'configured' : 'unconfigured'
   )
