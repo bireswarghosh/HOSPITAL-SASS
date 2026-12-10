@@ -20,7 +20,17 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ success: false, message: 'Invalid JSON body' }, { status: 400 })
   }
 
-  const email = typeof body.email === 'string' ? body.email.trim() : ''
+  const rawEmail =
+    typeof body.email === 'string'
+      ? body.email
+      : typeof body.identifier === 'string'
+        ? body.identifier
+        : typeof body.phone === 'string'
+          ? body.phone
+          : typeof body.mobileNo === 'string'
+            ? body.mobileNo
+            : ''
+  const email = rawEmail.trim()
   const password = typeof body.password === 'string' ? body.password : ''
   const hospitalCode =
     typeof body.hospital_code === 'string'
@@ -31,7 +41,7 @@ export async function POST(request: NextRequest) {
 
   if (!email || !password) {
     return NextResponse.json(
-      { success: false, message: 'Email and password are required' },
+      { success: false, message: 'Email or mobile number and password are required' },
       { status: 400 }
     )
   }

@@ -191,28 +191,31 @@ export async function POST(request: Request) {
 
   const email = blankToNull(body.Email)?.trim().toLowerCase() ?? null
   const password = typeof body.Password === 'string' ? body.Password : ''
-  if (email) {
-    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) {
-      return NextResponse.json({ success: false, message: 'Enter a valid doctor email' }, { status: 400 })
-    }
-    if (password.trim().length < 6) {
-      return NextResponse.json(
-        { success: false, message: 'Password must be at least 6 characters for app login' },
-        { status: 400 }
-      )
-    }
-    const duplicate = await prisma.$queryRawUnsafe<Array<{ DoctorId: number }>>(
-      `SELECT "DoctorId" FROM doctormaster
-       WHERE hospital_id = $1 AND lower("Email") = $2 LIMIT 1`,
-      tenant.hospitalId,
-      email
+  if (!email) {
+    return NextResponse.json(
+      { success: false, message: 'Doctor email is required for Doctor Portal & App login' },
+      { status: 400 }
     )
-    if (duplicate.length > 0) {
-      return NextResponse.json(
-        { success: false, message: 'Another doctor at this hospital already uses this email' },
-        { status: 409 }
-      )
-    }
+  }
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) {
+    return NextResponse.json({ success: false, message: 'Enter a valid doctor email' }, { status: 400 })
+  }
+  if (password.trim().length < 6) {
+    return NextResponse.json(
+      { success: false, message: 'Password must be at least 6 characters for Doctor Portal & App login' },
+      { status: 400 }
+    )
+  }
+  const duplicate = await prisma.$queryRawUnsafe<Array<{ DoctorId: number }>>(
+    `SELECT "DoctorId" FROM doctormaster
+     WHERE lower("Email") = $1 LIMIT 1`,
+    email
+  )
+  if (duplicate.length > 0) {
+    return NextResponse.json(
+      { success: false, message: 'This email is already registered with another doctor. Email must be unique.' },
+      { status: 409 }
+    )
   }
 
   const specialityId =
@@ -250,8 +253,9 @@ export async function POST(request: Request) {
     RMO: toFlag(body.RMO),
     TelemedicineYN: toFlag(body.TelemedicineYN),
     CreateDate: createDate,
+    Status: body.Status === 'off' ? 'off' : 'on',
     Email: email,
-    Password: email ? await bcrypt.hash(password, 10) : null,
+    Password: await bcrypt.hash(password, 10),
   } as Record<string, unknown>
   if (photo) data.Photo = photo
 

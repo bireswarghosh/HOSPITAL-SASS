@@ -168,14 +168,13 @@ export async function PUT(
       }
       const duplicate = await prisma.$queryRawUnsafe<Array<{ DoctorId: number }>>(
         `SELECT "DoctorId" FROM doctormaster
-         WHERE hospital_id = $1 AND lower("Email") = $2 AND "DoctorId" <> $3 LIMIT 1`,
-        tenant.hospitalId,
+         WHERE lower("Email") = $1 AND "DoctorId" <> $2 LIMIT 1`,
         email,
         doctorId
       )
       if (duplicate.length > 0) {
         return NextResponse.json(
-          { success: false, message: 'Another doctor at this hospital already uses this email' },
+          { success: false, message: 'This email is already used by another doctor. Email must be unique.' },
           { status: 409 }
         )
       }

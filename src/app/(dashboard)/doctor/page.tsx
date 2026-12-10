@@ -222,7 +222,6 @@ const TEXT_FIELDS = [
   { key: 'Identification', label: 'Identification' },
   { key: 'Add2', label: 'Address Line 2' },
   { key: 'Add3', label: 'Address Line 3' },
-  { key: 'Email', label: 'App Login Email' },
 ] as const
 
 const MONEY_FIELDS = [
@@ -293,6 +292,35 @@ export default function DoctorManagementPage() {
   const [showVisitRates, setShowVisitRates] = useState(false)
   const [visitDays, setVisitDays] = useState<number[]>([])
   const [saving, setSaving] = useState(false)
+  const [emailCheck, setEmailCheck] = useState<{
+    checking: boolean
+    available: boolean | null
+    message: string | null
+  }>({ checking: false, available: null, message: null })
+
+  const checkEmailUniqueness = useCallback(async (emailVal: string, excludeId?: number | null) => {
+    const clean = emailVal.trim().toLowerCase()
+    if (!clean) {
+      setEmailCheck({ checking: false, available: false, message: 'Doctor email is required' })
+      return false
+    }
+    setEmailCheck({ checking: true, available: null, message: 'Checking email uniqueness…' })
+    try {
+      const qs = new URLSearchParams({ email: clean })
+      if (excludeId) qs.set('excludeId', String(excludeId))
+      const res = await fetch(`/api/doctors/check-email?${qs.toString()}`, { cache: 'no-store' })
+      const data = await res.json()
+      setEmailCheck({
+        checking: false,
+        available: Boolean(data?.available),
+        message: data?.message ?? null,
+      })
+      return Boolean(data?.available)
+    } catch {
+      setEmailCheck({ checking: false, available: null, message: null })
+      return true
+    }
+  }, [])
 
   const [cameraOpen, setCameraOpen] = useState(false)
   const videoRef = useRef<HTMLVideoElement>(null)
@@ -691,12 +719,27 @@ export default function DoctorManagementPage() {
       return
     }
 
+    const editing = isEditMode && selected
+    const doctorId = editing ? selected.DoctorId : null
+
+    const cleanEmail = form.Email.trim().toLowerCase()
+    if (!cleanEmail) {
+      setError('Doctor Email is required for Doctor Portal & App login')
+      return
+    }
+    if (!editing && form.Password.trim().length < 6) {
+      setError('App & Portal Login Password must be at least 6 characters')
+      return
+    }
+    const emailOk = await checkEmailUniqueness(cleanEmail, doctorId)
+    if (!emailOk) {
+      setError('Doctor email must be unique across all hospitals. Enter a different email.')
+      return
+    }
+
     setSaving(true)
     setError(null)
     setNotice(null)
-
-    const editing = isEditMode && selected
-    const doctorId = editing ? selected.DoctorId : null
 
     try {
       let photoBase64: string | false | undefined
@@ -1263,7 +1306,38 @@ export default function DoctorManagementPage() {
 
                     <label className="flex flex-col gap-1.5">
                       <span className="text-[10.5px] font-black tracking-wider text-slate-500 uppercase">
-                        App Login Password
+                        App &amp; Portal Login Email <span className="text-rose-500">*</span>
+                      </span>
+                      <input
+                        type="email"
+                        required
+                        value={form.Email}
+                        onChange={(e) => {
+                          setForm({ ...form, Email: e.target.value })
+                          setEmailCheck({ checking: false, available: null, message: null })
+                        }}
+                        onBlur={(e) => checkEmailUniqueness(e.target.value, isEditMode && selected ? selected.DoctorId : null)}
+                        placeholder="unique.doctor@hospital.com"
+                        className="rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-[12px] font-semibold text-slate-800 outline-none transition focus:border-sky-500 focus:bg-white focus:ring-2 focus:ring-sky-100"
+                      />
+                      {emailCheck.message && (
+                        <span
+                          className={`text-[10px] font-bold ${
+                            emailCheck.checking
+                              ? 'text-slate-500'
+                              : emailCheck.available
+                                ? 'text-emerald-600'
+                                : 'text-rose-600'
+                          }`}
+                        >
+                          {emailCheck.message}
+                        </span>
+                      )}
+                    </label>
+
+                    <label className="flex flex-col gap-1.5">
+                      <span className="text-[10.5px] font-black tracking-wider text-slate-500 uppercase">
+                        App &amp; Portal Password {!isEditMode && <span className="text-rose-500">*</span>}
                       </span>
                       <input
                         type="password"
@@ -1274,7 +1348,7 @@ export default function DoctorManagementPage() {
                         className="rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-[12px] font-semibold text-slate-800 outline-none transition focus:border-sky-500 focus:bg-white focus:ring-2 focus:ring-sky-100"
                       />
                       <span className="text-[9.5px] font-semibold text-slate-400">
-                        Used by the doctor to sign in to the Medigo Doctor app.
+                        Automatically creates Doctor Portal (/doctor-login) &amp; Doctor App access.
                       </span>
                     </label>
 

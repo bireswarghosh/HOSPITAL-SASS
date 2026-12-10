@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
-import { Building2, LogIn, Mail, Stethoscope } from 'lucide-react'
+import { LogIn, Mail, Stethoscope } from 'lucide-react'
 import AuthShell, {
   authButtonClass,
   authFieldClass,
@@ -145,35 +145,18 @@ export default function DoctorLoginPage() {
           )}
 
           <div>
-            <label htmlFor="hospitalCode" className={authLabelClass}>
-              Hospital Code <span className="text-slate-500">(optional if email is unique)</span>
-            </label>
-            <div className="relative">
-              <Building2 className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
-              <input
-                id="hospitalCode"
-                type="text"
-                value={hospitalCode}
-                onChange={(e) => setHospitalCode(e.target.value.toUpperCase())}
-                placeholder="e.g. LORDS"
-                className={`${authFieldClass} pl-9 uppercase`}
-              />
-            </div>
-          </div>
-
-          <div>
             <label htmlFor="doctorEmail" className={authLabelClass}>
-              Doctor Email
+              Doctor Email or Mobile Number
             </label>
             <div className="relative">
               <Mail className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
               <input
                 id="doctorEmail"
-                type="email"
+                type="text"
                 required
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                placeholder="doctor@hospital.com"
+                placeholder="doctor@hospital.com or 98XXXXXXXX"
                 className={`${authFieldClass} pl-9`}
               />
             </div>

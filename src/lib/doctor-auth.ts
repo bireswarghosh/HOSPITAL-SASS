@@ -125,10 +125,14 @@ export async function signinDoctor(input: {
   password: string
   hospitalCode?: string | null
 }): Promise<DoctorSigninResult> {
-  const email = input.email.trim().toLowerCase()
+  const rawIdentifier = input.email.trim()
+  const email = rawIdentifier.toLowerCase()
+  const digits = rawIdentifier.replace(/\D/g, '')
+  const last10 = digits.length >= 10 ? digits.slice(-10) : digits
+  const isEmailInput = rawIdentifier.includes('@')
   const password = input.password
-  if (!email || !password) {
-    return { ok: false, status: 400, message: 'Email and password are required' }
+  if (!rawIdentifier || !password) {
+    return { ok: false, status: 400, message: 'Email or mobile number and password are required' }
   }
 
   let requestedHospitalId: number | null = null
@@ -144,16 +148,34 @@ export async function signinDoctor(input: {
     requestedHospitalId = hospital.hospital_id
   }
 
-  const rows = await prisma.$queryRawUnsafe<DoctorCandidate[]>(
-    `SELECT "DoctorId", "Doctor", "Email", "Password", "Status", hospital_id
-     FROM doctormaster
-     WHERE lower("Email") = $1
-       AND COALESCE("Status", 'off') <> 'off'
-       ${requestedHospitalId ? 'AND hospital_id = $2' : ''}
-     ORDER BY "DoctorId" DESC
-     LIMIT 25`,
-    ...(requestedHospitalId ? [email, requestedHospitalId] : [email])
-  )
+  let rows: DoctorCandidate[] = []
+  if (isEmailInput || digits.length < 6) {
+    rows = await prisma.$queryRawUnsafe<DoctorCandidate[]>(
+      `SELECT "DoctorId", "Doctor", "Email", "Password", "Status", hospital_id
+       FROM doctormaster
+       WHERE lower("Email") = $1
+         AND COALESCE("Status", 'off') <> 'off'
+         ${requestedHospitalId ? 'AND hospital_id = $2' : ''}
+       ORDER BY "DoctorId" DESC
+       LIMIT 25`,
+      ...(requestedHospitalId ? [email, requestedHospitalId] : [email])
+    )
+  } else {
+    rows = await prisma.$queryRawUnsafe<DoctorCandidate[]>(
+      `SELECT "DoctorId", "Doctor", "Email", "Password", "Status", hospital_id
+       FROM doctormaster
+       WHERE (
+           lower("Email") = $1
+           OR regexp_replace(COALESCE("Phone", ''), '[^0-9]', '', 'g') = $2
+           OR right(regexp_replace(COALESCE("Phone", ''), '[^0-9]', '', 'g'), 10) = $3
+         )
+         AND COALESCE("Status", 'off') <> 'off'
+         ${requestedHospitalId ? 'AND hospital_id = $4' : ''}
+       ORDER BY "DoctorId" DESC
+       LIMIT 25`,
+      ...(requestedHospitalId ? [email, digits, last10, requestedHospitalId] : [email, digits, last10])
+    )
+  }
 
   const matched: DoctorCandidate[] = []
   for (const row of rows) {
