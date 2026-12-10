@@ -1,8 +1,8 @@
 import { NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
 import { getPatientSession } from '@/lib/patient-session'
-import { legacyCatalogBelongsTo } from '@/lib/patient-auth'
-import { resolveCatalogHospital } from '@/lib/patient-auth'
+import { legacyCatalogBelongsTo, resolveCatalogHospital } from '@/lib/patient-auth'
+import { computeDoctorQuota, parseTelemedicineSchedule } from '@/lib/doctor-quota'
 
 export const dynamic = 'force-dynamic'
 
@@ -27,7 +27,12 @@ export async function GET(request: Request) {
     ? authHeader.slice(7).trim()
     : ''
 
-  const requested = Number(new URL(request.url).searchParams.get('hospital_id'))
+  const reqUrl = new URL(request.url)
+  const requested = Number(reqUrl.searchParams.get('hospital_id'))
+  const dateParam = (reqUrl.searchParams.get('date') ?? '').trim().slice(0, 10)
+  const dateStr = /^\d{4}-\d{2}-\d{2}$/.test(dateParam)
+    ? dateParam
+    : new Date().toISOString().slice(0, 10)
   const hospitalId = await resolveCatalogHospital(
     session,
     Number.isInteger(requested) && requested > 0 ? requested : null
@@ -41,6 +46,7 @@ export async function GET(request: Request) {
         id: number
         doctor_name: string
         qualification: string | null
+        department_id: number | null
         department_name: string | null
         online_rate: number
         offline_rate: number
@@ -52,12 +58,15 @@ export async function GET(request: Request) {
         photo_url: string | null
         profile_pic_status: string | null
         telemedicine_schedule?: string | null
+        max_daily_bookings?: number | null
+        booking_quota_config?: string | null
       }>
     >(
       `SELECT
         id,
         doctor_name,
         qualification,
+        department_id,
         department_name,
         COALESCE(online_rate, 0)::float8 AS online_rate,
         COALESCE(offline_rate, 0)::float8 AS offline_rate,
@@ -68,7 +77,9 @@ export async function GET(request: Request) {
         photo,
         photo_url,
         profile_pic_status,
-        telemedicine_schedule
+        telemedicine_schedule,
+        max_daily_bookings,
+        booking_quota_config
       FROM telemedicine_doctors
       WHERE status = 'on'
       ${hospitalId === null ? '' : `AND (hospital_id = $1${includeLegacy ? ' OR hospital_id IS NULL' : ''})`}
@@ -93,6 +104,7 @@ export async function GET(request: Request) {
         id: m.DoctorId,
         doctor_name: m.Doctor ?? 'Doctor',
         qualification: m.Qualification ?? null,
+        department_id: null,
         department_name: null,
         online_rate: Number(m.IndoorRate ?? 0),
         offline_rate: Number(m.IndoorRate ?? 0),
@@ -103,17 +115,46 @@ export async function GET(request: Request) {
         photo: null,
         photo_url: null,
         profile_pic_status: null,
+        max_daily_bookings: null,
+        booking_quota_config: null,
       }))
     }
+
+    const legacyIds = Array.from(
+      new Set(
+        sourceRows
+          .map((d) => d.legacy_doctor_id ?? d.id)
+          .filter((id): id is number => Number.isInteger(id) && id > 0)
+      )
+    )
+    const startOfDay = new Date(`${dateStr}T00:00:00.000Z`)
+    const endOfDay = new Date(`${dateStr}T23:59:59.999Z`)
+    const countRows = legacyIds.length
+      ? await prisma.appointment_booking_app_appointments.groupBy({
+          by: ['doctor_id'],
+          where: {
+            doctor_id: { in: legacyIds },
+            ...(hospitalId !== null ? { hospital_id: hospitalId } : {}),
+            date: { gte: startOfDay, lte: endOfDay },
+            OR: [{ status: null }, { status: { notIn: ['cancelled', 'canceled', 'rejected'] } }],
+          },
+          _count: { _all: true },
+        })
+      : []
+    const bookedByDoc = new Map(countRows.map((c) => [c.doctor_id, c._count._all]))
 
     const doctors = sourceRows.map((d) => {
       const onlineRate = Number(d.online_rate ?? 0)
       const offlineRate = Number(d.offline_rate ?? 0)
       const onCall = String(d.on_call ?? '')
-      let parsedSchedule: unknown = null
-      if (d.telemedicine_schedule) {
-        try { parsedSchedule = JSON.parse(d.telemedicine_schedule) } catch { parsedSchedule = null }
-      }
+      const parsedSchedule = parseTelemedicineSchedule(d.telemedicine_schedule)
+      const bookedCount = bookedByDoc.get(d.legacy_doctor_id ?? d.id) ?? 0
+      const quota = computeDoctorQuota({
+        dateStr,
+        maxDailyBookings: d.max_daily_bookings,
+        bookingQuotaConfig: d.booking_quota_config,
+        bookedCount,
+      })
       const isOnlineVideo =
         onlineRate > 0 ||
         onCall === 'On Call' ||
@@ -131,12 +172,16 @@ export async function GET(request: Request) {
         id: d.id,
         doctor_name: d.doctor_name,
         qualification: d.qualification ?? '',
+        department_id: d.department_id ?? null,
         speciality: d.department_name ?? '',
         online_rate: onlineRate,
         offline_rate: offlineRate,
-        canBookOnline: onlineRate > 0,
-        canBookOffline: offlineRate > 0,
+        canBookOnline: onlineRate > 0 && !quota.is_queue_full,
+        canBookOffline: offlineRate > 0 && !quota.is_queue_full,
         schedule: parsedSchedule,
+        telemedicine_schedule: parsedSchedule,
+        date: dateStr,
+        ...quota,
         on_call: d.on_call ?? 'No',
         experience: d.experience ?? '',
         area_of_expertise: d.area_of_expertise ?? '',

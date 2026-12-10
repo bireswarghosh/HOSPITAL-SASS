@@ -5,6 +5,25 @@ import { createHospitalNotification } from '@/lib/hospital-notifications'
 
 export const dynamic = 'force-dynamic'
 
+function parseTimeToIsoDate(t: string): Date | null {
+  const m24 = t.match(/^(\d{1,2}):(\d{2})$/)
+  if (m24) {
+    const h = String(Math.min(23, Math.max(0, Number(m24[1])))).padStart(2, '0')
+    const m = String(Math.min(59, Math.max(0, Number(m24[2])))).padStart(2, '0')
+    return new Date(`1970-01-01T${h}:${m}:00.000Z`)
+  }
+  const m12 = t.match(/^(\d{1,2}):(\d{2})\s*(AM|PM)$/i)
+  if (m12) {
+    let h = Number(m12[1])
+    const m = String(Math.min(59, Math.max(0, Number(m12[2])))).padStart(2, '0')
+    const mer = m12[3].toUpperCase()
+    if (mer === 'PM' && h < 12) h += 12
+    if (mer === 'AM' && h === 12) h = 0
+    return new Date(`1970-01-01T${String(h).padStart(2, '0')}:${m}:00.000Z`)
+  }
+  return null
+}
+
 /**
  * `PUT /api/v1/patient/bookings/appointment/[id]/reschedule` - the signed-in
  * patient reschedules their own appointment (`date`, `time`).
@@ -69,13 +88,14 @@ export async function PUT(
       return NextResponse.json({ success: false, message: 'Appointment cannot be rescheduled' }, { status: 409 })
     }
 
+    const rescheduleTimeDate = parseTimeToIsoDate(timeRaw)
     const updated = await prisma.appointment_booking_app_appointments.update({
       where: { id: appointmentId },
       data: {
         date: nextDate,
         time: timeRaw.slice(0, 10),
         Reschedule_date: nextDate,
-        Reschedule_time: timeRaw.slice(0, 10),
+        ...(rescheduleTimeDate ? { Reschedule_time: rescheduleTimeDate } : {}),
         status: 'rescheduled',
       },
       select: {
