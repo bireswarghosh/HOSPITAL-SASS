@@ -1,3 +1,4 @@
+import bcrypt from 'bcryptjs'
 import { NextResponse, type NextRequest } from 'next/server'
 
 import { prisma } from '@/lib/prisma'
@@ -115,6 +116,44 @@ export async function POST(request: NextRequest) {
         ? quotaRaw
         : JSON.stringify(quotaRaw)
 
+  const email = str(body.email ?? body.Email, 150).toLowerCase()
+  const rawPassword = typeof body.password === 'string' ? body.password : typeof body.Password === 'string' ? body.Password : ''
+
+  if (!email) {
+    return NextResponse.json(
+      { success: false, message: 'Doctor email is required (must be unique)' },
+      { status: 400 }
+    )
+  }
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) {
+    return NextResponse.json({ success: false, message: 'Enter a valid doctor email address' }, { status: 400 })
+  }
+  if (rawPassword.trim().length < 6) {
+    return NextResponse.json(
+      { success: false, message: 'Doctor portal password must be at least 6 characters' },
+      { status: 400 }
+    )
+  }
+
+  const [dupTele, dupDm] = await Promise.all([
+    prisma.$queryRawUnsafe<Array<{ id: number }>>(
+      `SELECT id FROM telemedicine_doctors WHERE lower(email) = $1 LIMIT 1`,
+      email
+    ),
+    prisma.$queryRawUnsafe<Array<{ DoctorId: number }>>(
+      `SELECT "DoctorId" FROM doctormaster WHERE lower("Email") = $1 LIMIT 1`,
+      email
+    ),
+  ])
+  if (dupTele.length > 0 || dupDm.length > 0) {
+    return NextResponse.json(
+      { success: false, message: 'This email is already assigned to another doctor. Email must be unique.' },
+      { status: 409 }
+    )
+  }
+
+  const hashedPassword = await bcrypt.hash(rawPassword.trim(), 10)
+
   const values = {
     doctor_name: doctorName,
     qualification: str(body.qualification ?? body.Qualification, 500),
@@ -124,9 +163,9 @@ export async function POST(request: NextRequest) {
     online_rate: num(body.online_rate ?? body.OnlineTeleRate),
     offline_rate: num(body.offline_rate ?? body.OfflineTeleRate),
     phone: str(body.phone ?? body.Phone, 50),
-    email: str(body.email ?? body.Email, 150),
-    username: str(body.username, 100),
-    password: str(body.password, 255),
+    email,
+    username: str(body.username, 100) || email,
+    password: hashedPassword,
     status,
     experience: str(body.experience, 100),
     area_of_expertise: str(body.area_of_expertise, 2000),
@@ -199,11 +238,20 @@ export async function POST(request: NextRequest) {
     let linkedDoctorId = legacy.insertId
     if (!linkedDoctorId) {
       const dm = await prisma.$queryRaw<Array<{ DoctorId: number }>>`
-        INSERT INTO doctormaster ("Doctor", "Qualification", "IndoorRate", hospital_id)
-        VALUES (${values.doctor_name}, ${values.qualification || null}, ${values.offline_rate || values.online_rate || 0}, ${session.hospitalId})
+        INSERT INTO doctormaster ("Doctor", "Qualification", "IndoorRate", "OnlineTeleRate", "OfflineTeleRate", "Phone", "Email", "Password", "TelemedicineYN", "Status", hospital_id)
+        VALUES (${values.doctor_name}, ${values.qualification || null}, ${values.offline_rate || values.online_rate || 0}, ${values.online_rate}, ${values.offline_rate}, ${values.phone || null}, ${values.email}, ${values.password}, 'Y', ${values.status}, ${session.hospitalId})
         RETURNING "DoctorId"
       `
       linkedDoctorId = dm[0]?.DoctorId ?? null
+    } else {
+      await prisma.$executeRawUnsafe(
+        `UPDATE doctormaster SET "Email" = $1, "Password" = $2, "Phone" = COALESCE($3, "Phone"), "TelemedicineYN" = 'Y', "Status" = $4 WHERE "DoctorId" = $5`,
+        values.email,
+        values.password,
+        values.phone || null,
+        values.status,
+        linkedDoctorId
+      ).catch(() => {})
     }
 
     await prisma.$executeRaw`

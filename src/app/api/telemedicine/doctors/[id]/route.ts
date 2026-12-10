@@ -1,3 +1,4 @@
+import bcrypt from 'bcryptjs'
 import { NextResponse, type NextRequest } from 'next/server'
 import { prisma } from '@/lib/prisma'
 import { getSession } from '@/lib/dal'
@@ -95,6 +96,46 @@ export async function PUT(request: NextRequest, { params }: Params) {
         ? quotaRaw
         : JSON.stringify(quotaRaw)
 
+  const cleanEmail = str(body.email ?? body.Email, 150).toLowerCase()
+  const rawPassword = typeof body.password === 'string' ? body.password : typeof body.Password === 'string' ? body.Password : ''
+  if (cleanEmail && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(cleanEmail)) {
+    return NextResponse.json({ success: false, message: 'Enter a valid doctor email address' }, { status: 400 })
+  }
+  if (rawPassword.trim() && rawPassword.trim().length < 6) {
+    return NextResponse.json(
+      { success: false, message: 'Password must be at least 6 characters' },
+      { status: 400 }
+    )
+  }
+
+  const existingTele = await prisma.$queryRawUnsafe<Array<{ legacy_doctor_id: number | null }>>(
+    `SELECT legacy_doctor_id FROM telemedicine_doctors WHERE id = $1 LIMIT 1`,
+    id
+  )
+  const linkedLegacyId = existingTele[0]?.legacy_doctor_id ?? null
+
+  if (cleanEmail) {
+    const [dupTele, dupDm] = await Promise.all([
+      prisma.$queryRawUnsafe<Array<{ id: number }>>(
+        `SELECT id FROM telemedicine_doctors WHERE lower(email) = $1 AND id <> $2 LIMIT 1`,
+        cleanEmail,
+        id
+      ),
+      prisma.$queryRawUnsafe<Array<{ DoctorId: number }>>(
+        `SELECT "DoctorId" FROM doctormaster WHERE lower("Email") = $1 ${linkedLegacyId ? 'AND "DoctorId" <> $2' : ''} LIMIT 1`,
+        ...(linkedLegacyId ? [cleanEmail, linkedLegacyId] : [cleanEmail])
+      ),
+    ])
+    if (dupTele.length > 0 || dupDm.length > 0) {
+      return NextResponse.json(
+        { success: false, message: 'This email is already assigned to another doctor. Email must be unique.' },
+        { status: 409 }
+      )
+    }
+  }
+
+  const hashedPassword = rawPassword.trim() ? await bcrypt.hash(rawPassword.trim(), 10) : null
+
   const values = {
     doctor_name: doctorName,
     qualification: str(body.qualification ?? body.Qualification, 500),
@@ -104,7 +145,7 @@ export async function PUT(request: NextRequest, { params }: Params) {
     online_rate: num(body.online_rate ?? body.OnlineTeleRate),
     offline_rate: num(body.offline_rate ?? body.OfflineTeleRate),
     phone: str(body.phone ?? body.Phone, 50),
-    email: str(body.email ?? body.Email, 150),
+    email: cleanEmail,
     status,
     experience: str(body.experience, 100),
     area_of_expertise: str(body.area_of_expertise, 2000),
@@ -176,6 +217,47 @@ export async function PUT(request: NextRequest, { params }: Params) {
              telemedicine_schedule = ${values.telemedicine_schedule}
        WHERE id = ${id}
     `
+    if (hashedPassword) {
+      await prisma.$executeRaw`
+        UPDATE telemedicine_doctors SET password = ${hashedPassword}, updated_at = NOW() WHERE id = ${id}
+      `
+    }
+    if (linkedLegacyId) {
+      await prisma.$executeRawUnsafe(
+        `UPDATE doctormaster
+            SET "Doctor" = $1,
+                "Qualification" = $2,
+                "Phone" = $3,
+                "Email" = COALESCE(NULLIF($4, ''), "Email"),
+                "OnlineTeleRate" = $5,
+                "OfflineTeleRate" = $6,
+                "Status" = $7
+                ${hashedPassword ? ', "Password" = $9' : ''}
+          WHERE "DoctorId" = $8`,
+        ...(hashedPassword
+          ? [
+              values.doctor_name,
+              values.qualification,
+              values.phone || null,
+              values.email,
+              values.online_rate,
+              values.offline_rate,
+              values.status,
+              linkedLegacyId,
+              hashedPassword,
+            ]
+          : [
+              values.doctor_name,
+              values.qualification,
+              values.phone || null,
+              values.email,
+              values.online_rate,
+              values.offline_rate,
+              values.status,
+              linkedLegacyId,
+            ])
+      ).catch(() => {})
+    }
     if (photo) {
       await prisma.$executeRaw`
         UPDATE telemedicine_doctors SET profile_pic_status = 'Yes' WHERE id = ${id}

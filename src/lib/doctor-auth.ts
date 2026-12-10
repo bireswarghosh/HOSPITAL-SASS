@@ -183,6 +183,107 @@ export async function signinDoctor(input: {
   }
 
   if (matched.length === 0) {
+    // Also authenticate against telemedicine_doctors (the /doctor-wise-appointments portal)
+    type TeleDocCandidate = {
+      id: number
+      doctor_name: string
+      qualification: string | null
+      email: string | null
+      phone: string | null
+      password: string | null
+      online_rate: number | null
+      offline_rate: number | null
+      status: string | null
+      legacy_doctor_id: number | null
+      hospital_id: number | null
+    }
+    const teleRows =
+      isEmailInput || digits.length < 6
+        ? await prisma.$queryRawUnsafe<TeleDocCandidate[]>(
+            `SELECT id, doctor_name, qualification, email, phone, password, online_rate, offline_rate, status, legacy_doctor_id, hospital_id
+               FROM telemedicine_doctors
+              WHERE lower(email) = $1
+                AND COALESCE(status, 'on') <> 'off'
+                ${requestedHospitalId ? 'AND hospital_id = $2' : ''}
+              ORDER BY id DESC
+              LIMIT 25`,
+            ...(requestedHospitalId ? [email, requestedHospitalId] : [email])
+          )
+        : await prisma.$queryRawUnsafe<TeleDocCandidate[]>(
+            `SELECT id, doctor_name, qualification, email, phone, password, online_rate, offline_rate, status, legacy_doctor_id, hospital_id
+               FROM telemedicine_doctors
+              WHERE (
+                  lower(email) = $1
+                  OR regexp_replace(COALESCE(phone, ''), '[^0-9]', '', 'g') = $2
+                  OR right(regexp_replace(COALESCE(phone, ''), '[^0-9]', '', 'g'), 10) = $3
+                )
+                AND COALESCE(status, 'on') <> 'off'
+                ${requestedHospitalId ? 'AND hospital_id = $4' : ''}
+              ORDER BY id DESC
+              LIMIT 25`,
+            ...(requestedHospitalId ? [email, digits, last10, requestedHospitalId] : [email, digits, last10])
+          )
+
+    for (const td of teleRows) {
+      const stored = td.password ?? ''
+      if (!stored) continue
+      let passOk = false
+      if (stored.startsWith('$2a$') || stored.startsWith('$2b$') || stored.startsWith('$2y$')) {
+        passOk = await bcrypt.compare(password, stored).catch(() => false)
+      } else if (stored === password) {
+        passOk = true
+        const upgraded = await bcrypt.hash(password, 10)
+        await prisma.$executeRawUnsafe(
+          `UPDATE telemedicine_doctors SET password = $1 WHERE id = $2`,
+          upgraded,
+          td.id
+        ).catch(() => {})
+      }
+      if (!passOk || !td.hospital_id) continue
+
+      let effectiveDoctorId = td.legacy_doctor_id
+      if (effectiveDoctorId) {
+        const exists = await prisma.doctormaster.findFirst({
+          where: { DoctorId: effectiveDoctorId, hospital_id: td.hospital_id },
+          select: { DoctorId: true },
+        })
+        if (!exists) effectiveDoctorId = null
+      }
+      if (!effectiveDoctorId) {
+        const created = await prisma.doctormaster.create({
+          data: {
+            Doctor: td.doctor_name,
+            Qualification: td.qualification,
+            Phone: td.phone,
+            Email: td.email?.trim().toLowerCase() || null,
+            Password: stored.startsWith('$2') ? stored : await bcrypt.hash(password, 10),
+            OnlineTeleRate: td.online_rate ?? 0,
+            OfflineTeleRate: td.offline_rate ?? 0,
+            TelemedicineYN: 'Y',
+            Status: td.status === 'off' ? 'off' : 'on',
+            hospital_id: td.hospital_id,
+          },
+          select: { DoctorId: true },
+        })
+        effectiveDoctorId = created.DoctorId
+        await prisma.$executeRawUnsafe(
+          `UPDATE telemedicine_doctors SET legacy_doctor_id = $1 WHERE id = $2`,
+          effectiveDoctorId,
+          td.id
+        ).catch(() => {})
+      }
+      matched.push({
+        DoctorId: effectiveDoctorId,
+        Doctor: td.doctor_name,
+        Email: td.email,
+        Password: td.password,
+        Status: td.status,
+        hospital_id: td.hospital_id,
+      })
+    }
+  }
+
+  if (matched.length === 0) {
     return { ok: false, status: 401, message: 'Invalid email or password, or the doctor account is inactive.' }
   }
 

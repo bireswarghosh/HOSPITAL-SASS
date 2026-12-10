@@ -20,6 +20,7 @@ import {
   History,
   Hourglass,
   ListFilter,
+  LogIn,
   Pencil,
   Phone,
   Power,
@@ -130,6 +131,7 @@ type EditForm = {
   offline_rate: string
   phone: string
   email: string
+  password: string
   on_call: string
   status: string
   experience: string
@@ -419,6 +421,12 @@ export default function DoctorWiseAppointmentsPage() {
   const [editForm, setEditForm] = useState<EditForm | null>(null)
   const [editSaving, setEditSaving] = useState(false)
   const [editError, setEditError] = useState<string | null>(null)
+  const [loginAsBusyId, setLoginAsBusyId] = useState<number | null>(null)
+  const [emailCheck, setEmailCheck] = useState<{
+    checking: boolean
+    available: boolean | null
+    message: string | null
+  }>({ checking: false, available: null, message: null })
   const [editSchedule, setEditSchedule] = useState<Schedule>(EMPTY_SCHEDULE)
   const [scheduleTab, setScheduleTab] = useState<'online' | 'offline'>('online')
   const [slotInput, setSlotInput] = useState({ day: 'SUN', startTime: '09:00', endTime: '12:00' })
@@ -916,6 +924,7 @@ export default function DoctorWiseAppointmentsPage() {
       offline_rate: String(Number(doctor.OfflineTeleRate ?? 0)),
       phone: doctor.Phone ?? '',
       email: doctor.Email ?? '',
+      password: '',
       on_call: doctor.on_call ?? 'No',
       status: (doctor.Status ?? 'on') === 'off' ? 'off' : 'on',
       experience: doctor.experience ?? '',
@@ -952,6 +961,7 @@ export default function DoctorWiseAppointmentsPage() {
     setEditingDoctor(null)
     setCreatingDoctor(true)
     setEditError(null)
+    setEmailCheck({ checking: false, available: null, message: null })
     setEditForm({
       doctor_name: '',
       qualification: '',
@@ -961,6 +971,7 @@ export default function DoctorWiseAppointmentsPage() {
       offline_rate: '0',
       phone: '',
       email: '',
+      password: '',
       on_call: 'No',
       status: 'on',
       experience: '',
@@ -1088,6 +1099,57 @@ export default function DoctorWiseAppointmentsPage() {
     })
   }
 
+  const checkTeleDoctorEmail = useCallback(async (rawEmail: string, excludeId?: number | null) => {
+    const clean = rawEmail.trim().toLowerCase()
+    if (!clean) {
+      setEmailCheck({ checking: false, available: false, message: 'Email is required (must be unique)' })
+      return false
+    }
+    setEmailCheck({ checking: true, available: null, message: 'Checking email uniqueness…' })
+    try {
+      const qs = new URLSearchParams({ email: clean })
+      if (excludeId) qs.set('excludeId', String(excludeId))
+      const res = await fetch(`/api/telemedicine/doctors/check-email?${qs.toString()}`, { cache: 'no-store' })
+      const data = await res.json()
+      setEmailCheck({
+        checking: false,
+        available: Boolean(data?.available),
+        message: data?.message ?? null,
+      })
+      return Boolean(data?.available)
+    } catch {
+      setEmailCheck({ checking: false, available: null, message: null })
+      return true
+    }
+  }, [])
+
+  const loginAsDoctor = async (doctor: Doctor) => {
+    setLoginAsBusyId(doctor.DoctorId)
+    setError(null)
+    try {
+      const res = await fetch(`/api/telemedicine/doctors/${doctor.DoctorId}/login-as`, {
+        method: 'POST',
+      })
+      const json = await res.json()
+      if (!res.ok || !json.success || !json.token) {
+        throw new Error(json.message || 'Could not sign in as doctor')
+      }
+      window.localStorage.setItem('appstromed_doctor_token', json.token)
+      window.localStorage.setItem(
+        'appstromed_doctor_profile',
+        JSON.stringify({ doctor: json.doctor, hospital: json.hospital })
+      )
+      const win = window.open('/doctor-portal', '_blank', 'noopener,noreferrer')
+      if (!win) {
+        window.location.href = '/doctor-portal'
+      }
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'Login As failed')
+    } finally {
+      setLoginAsBusyId(null)
+    }
+  }
+
   const updateEditForm = <K extends keyof EditForm>(key: K, value: EditForm[K]) =>
     setEditForm((f) => (f ? { ...f, [key]: value } : f))
 
@@ -1096,6 +1158,27 @@ export default function DoctorWiseAppointmentsPage() {
     if (!editingDoctor && !creatingDoctor) return
     if (!editForm.doctor_name.trim()) {
       setEditError('Doctor name is required')
+      return
+    }
+    const cleanEmail = editForm.email.trim().toLowerCase()
+    if (!cleanEmail) {
+      setEditError('Doctor email is required (must be unique)')
+      return
+    }
+    if (creatingDoctor && editForm.password.trim().length < 6) {
+      setEditError('Doctor portal password must be at least 6 characters')
+      return
+    }
+    if (!creatingDoctor && editForm.password.trim() && editForm.password.trim().length < 6) {
+      setEditError('New password must be at least 6 characters')
+      return
+    }
+    const emailOk = await checkTeleDoctorEmail(
+      cleanEmail,
+      creatingDoctor ? null : editingDoctor?.DoctorId ?? null
+    )
+    if (!emailOk) {
+      setEditError('Email must be unique. Another doctor already uses this email.')
       return
     }
     setEditSaving(true)
@@ -1133,6 +1216,7 @@ export default function DoctorWiseAppointmentsPage() {
         offline_rate: Number(editForm.offline_rate) || 0,
         phone: editForm.phone,
         email: editForm.email,
+        ...(editForm.password.trim() ? { password: editForm.password.trim() } : {}),
         on_call: editForm.on_call,
         status: editForm.status,
         experience: editForm.experience,
@@ -1475,6 +1559,14 @@ function withDr(name: string | null | undefined): string {
             <button type="button" onClick={openCreateDoctor} className={`${GHOST_BUTTON} h-9 rounded-full border-cyan-200/60 bg-cyan-300 px-3 text-slate-900 hover:bg-cyan-200`}>
               <UserPlus className="h-3.5 w-3.5" /> Add Doctor
             </button>
+            <a
+              href="/doctor-login"
+              target="_blank"
+              rel="noopener noreferrer"
+              className={`${GHOST_BUTTON} h-9 rounded-full border-indigo-200/60 bg-indigo-500 px-3 text-white hover:bg-indigo-400`}
+            >
+              <LogIn className="h-3.5 w-3.5" /> Doctor Login
+            </a>
             <button type="button" onClick={() => setShowImportModal(true)} className={`${GHOST_BUTTON} h-9 rounded-full border-emerald-200/60 bg-emerald-400/90 px-3 text-slate-900 hover:bg-emerald-300`}>
               <Download className="h-3.5 w-3.5" /> Import CSV
             </button>
@@ -1869,6 +1961,23 @@ function withDr(name: string | null | undefined): string {
                             {dateAppointments.length} Booking{dateAppointments.length === 1 ? '' : 's'}
                           </span>
                           <span className="rounded-lg border border-slate-200 bg-slate-50 px-2 py-1 text-[10px] font-bold text-slate-500 tabular-nums">{totalCount} All-time</span>
+                          <button
+                            type="button"
+                            disabled={loginAsBusyId === doctor.DoctorId}
+                            onClick={(e) => {
+                              e.stopPropagation()
+                              void loginAsDoctor(doctor)
+                            }}
+                            className="inline-flex h-8 items-center gap-1 rounded-lg border border-indigo-200 bg-indigo-50 px-2.5 text-[10.5px] font-black text-indigo-700 transition hover:bg-indigo-100 disabled:opacity-50"
+                            title="Login directly into this doctor's Telemedicine Portal"
+                          >
+                            {loginAsBusyId === doctor.DoctorId ? (
+                              <RefreshCw className="h-3 w-3 animate-spin" />
+                            ) : (
+                              <LogIn className="h-3 w-3" />
+                            )}
+                            Login As
+                          </button>
                           <button
                             type="button"
                             onClick={(e) => {
@@ -2267,8 +2376,60 @@ function withDr(name: string | null | undefined): string {
                         <input value={editForm.phone} onChange={(e) => updateEditForm('phone', e.target.value)} maxLength={50} placeholder="e.g. 9876543210" className={FIELD} />
                       </label>
                       <label className="block">
-                        <span className={FIELD_LABEL}>Email</span>
-                        <input type="email" value={editForm.email} onChange={(e) => updateEditForm('email', e.target.value)} maxLength={150} placeholder="doctor@lordshealthcare.com" className={FIELD} />
+                        <span className={FIELD_LABEL}>
+                          Email <span className="text-rose-500">*</span>{' '}
+                          <span className="font-semibold normal-case text-slate-400">(Email must be unique)</span>
+                        </span>
+                        <input
+                          type="email"
+                          required
+                          value={editForm.email}
+                          onChange={(e) => {
+                            updateEditForm('email', e.target.value)
+                            setEmailCheck({ checking: false, available: null, message: null })
+                          }}
+                          onBlur={(e) =>
+                            void checkTeleDoctorEmail(
+                              e.target.value,
+                              creatingDoctor ? null : editingDoctor?.DoctorId ?? null
+                            )
+                          }
+                          maxLength={150}
+                          placeholder="unique.doctor@lordshealthcare.com"
+                          className={FIELD}
+                        />
+                        {emailCheck.message && (
+                          <span
+                            className={`mt-1 block text-[10px] font-bold ${
+                              emailCheck.checking
+                                ? 'text-slate-500'
+                                : emailCheck.available
+                                  ? 'text-emerald-600'
+                                  : 'text-rose-600'
+                            }`}
+                          >
+                            {emailCheck.message}
+                          </span>
+                        )}
+                      </label>
+                      <label className="block sm:col-span-2">
+                        <span className={FIELD_LABEL}>
+                          Doctor Portal Password{' '}
+                          {creatingDoctor ? <span className="text-rose-500">*</span> : null}
+                        </span>
+                        <input
+                          type="password"
+                          autoComplete="new-password"
+                          value={editForm.password}
+                          onChange={(e) => updateEditForm('password', e.target.value)}
+                          maxLength={120}
+                          placeholder={
+                            creatingDoctor
+                              ? 'Minimum 6 characters (used for Doctor Portal login)'
+                              : 'Leave blank to keep existing password (or enter new password to reset)'
+                          }
+                          className={FIELD}
+                        />
                       </label>
                     </div>
                   </section>
