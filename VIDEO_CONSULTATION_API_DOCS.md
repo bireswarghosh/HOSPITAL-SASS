@@ -6,7 +6,7 @@ Multi-tenant (`hospital_id`-scoped) API specification for the **Admin Panel**, *
 
 ## 1. Architecture & Dynamic Provider Switching
 
-- Supported providers: **`zegocloud`**, **`100ms`**, **`jitsi`** (`google_meet` & `agora` also supported).
+- Supported providers: **`zegocloud`**, **`100ms`**, **`agora`**, **`jitsi`** (`google_meet` also supported).
 - Admin selects the active `default_provider` and optional `fallback_provider` in **App Settings -> Video Call Providers** or via `PUT /api/v1/admin/video-settings`.
 - All provider secrets (Jitsi private key, 100ms App Secret, ZEGOCLOUD Server Secret) are encrypted with AES-256-GCM at rest in PostgreSQL (`hospital_video_providers` / `platform_video_providers`) and are **never exposed** to Doctor App, Patient App, notification payloads, or appointment listings.
 - **Session Pinning Guarantee:** When a consultation starts (`POST /video/start`), its `provider` and `room_id` are locked in `video_sessions`. If an admin changes the hospital's active provider mid-call, existing consultations remain undisturbed on their original room/provider while new consultations automatically use the newly selected provider.
@@ -52,6 +52,7 @@ Every `/video/start`, `/video/join`, `/video/rejoin`, and `/video/token/refresh`
 ```
 
 ### Provider-Specific `connection` Objects
+- **Agora (`provider: "agora"`):** `{ app_id, channel_name, room_id, uid, user_id, user_name, token }` (server-signed RTC Token via `agora-token`)
 - **ZEGOCLOUD (`provider: "zegocloud"`):** `{ app_id, room_id, user_id, user_name, token }` (server-signed Token04 via `src/lib/zego-token.ts`)
 - **100ms (`provider: "100ms"`):** `{ room_id, token, role, room_code }`
 - **Jitsi Meet (`provider: "jitsi"`):** `{ server_url, domain, room_name, url, jwt }`
@@ -66,7 +67,7 @@ Every `/video/start`, `/video/join`, `/video/rejoin`, and `/video/token/refresh`
 | `GET` | `/api/v1/admin/video-settings` | Get policy (`enabled`, `default_provider`, `fallback_provider`, durations, timeouts) + providers |
 | `PUT` | `/api/v1/admin/video-settings` | Update policy & switch active provider dynamically |
 | `GET` | `/api/v1/admin/video-providers` | List configured providers & masked config status |
-| `PUT` | `/api/v1/admin/video-providers/:provider` | Save encrypted credentials for `jitsi`, `100ms`, or `zegocloud` |
+| `PUT` | `/api/v1/admin/video-providers/:provider` | Save encrypted credentials for `agora`, `zegocloud`, `100ms`, or `jitsi` |
 | `POST` | `/api/v1/admin/video-providers/:provider/test` | Verify provider credentials / token signing / API connectivity |
 | `GET` | `/api/v1/admin/video-sessions` | List active, completed, missed, rejected & failed sessions |
 | `GET` | `/api/v1/admin/video-sessions/:sessionId` | Get session details, participant presence & logs |
@@ -114,7 +115,7 @@ Every `/video/start`, `/video/join`, `/video/rejoin`, and `/video/token/refresh`
 | `DELETE` | `/api/v1/patient/devices/:deviceId` | Deactivate patient FCM token on logout |
 
 ### D. Provider Webhooks & Real-Time Events
-- **Webhooks:** `POST /api/v1/webhooks/video/jitsi`, `POST /api/v1/webhooks/video/100ms`, `POST /api/v1/webhooks/video/zegocloud` (idempotent event logging + out-of-order protection via `video_call_logs`).
+- **Webhooks:** `POST /api/v1/webhooks/video/agora`, `POST /api/v1/webhooks/video/jitsi`, `POST /api/v1/webhooks/video/100ms`, `POST /api/v1/webhooks/video/zegocloud` (idempotent event logging + out-of-order protection via `video_call_logs`).
 - **SSE Event Types:** `video.snapshot`, `video.call.started`, `video.call.accepted`, `video.call.rejected`, `video.user.joined`, `video.user.left`, `video.call.ongoing`, `video.call.disconnected`, `video.call.reconnected`, `video.call.completed`.
 
 ---

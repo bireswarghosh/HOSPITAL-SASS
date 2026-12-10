@@ -273,8 +273,11 @@ async function resolveProviderForSession(
     if (!candidates.some((c) => c.key === p.key)) candidates.push(p)
   }
 
-  // Prefer Jitsi / 100ms / ZegoCloud first
-  const chosen = candidates.find((p) => p.key === 'zego' || p.key === 'hundredms' || p.key === 'jitsi') ?? candidates[0]
+  // Prefer configured SDK / Jitsi providers while honouring caller priority order
+  const chosen =
+    candidates.find(
+      (p) => p.key === 'agora' || p.key === 'zego' || p.key === 'hundredms' || p.key === 'jitsi'
+    ) ?? candidates[0]
   if (!chosen) {
     throw new Error('No enabled video provider configured for this hospital')
   }
@@ -315,6 +318,39 @@ async function mintConnectionForParticipant(input: {
 }): Promise<{ connection: Record<string, unknown>; joinUrl?: string; expiresAt: string }> {
   const { provider, roomId, userId, userName, role, ttlSeconds } = input
   const expiresAt = new Date(Date.now() + ttlSeconds * 1000).toISOString()
+
+  if (provider.key === 'agora') {
+    const appId = (provider.config.appId || '').trim()
+    const appCertificate = (provider.config.appCertificate || '').trim()
+    if (!appId || !appCertificate) {
+      throw new Error('Agora App ID and App Certificate are required')
+    }
+    const { RtcRole, RtcTokenBuilder } = await import('agora-token')
+    const baseNum = Number(String(userId).replace(/\D+/g, '')) || 1
+    const uid = role === 'doctor' ? 900000 + (baseNum % 800000) : 100000 + (baseNum % 800000)
+    const ttl = Math.max(60, Math.trunc(ttlSeconds))
+    const token = RtcTokenBuilder.buildTokenWithUid(
+      appId,
+      appCertificate,
+      roomId,
+      uid,
+      RtcRole.PUBLISHER,
+      ttl,
+      ttl
+    )
+    return {
+      expiresAt,
+      connection: {
+        app_id: appId,
+        channel_name: roomId,
+        room_id: roomId,
+        uid,
+        user_id: userId,
+        user_name: userName,
+        token,
+      },
+    }
+  }
 
   if (provider.key === 'zego') {
     const appId = Number(provider.config.appId)

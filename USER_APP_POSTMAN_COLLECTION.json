@@ -8861,7 +8861,7 @@
     },
     {
       "name": "13 - Admin Video Consultation Control (Hospital Panel)",
-      "description": "Requires an authenticated Hospital Admin browser session cookie (`session`). Configure dynamic provider (`zegocloud`, `100ms`, `jitsi`), test credentials, monitor active sessions, logs & analytics.",
+      "description": "Requires an authenticated Hospital Admin browser session cookie (`session`). Configure dynamic provider (`agora`, `zegocloud`, `100ms`, `jitsi`), test credentials, monitor active sessions, logs & analytics.",
       "item": [
         {
           "name": "1. Get Admin Video Policy Settings",
@@ -9014,7 +9014,7 @@
           "response": []
         },
         {
-          "name": "4. Configure Provider Credentials (ZEGOCLOUD / 100ms / Jitsi)",
+          "name": "4. Configure Provider Credentials (Agora / ZEGOCLOUD / 100ms / Jitsi)",
           "request": {
             "method": "PUT",
             "header": [
@@ -9047,6 +9047,87 @@
             }
           },
           "response": []
+        },
+        {
+          "name": "4b. Configure Agora Provider Credentials",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/admin/video-providers/agora",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "admin",
+                "video-providers",
+                "agora"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"enabled\": true,\n  \"config\": {\n    \"appId\": \"32char_agora_app_id_hex\",\n    \"appCertificate\": \"32char_agora_app_certificate_hex\"\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "name": "4b. Configure Agora Provider Credentials — Success (200)",
+              "originalRequest": {
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/admin/video-providers/agora",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "admin",
+                    "video-providers",
+                    "agora"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"enabled\": true,\n  \"config\": {\n    \"appId\": \"32char_agora_app_id_hex\",\n    \"appCertificate\": \"32char_agora_app_certificate_hex\"\n  }\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"success\": true,\n  \"message\": \"Agora configuration saved securely\"\n}"
+            }
+          ]
         },
         {
           "name": "5. Test Video Provider Connectivity",
@@ -9184,7 +9265,7 @@
       ]
     },
     {
-      "name": "14 - Video Provider Webhooks (Jitsi / 100ms / ZEGOCLOUD)",
+      "name": "14 - Video Provider Webhooks (Agora / Jitsi / 100ms / ZEGOCLOUD)",
       "description": "Idempotent server-to-server webhook receivers updating room lifecycle & call logs.",
       "item": [
         {
@@ -9283,6 +9364,41 @@
             "body": {
               "mode": "raw",
               "raw": "{\n  \"id\": \"jitsi_evt_1001\",\n  \"eventType\": \"PARTICIPANT_JOINED\",\n  \"fqn\": \"hosp_1_appt_701_a1b2c3d4\",\n  \"role\": \"patient\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "4. Agora RTC Notification Webhook Receiver",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/webhooks/video/agora",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "webhooks",
+                "video",
+                "agora"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"noticeId\": \"agora_notice_1001\",\n  \"eventType\": 103,\n  \"payload\": {\n    \"channelName\": \"hosp_1_appt_701_a1b2c3d4\",\n    \"uid\": 100140\n  }\n}",
               "options": {
                 "raw": {
                   "language": "json"

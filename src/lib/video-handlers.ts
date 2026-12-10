@@ -238,7 +238,7 @@ export async function handlePatientAcceptReject(input: {
 }
 
 export async function handleVideoProviderWebhook(
-  provider: 'jitsi' | '100ms' | 'zegocloud',
+  provider: 'jitsi' | '100ms' | 'zegocloud' | 'agora',
   rawBody: string,
   headers: Headers
 ) {
@@ -256,6 +256,8 @@ export async function handleVideoProviderWebhook(
     headers.get('x-100ms-secret') ||
     headers.get('x-zego-signature') ||
     headers.get('x-jaas-signature') ||
+    headers.get('agora-signature') ||
+    headers.get('x-agora-signature') ||
     ''
   const expectedSecret = process.env.VIDEO_WEBHOOK_SECRET?.trim()
   if (expectedSecret && sigHeader && provider !== 'zegocloud') {
@@ -267,9 +269,15 @@ export async function handleVideoProviderWebhook(
     }
   }
 
-  const eventType = String(payload.type ?? payload.event ?? payload.event_type ?? 'webhook.event').slice(0, 64)
+  const nestedPayload = payload.payload as Record<string, unknown> | undefined
+  const eventType = String(payload.type ?? payload.event ?? payload.event_type ?? payload.eventType ?? 'webhook.event').slice(0, 64)
   const roomId = String(
     (payload.data as Record<string, unknown> | undefined)?.room_id ??
+      nestedPayload?.channelName ??
+      nestedPayload?.cname ??
+      payload.channel_name ??
+      payload.channelName ??
+      payload.cname ??
       payload.room_id ??
       payload.room ??
       payload.fqn ??
@@ -289,8 +297,8 @@ export async function handleVideoProviderWebhook(
     return NextResponse.json({ success: true, ignored: true, message: 'Unknown room_id' })
   }
 
-  // Idempotency check by event_id / webhook_id if provided
-  const eventId = String(payload.id ?? payload.event_id ?? '')
+  // Idempotency check by event_id / webhook_id / noticeId if provided
+  const eventId = String(payload.id ?? payload.event_id ?? payload.noticeId ?? '')
   if (eventId) {
     const dup = await prisma.$queryRawUnsafe<Array<{ id: number }>>(
       `SELECT id FROM video_call_logs WHERE session_id = $1 AND event_data->>'webhook_event_id' = $2 LIMIT 1`,

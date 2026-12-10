@@ -91,9 +91,30 @@ export async function testVideoProvider(
     }
 
     if (providerKey === 'agora') {
+      const appId = (provider.config.appId || '').trim()
+      const appCertificate = (provider.config.appCertificate || '').trim()
+      if (!appId || !appCertificate) {
+        return {
+          ok: false,
+          message: 'Agora requires both an App ID and App Certificate.',
+        }
+      }
+      const { RtcRole, RtcTokenBuilder } = await import('agora-token')
+      const token = RtcTokenBuilder.buildTokenWithUid(
+        appId,
+        appCertificate,
+        'connection_test_channel',
+        100001,
+        RtcRole.PUBLISHER,
+        300,
+        300
+      )
+      if (!token) {
+        return { ok: false, message: 'Agora token generation returned an empty token.' }
+      }
       return {
-        ok: Boolean(provider.config.appId && provider.config.appCertificate),
-        message: 'Agora credentials are stored. Native call screen is enabled by the app build.',
+        ok: true,
+        message: 'Agora App ID and App Certificate are valid; RTC token generation succeeded.' + disabledNote,
       }
     }
 
