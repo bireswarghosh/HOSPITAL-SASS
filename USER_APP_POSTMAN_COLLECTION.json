@@ -5769,6 +5769,65 @@
               "body": "{\n  \"success\": true,\n  \"count\": 1,\n  \"data\": [\n    {\n      \"id\": 1,\n      \"title\": \"Booking Confirmed\",\n      \"body\": \"Your ambulance/appointment is confirmed.\"\n    }\n  ]\n}"
             }
           ]
+        },
+        {
+          "name": "8. Get Razorpay Public Key Settings",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/razorpay-settings",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "razorpay-settings"
+              ]
+            }
+          },
+          "response": [
+            {
+              "name": "Get Razorpay Public Key Settings — Success (200)",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{accessToken}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/razorpay-settings",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "razorpay-settings"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"success\": true,\n  \"razorpay_key\": \"rzp_test_ShCsZlBHwUMcF0\",\n  \"key_id\": \"rzp_test_ShCsZlBHwUMcF0\",\n  \"hospital_id\": 1,\n  \"data\": {\n    \"id\": 1,\n    \"hospital_id\": 1,\n    \"razorpay_key\": \"rzp_test_ShCsZlBHwUMcF0\"\n  }\n}"
+            }
+          ]
         }
       ]
     },
