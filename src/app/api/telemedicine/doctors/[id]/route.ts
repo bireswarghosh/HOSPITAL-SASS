@@ -1,5 +1,6 @@
 import bcrypt from 'bcryptjs'
 import { NextResponse, type NextRequest } from 'next/server'
+import { uploadBuffer } from '@/lib/cloudinary'
 import { prisma } from '@/lib/prisma'
 import { getSession } from '@/lib/dal'
 import { writeLegacyMysql } from '@/lib/legacy-mysql'
@@ -259,9 +260,24 @@ export async function PUT(request: NextRequest, { params }: Params) {
       ).catch(() => {})
     }
     if (photo) {
-      await prisma.$executeRaw`
-        UPDATE telemedicine_doctors SET profile_pic_status = 'Yes' WHERE id = ${id}
-      `
+      const buf = Buffer.from(await photo.arrayBuffer())
+      const uploaded = await uploadBuffer(
+        buf,
+        'hospital_doctors',
+        `telemedicine_doc_${session.hospitalId ?? 0}_${id}_${Date.now()}`,
+        session.hospitalId ?? null
+      ).catch(() => null)
+      if (uploaded?.secure_url) {
+        await prisma.$executeRawUnsafe(
+          `UPDATE telemedicine_doctors SET photo_url = $1, profile_pic_status = 'Yes', updated_at = NOW() WHERE id = $2`,
+          uploaded.secure_url,
+          id
+        ).catch(() => {})
+      } else {
+        await prisma.$executeRaw`
+          UPDATE telemedicine_doctors SET profile_pic_status = 'Yes' WHERE id = ${id}
+        `
+      }
     }
   } catch (e) {
     return NextResponse.json(

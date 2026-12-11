@@ -1,5 +1,6 @@
 import bcrypt from 'bcryptjs'
 import { NextResponse, type NextRequest } from 'next/server'
+import { uploadBuffer } from '@/lib/cloudinary'
 
 import { prisma } from '@/lib/prisma'
 import { getSession } from '@/lib/dal'
@@ -270,6 +271,25 @@ export async function POST(request: NextRequest) {
          ${values.booking_quota_config}, ${linkedDoctorId}, NOW(), NOW(), ${session.hospitalId})
     `
 
+    let photoUrl: string | null = null
+    if (photo) {
+      const buf = Buffer.from(await photo.arrayBuffer())
+      const uploaded = await uploadBuffer(
+        buf,
+        'hospital_doctors',
+        `telemedicine_doc_${session.hospitalId}_${nextId}_${Date.now()}`,
+        session.hospitalId
+      ).catch(() => null)
+      if (uploaded?.secure_url) {
+        photoUrl = uploaded.secure_url
+        await prisma.$executeRawUnsafe(
+          `UPDATE telemedicine_doctors SET photo_url = $1, profile_pic_status = 'Yes' WHERE id = $2`,
+          photoUrl,
+          nextId
+        ).catch(() => {})
+      }
+    }
+
     return NextResponse.json(
       {
         success: true,
@@ -282,6 +302,7 @@ export async function POST(request: NextRequest) {
           department_id: values.department_id,
           department_name: values.department_name,
           status: values.status,
+          photo_url: photoUrl,
         },
       },
       { status: 201 }
