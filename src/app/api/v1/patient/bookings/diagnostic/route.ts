@@ -9,6 +9,7 @@ import {
   DEFAULT_HOME_RADIUS_KM,
   DEFAULT_HOSPITAL_LAT,
   DEFAULT_HOSPITAL_LNG,
+  getHospitalServiceRadius,
 } from '@/lib/geo-distance'
 
 export const dynamic = 'force-dynamic'
@@ -205,22 +206,13 @@ export async function POST(request: NextRequest) {
       let hLat = DEFAULT_HOSPITAL_LAT
       let hLng = DEFAULT_HOSPITAL_LNG
       let maxRadius = DEFAULT_HOME_RADIUS_KM
-      try {
-        const sRows = await prisma.$queryRawUnsafe<
-          Array<{ hospital_lat: unknown; hospital_lng: unknown; home_collection_radius_km: unknown }>
-        >(
-          hospitalId
-            ? `SELECT hospital_lat, hospital_lng, home_collection_radius_km FROM diagnostic_settings WHERE hospital_id = $1 OR hospital_id IS NULL ORDER BY (hospital_id IS NULL) ASC, id DESC LIMIT 1`
-            : `SELECT hospital_lat, hospital_lng, home_collection_radius_km FROM diagnostic_settings ORDER BY id DESC LIMIT 1`,
-          ...(hospitalId ? [hospitalId] : [])
-        )
-        if (sRows[0]) {
-          if (sRows[0].hospital_lat != null) hLat = Number(sRows[0].hospital_lat)
-          if (sRows[0].hospital_lng != null) hLng = Number(sRows[0].hospital_lng)
-          if (sRows[0].home_collection_radius_km != null) maxRadius = Number(sRows[0].home_collection_radius_km)
+      if (hospitalId) {
+        const cfg = await getHospitalServiceRadius(hospitalId).catch(() => null)
+        if (cfg) {
+          hLat = cfg.hospital_lat
+          hLng = cfg.hospital_lng
+          maxRadius = cfg.home_collection_radius_km
         }
-      } catch {
-        // fallback defaults
       }
       calculatedDistance = calculateDistanceKm(hLat, hLng, cLat, cLng)
       if (calculatedDistance > maxRadius) {

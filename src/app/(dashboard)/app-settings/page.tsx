@@ -2,18 +2,19 @@
 
 import { useState } from 'react'
 import dynamic from 'next/dynamic'
-import { Cloud, CreditCard, Image, ScrollText, Settings2, Share2, Sparkles, Video } from 'lucide-react'
+import { Cloud, CreditCard, Image, Navigation, ScrollText, Settings2, Share2, Sparkles, Video } from 'lucide-react'
 import RazorpaySettings from '@/components/app-settings/razorpay-settings'
 import SocialMediaSettings from '@/components/app-settings/social-media-settings'
 import CloudinarySettings from '@/components/app-settings/cloudinary-settings'
 import VideoSettings from '@/components/app-settings/video-settings'
+import ServiceRadiusSettings from '@/components/app-settings/service-radius-settings'
 
 // Quill (used by the terms editor) touches `document` during module
 // evaluation, so the editor must never run during SSR.
 const AppTermsSettingsPage = dynamic(() => import('../app-terms-settings/page'), { ssr: false })
 const AppBannerSettingsPage = dynamic(() => import('../app-banner-settings/page'), { ssr: false })
 
-type Tab = 'razorpay' | 'terms' | 'banner' | 'cloudinary' | 'social' | 'video'
+type Tab = 'razorpay' | 'terms' | 'banner' | 'cloudinary' | 'social' | 'video' | 'radius'
 
 const TABS: Array<{ key: Tab; label: string; hint: string; icon: React.ElementType; activeClass: string }> = [
   { key: 'razorpay', label: 'Razorpay', hint: 'Payment gateway keys', icon: CreditCard, activeClass: 'bg-gradient-to-r from-indigo-500 to-violet-600 text-white shadow-md' },
@@ -22,6 +23,7 @@ const TABS: Array<{ key: Tab; label: string; hint: string; icon: React.ElementTy
   { key: 'cloudinary', label: 'Cloudinary', hint: 'CDN & media credentials', icon: Cloud, activeClass: 'bg-gradient-to-r from-sky-500 to-cyan-500 text-white shadow-md' },
   { key: 'social', label: 'Social', hint: 'Social links for the app', icon: Share2, activeClass: 'bg-gradient-to-r from-cyan-500 to-teal-500 text-white shadow-md' },
   { key: 'video', label: 'Video Consultations', hint: 'Agora, ZEGOCLOUD, 100ms, Jitsi & Meet', icon: Video, activeClass: 'bg-gradient-to-r from-violet-500 to-fuchsia-600 text-white shadow-md' },
+  { key: 'radius', label: 'Service Radius', hint: 'Dynamic home collection & pharmacy radius (km)', icon: Navigation, activeClass: 'bg-gradient-to-r from-emerald-500 to-teal-600 text-white shadow-md' },
 ]
 
 export default function AppSettingsPage() {
@@ -86,6 +88,7 @@ export default function AppSettingsPage() {
         {activeTab === 'cloudinary' && <CloudinarySettings />}
         {activeTab === 'social' && <SocialMediaSettings />}
         {activeTab === 'video' && <VideoSettings />}
+        {activeTab === 'radius' && <ServiceRadiusSettings />}
       </div>
     </div>
   )
