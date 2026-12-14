@@ -187,6 +187,18 @@ export async function handlePatientAcceptReject(input: {
   if (['completed', 'cancelled'].includes(session.status)) {
     return NextResponse.json({ success: false, message: `Session already ${session.status}` }, { status: 409 })
   }
+  if (input.decision === 'accept' && ['accepted', 'ongoing'].includes(session.status)) {
+    return NextResponse.json({
+      success: true,
+      duplicate: true,
+      message: 'Call already accepted',
+      data: {
+        appointment_id: input.appointmentId,
+        session_id: session.session_id,
+        video_status: session.status,
+      },
+    })
+  }
 
   const nextStatus = input.decision === 'accept' ? 'accepted' : 'rejected'
   await prisma.$executeRawUnsafe(

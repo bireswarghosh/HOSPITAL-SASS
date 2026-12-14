@@ -773,27 +773,53 @@ export async function endDoctorVideoSession(input: {
   doctorId: number
   reason?: string
 }) {
+  return endParticipantVideoSession({
+    appointmentId: input.appointmentId,
+    hospitalId: input.hospitalId,
+    userId: input.doctorId,
+    role: 'doctor',
+    reason: input.reason,
+  })
+}
+
+export async function endParticipantVideoSession(input: {
+  appointmentId: number
+  hospitalId: number
+  userId: number
+  role: 'doctor' | 'patient'
+  reason?: string
+}) {
   const session = await getActiveSessionForAppointment(input.appointmentId, input.hospitalId)
   if (!session) throw new Error('Video session not found')
-  if (session.doctor_id !== input.doctorId) throw new Error('Forbidden')
+  if (input.role === 'doctor' && session.doctor_id !== input.userId) throw new Error('Forbidden')
+  if (input.role === 'patient' && session.patient_id !== input.userId) throw new Error('Forbidden')
   if (session.status === 'completed') return session
 
-  const refTime = session.connected_at ?? session.started_at ?? session.created_at
-  const durationSec = Math.max(0, Math.round((Date.now() - new Date(refTime).getTime()) / 1000))
+  const settings = await getHospitalVideoSettings(input.hospitalId).catch(() => null)
+  const maxDurationSec = Math.max(60, (settings?.max_call_duration_minutes ?? 30) * 60)
 
+  // Compute actual connected duration strictly in PostgreSQL (zero Node/DB TZ drift),
+  // returning 0 if participants never both connected (`connected_at IS NULL`) and capping
+  // at `max_call_duration_minutes * 60`.
   const updatedRows = await prisma.$queryRawUnsafe<VideoSessionRow[]>(
     `UPDATE video_sessions
         SET status = 'completed',
             ended_at = NOW(),
-            duration_seconds = $1,
+            duration_seconds = CASE
+              WHEN connected_at IS NULL THEN 0
+              ELSE LEAST($1::int, GREATEST(0, EXTRACT(EPOCH FROM (NOW() - connected_at))::int))
+            END,
             end_reason = $2,
             updated_at = NOW()
       WHERE session_id = $3
       RETURNING *`,
-    durationSec,
-    (input.reason || 'completed_by_doctor').slice(0, 100),
+    maxDurationSec,
+    (input.reason || `completed_by_${input.role}`).slice(0, 100),
     session.session_id
   )
+
+  const endedRow = updatedRows[0] ?? session
+  const durationSec = Number(endedRow.duration_seconds ?? 0)
 
   await prisma.$executeRawUnsafe(
     `UPDATE video_participants SET left_at = COALESCE(left_at, NOW()), connection_status = 'disconnected', updated_at = NOW()
@@ -811,18 +837,18 @@ export async function endDoctorVideoSession(input: {
     hospitalId: input.hospitalId,
     appointmentId: input.appointmentId,
     eventType: 'video.call.completed',
-    userId: input.doctorId,
-    role: 'doctor',
+    userId: input.userId,
+    role: input.role,
     provider: session.provider,
     eventData: { duration_seconds: durationSec },
   })
 
   await dispatchRolePush({
     hospitalId: input.hospitalId,
-    userRole: 'patient',
-    userId: session.patient_id,
+    userRole: input.role === 'doctor' ? 'patient' : 'doctor',
+    userId: input.role === 'doctor' ? session.patient_id : session.doctor_id,
     title: 'Video Consultation Ended',
-    body: 'Your video consultation is completed. Check your appointment details for doctor notes & prescription.',
+    body: 'Your video consultation is completed.',
     category: 'video_completed',
     bookingId: input.appointmentId,
     data: {
@@ -833,5 +859,96 @@ export async function endDoctorVideoSession(input: {
     },
   })
 
-  return updatedRows[0]
+  return endedRow
+}
+
+export async function cancelDoctorVideoSession(input: {
+  appointmentId: number
+  hospitalId: number
+  doctorId: number
+  reason?: string
+}) {
+  const session = await getActiveSessionForAppointment(input.appointmentId, input.hospitalId)
+  if (!session) throw new Error('Active video session not found')
+  if (session.doctor_id !== input.doctorId) throw new Error('Forbidden')
+  if (['completed', 'cancelled'].includes(session.status)) return session
+
+  const updatedRows = await prisma.$queryRawUnsafe<VideoSessionRow[]>(
+    `UPDATE video_sessions
+        SET status = 'cancelled',
+            ended_at = NOW(),
+            end_reason = $1,
+            updated_at = NOW()
+      WHERE session_id = $2
+      RETURNING *`,
+    (input.reason || 'cancelled_by_doctor').slice(0, 100),
+    session.session_id
+  )
+
+  await logVideoEvent({
+    sessionId: session.session_id,
+    hospitalId: input.hospitalId,
+    appointmentId: input.appointmentId,
+    eventType: 'video.call.cancelled',
+    userId: input.doctorId,
+    role: 'doctor',
+    provider: session.provider,
+    eventData: { reason: input.reason || 'cancelled_by_doctor' },
+  })
+
+  await dispatchRolePush({
+    hospitalId: input.hospitalId,
+    userRole: 'patient',
+    userId: session.patient_id,
+    title: 'Video Call Cancelled',
+    body: 'The doctor cancelled the outgoing video call.',
+    category: 'video_cancelled',
+    bookingId: input.appointmentId,
+    data: {
+      type: 'video_call_cancelled',
+      appointment_id: String(input.appointmentId),
+      session_id: session.session_id,
+    },
+  })
+
+  return updatedRows[0] ?? session
+}
+
+/**
+ * Keeps `video_sessions` synchronized whenever an appointment is marked
+ * `completed` or `cancelled` via appointment status endpoints.
+ */
+export async function syncVideoSessionOnAppointmentStatus(
+  appointmentId: number,
+  hospitalId: number,
+  appointmentStatus: string
+) {
+  await ensureVideoTables()
+  const st = appointmentStatus.trim().toLowerCase()
+  if (st !== 'completed' && st !== 'complete' && st !== 'cancelled' && st !== 'canceled') return
+
+  const targetVideoStatus = st.startsWith('cancel') ? 'cancelled' : 'completed'
+  const settings = await getHospitalVideoSettings(hospitalId).catch(() => null)
+  const maxDurationSec = Math.max(60, (settings?.max_call_duration_minutes ?? 30) * 60)
+
+  await prisma.$executeRawUnsafe(
+    `UPDATE video_sessions
+        SET status = $1,
+            ended_at = COALESCE(ended_at, NOW()),
+            duration_seconds = CASE
+              WHEN $1 = 'cancelled' OR connected_at IS NULL THEN COALESCE(duration_seconds, 0)
+              WHEN duration_seconds > 0 THEN LEAST($2::int, duration_seconds)
+              ELSE LEAST($2::int, GREATEST(0, EXTRACT(EPOCH FROM (NOW() - connected_at))::int))
+            END,
+            end_reason = COALESCE(end_reason, $3),
+            updated_at = NOW()
+      WHERE hospital_id = $4
+        AND appointment_id = $5
+        AND status NOT IN ('completed', 'cancelled', 'rejected', 'missed', 'timeout', 'failed')`,
+    targetVideoStatus,
+    maxDurationSec,
+    `appointment_${targetVideoStatus}`,
+    hospitalId,
+    appointmentId
+  ).catch(() => {})
 }

@@ -16,6 +16,7 @@ export async function streamAppointmentVideoEvents(input: {
   userId: number
   role: 'doctor' | 'patient'
   signal: AbortSignal
+  lastEventId?: number
 }) {
   await ensureVideoTables()
 
@@ -35,9 +36,10 @@ export async function streamAppointmentVideoEvents(input: {
 
   const stream = new ReadableStream<Uint8Array>({
     async start(controller) {
-      let lastLogId = 0
-      const send = (event: string, data: unknown) => {
-        const chunk = `event: ${event}\ndata: ${JSON.stringify(data)}\n\n`
+      let lastLogId = Math.max(0, Number(input.lastEventId ?? 0) || 0)
+      const send = (event: string, data: unknown, id?: number) => {
+        const idLine = id != null ? `id: ${id}\n` : ''
+        const chunk = `${idLine}event: ${event}\ndata: ${JSON.stringify(data)}\n\n`
         controller.enqueue(encoder.encode(chunk))
       }
 
@@ -102,17 +104,25 @@ export async function streamAppointmentVideoEvents(input: {
 
         for (const row of logs) {
           lastLogId = Math.max(lastLogId, row.id)
-          send(row.event_type, {
-            id: row.id,
-            appointment_id: input.appointmentId,
-            session_id: row.session_id,
-            event_type: row.event_type,
-            user_id: row.user_id,
-            role: row.role,
-            provider: row.provider ? toPublicProviderName(row.provider) : null,
-            event_data: row.event_data,
-            created_at: row.created_at.toISOString(),
-          })
+          send(
+            row.event_type,
+            {
+              id: row.id,
+              appointment_id: input.appointmentId,
+              session_id: row.session_id,
+              event_type: row.event_type,
+              user_id: row.user_id,
+              role: row.role,
+              provider: row.provider ? toPublicProviderName(row.provider) : null,
+              event_data: row.event_data,
+              created_at: row.created_at.toISOString(),
+            },
+            row.id
+          )
+        }
+
+        if (logs.length === 0) {
+          controller.enqueue(encoder.encode(`: heartbeat ${Date.now()}\n\n`))
         }
 
         await new Promise((r) => setTimeout(r, 1500))

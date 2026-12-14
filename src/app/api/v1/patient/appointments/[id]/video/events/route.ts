@@ -14,11 +14,13 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
   }
   const hospitalId = await resolvePatientHospital(session)
   if (!hospitalId) return NextResponse.json({ success: false, message: 'Hospital not resolved' }, { status: 400 })
+  const lastId = Number(request.headers.get('last-event-id') || request.nextUrl.searchParams.get('after_id') || 0) || 0
   return streamAppointmentVideoEvents({
     appointmentId,
     hospitalId,
     userId: session.patientId,
     role: 'patient',
     signal: request.signal,
+    lastEventId: lastId,
   })
 }

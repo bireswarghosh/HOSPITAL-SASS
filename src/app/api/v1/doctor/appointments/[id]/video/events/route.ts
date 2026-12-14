@@ -12,11 +12,13 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
   if (!Number.isInteger(appointmentId) || appointmentId <= 0) {
     return NextResponse.json({ success: false, message: 'Invalid appointment id' }, { status: 400 })
   }
+  const lastId = Number(request.headers.get('last-event-id') || request.nextUrl.searchParams.get('after_id') || 0) || 0
   return streamAppointmentVideoEvents({
     appointmentId,
     hospitalId: auth.hospitalId,
     userId: auth.doctorId,
     role: 'doctor',
     signal: request.signal,
+    lastEventId: lastId,
   })
 }

@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from 'next/server'
 import { prisma } from '@/lib/prisma'
 import { requireDoctor } from '@/lib/doctor-auth'
+import { syncVideoSessionOnAppointmentStatus } from '@/lib/video-service'
 
 export const dynamic = 'force-dynamic'
 
@@ -35,5 +36,6 @@ export async function PUT(
     where: { id: appointmentId },
     data: { status },
   })
+  await syncVideoSessionOnAppointmentStatus(appointmentId, auth.hospitalId, status)
   return NextResponse.json({ success: true, message: `Appointment ${status}`, status })
 }
