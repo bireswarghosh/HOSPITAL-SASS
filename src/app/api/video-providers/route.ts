@@ -1,5 +1,9 @@
 import { NextResponse, type NextRequest } from 'next/server'
 import { getHospitalSession } from '@/lib/dal'
+import { getPatientSession, resolvePatientHospital } from '@/lib/patient-session'
+import { requireDoctor } from '@/lib/doctor-auth'
+import { resolveHospitalByCode } from '@/lib/patient-auth'
+import { getHospitalVideoSettings, toPublicProviderName } from '@/lib/video-service'
 import {
   listHospitalVideoProviders,
   providerDefinition,
@@ -19,21 +23,78 @@ import { getUsageMap } from '@/lib/video-usage'
  * never accepted.
  */
 
-export async function GET() {
-  const session = await getHospitalSession()
-  if (!session?.hospitalId) {
+export async function GET(request: NextRequest) {
+  const adminSession = await getHospitalSession()
+  if (adminSession?.hospitalId) {
+    try {
+      const data = await listHospitalVideoProviders(adminSession.hospitalId)
+      const usage = await getUsageMap(
+        data.providers.map((p) => ({ key: p.key, config: p.config as Record<string, unknown> }))
+      )
+      return NextResponse.json({
+        success: true,
+        data: { ...data, providers: data.providers.map((p) => ({ ...p, usage: usage[p.key] })) },
+      })
+    } catch (e) {
+      return NextResponse.json(
+        { success: false, message: e instanceof Error ? e.message : 'Video settings read failed' },
+        { status: 500 }
+      )
+    }
+  }
+
+  // Allow Patient App / Doctor App Bearer tokens or explicit hospitalCode/hospital_id
+  // to inspect non-secret enabled video providers without requiring Admin login.
+  let hospitalId: number | null = null
+  const patSession = await getPatientSession().catch(() => null)
+  if (patSession) {
+    hospitalId = await resolvePatientHospital(patSession).catch(() => null)
+  }
+  if (!hospitalId) {
+    const docAuth = await requireDoctor(request).catch(() => null)
+    if (docAuth && !(docAuth instanceof NextResponse)) {
+      hospitalId = docAuth.hospitalId
+    }
+  }
+  if (!hospitalId) {
+    const code = request.nextUrl.searchParams.get('hospitalCode') ?? request.nextUrl.searchParams.get('hospital_code')
+    const hidParam = Number(request.nextUrl.searchParams.get('hospital_id'))
+    if (code) {
+      const resolved = await resolveHospitalByCode(code).catch(() => null)
+      if (resolved && !('error' in resolved)) hospitalId = resolved.hospital_id
+    } else if (Number.isInteger(hidParam) && hidParam > 0) {
+      hospitalId = hidParam
+    }
+  }
+
+  if (!hospitalId) {
     return NextResponse.json({ success: false, message: 'Unauthorized' }, { status: 401 })
   }
+
   try {
-    const data = await listHospitalVideoProviders(session.hospitalId)
-    // Quotas are platform-wide (one provider account), so the hospital sees the
-    // same remaining-minutes figure the switching logic uses.
-    const usage = await getUsageMap(
-      data.providers.map((p) => ({ key: p.key, config: p.config as Record<string, unknown> }))
-    )
+    const [data, policy] = await Promise.all([
+      listHospitalVideoProviders(hospitalId),
+      getHospitalVideoSettings(hospitalId),
+    ])
+    const enabledProviders = data.providers.filter((p) => p.enabled)
     return NextResponse.json({
       success: true,
-      data: { ...data, providers: data.providers.map((p) => ({ ...p, usage: usage[p.key] })) },
+      data: {
+        hospitalId,
+        hospitalName: data.hospitalName,
+        enabled: policy.enabled,
+        default_provider: toPublicProviderName(policy.default_provider),
+        fallback_provider: policy.fallback_provider ? toPublicProviderName(policy.fallback_provider) : null,
+        enabled_providers: enabledProviders.map((p) => toPublicProviderName(p.key)),
+        providers: data.providers.map((p) => ({
+          key: toPublicProviderName(p.key),
+          internal_key: p.key,
+          label: p.label,
+          kind: p.kind,
+          enabled: p.enabled,
+          status: p.status,
+        })),
+      },
     })
   } catch (e) {
     return NextResponse.json(
