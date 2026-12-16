@@ -34,7 +34,7 @@ export async function POST(request: NextRequest) {
   const pkgName = (b.Package ?? '').toString().trim()
   if (!pkgName) return NextResponse.json({ success: false, error: 'Package Name is required' }, { status: 400 })
   if (b.DescId !== undefined && b.DescId !== '' && b.DescId !== null && !inum(b.DescId)) return NextResponse.json({ success: false, error: 'Invalid Account Ledger' }, { status: 400 })
-  const max = await prisma.renamedpackage.aggregate({ where: { hospital_id: session.hospitalId }, _max: { PackageId: true } })
+  const max = await prisma.renamedpackage.aggregate({ _max: { PackageId: true } })
   const nextId = (max._max.PackageId ?? 0) + 1
   const created = await prisma.renamedpackage.create({
     data: {

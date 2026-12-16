@@ -104,7 +104,7 @@ export async function DELETE(_request: NextRequest, context: { params: Promise<{
 
   try {
     await prisma.test.update({ where: { TestId: testId }, data: { Active: 0 } })
-    const references = await testReferenceCount(testId)
+    const references = await testReferenceCount(testId, loaded.tenant.hospitalId)
     return NextResponse.json({
       success: true,
       references,

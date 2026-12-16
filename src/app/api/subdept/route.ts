@@ -34,7 +34,7 @@ export async function GET() {
   const rows = await prisma.$queryRaw<SubDeptRow[]>`
     SELECT "SubDepartmentId", "SubDepartment", "DepartmentId", "SpRemTag", "hospital_id"
       FROM "subdepartment"
-     WHERE "hospital_id" = ${tenant.hospitalId}::integer OR "hospital_id" IS NULL
+     WHERE "hospital_id" = ${tenant.hospitalId}::integer
      ORDER BY "SubDepartmentId" ASC
   `
   return NextResponse.json({ success: true, data: rows.map(shape) })

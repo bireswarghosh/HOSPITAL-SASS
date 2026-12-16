@@ -25,7 +25,7 @@ async function findRow(id: number, hospitalId: number) {
     SELECT "SubDepartmentId", "SubDepartment", "DepartmentId", "SpRemTag", "hospital_id"
       FROM "subdepartment"
      WHERE "SubDepartmentId" = ${id}
-       AND ("hospital_id" = ${hospitalId}::integer OR "hospital_id" IS NULL)
+       AND "hospital_id" = ${hospitalId}::integer
      LIMIT 1
   `
   return rows[0] ?? null
@@ -54,9 +54,9 @@ export async function PUT(request: Request, { params }: { params: Promise<{ id: 
   const rows = await prisma.$queryRaw<SubDeptRow[]>`
     UPDATE "subdepartment"
        SET "SubDepartment" = ${String(name).slice(0, 50)},
-           "DepartmentId" = ${departmentId},
-           "hospital_id" = COALESCE("hospital_id", ${tenant.hospitalId}::integer)
+           "DepartmentId" = ${departmentId}
      WHERE "SubDepartmentId" = ${id}
+       AND "hospital_id" = ${tenant.hospitalId}::integer
      RETURNING "SubDepartmentId", "SubDepartment", "DepartmentId", "SpRemTag", "hospital_id"
   `
   return NextResponse.json({ success: true, data: shape(rows[0]) })
@@ -79,7 +79,7 @@ export async function DELETE(_request: Request, { params }: { params: Promise<{ 
     await prisma.$executeRaw`
       DELETE FROM "subdepartment"
        WHERE "SubDepartmentId" = ${id}
-         AND ("hospital_id" = ${tenant.hospitalId}::integer OR "hospital_id" IS NULL)
+         AND "hospital_id" = ${tenant.hospitalId}::integer
     `
     return NextResponse.json({ success: true })
   } catch (e) {

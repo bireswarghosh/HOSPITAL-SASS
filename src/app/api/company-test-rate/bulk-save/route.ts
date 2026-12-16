@@ -26,7 +26,13 @@ export async function POST(request: NextRequest) {
       session.hospitalId
     )
     if (existing.length > 0) {
-      await prisma.$executeRawUnsafe(`UPDATE companytestrate SET "Percent" = $1, "Rate" = $2 WHERE "Id" = $3`, Percent, Rate, existing[0].Id)
+      await prisma.$executeRawUnsafe(
+        `UPDATE companytestrate SET "Percent" = $1, "Rate" = $2 WHERE "Id" = $3 AND "hospital_id" = $4::integer`,
+        Percent,
+        Rate,
+        existing[0].Id,
+        session.hospitalId
+      )
     } else {
       await prisma.$executeRawUnsafe(
         `INSERT INTO companytestrate ("ReferalId", "TestId", "Percent", "Rate", "hospital_id") VALUES ($1, $2, $3, $4, $5::integer)`,

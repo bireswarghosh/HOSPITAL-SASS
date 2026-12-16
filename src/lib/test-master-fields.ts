@@ -186,7 +186,7 @@ export async function listSubDepartments(hospitalId: number): Promise<SubDepartm
   return prisma.$queryRawUnsafe<SubDepartmentRow[]>(
     `SELECT s."SubDepartmentId", s."SubDepartment", s."DepartmentId", d."Department", d."DepShName"
      FROM subdepartment s
-     LEFT JOIN department d ON d."DepartmentId" = s."DepartmentId"
+     LEFT JOIN department d ON d."DepartmentId" = s."DepartmentId" AND d."hospital_id" = s."hospital_id"
      WHERE s."hospital_id" = $1::integer
      ORDER BY s."SubDepartment" ASC`,
     hospitalId
@@ -201,7 +201,15 @@ export async function listSampleTypeOptions(hospitalId: number): Promise<SampleT
   })
 }
 
-export async function testReferenceCount(testId: number): Promise<number> {
+export async function testReferenceCount(testId: number, hospitalId?: number): Promise<number> {
+  if (hospitalId !== undefined) {
+    const [row] = await prisma.$queryRawUnsafe<{ count: number }[]>(
+      `SELECT COUNT(*)::int AS count FROM test_estimate_line WHERE test_id = $1::integer AND hospital_id = $2::integer`,
+      testId,
+      hospitalId
+    )
+    return row?.count ?? 0
+  }
   const [row] = await prisma.$queryRawUnsafe<{ count: number }[]>(
     `SELECT COUNT(*)::int AS count FROM test_estimate_line WHERE test_id = $1::integer`,
     testId

@@ -36,22 +36,36 @@ async function generateReceiptId(tenantId: number, dateInput?: string): Promise<
   return `${String((Number.isNaN(num) ? 0 : num) + 1).padStart(6, '0')}/${suffix}`
 }
 
-async function updateCaseBalance(reffId: string): Promise<void> {
+async function updateCaseBalance(reffId: string, hospitalId: number): Promise<void> {
   try {
-    const rows = await prisma.$queryRawUnsafe<{ paid: number; disc: number }[]>(
-      `SELECT COALESCE(SUM(COALESCE("Amount",0)),0) AS paid, COALESCE(SUM(COALESCE("DiscAmt",0)),0) AS disc FROM "moneyreceipt01" WHERE "ReffId" = $1`,
-      reffId
+    const receipts = await prisma.$queryRawUnsafe<{ Amount: number | null; DiscAmt: number | null }[]>(
+      `SELECT "Amount", "DiscAmt"
+       FROM "moneyreceipt01"
+       WHERE "ReffId" = $1 AND "hospital_id" = $2::integer
+       ORDER BY "ReceiptDate" ASC NULLS LAST, "ReceiptTime" ASC NULLS LAST, "ReceiptId" ASC`,
+      reffId,
+      hospitalId
     )
-    const paid = Number(rows[0]?.paid ?? 0)
-    const disc = Number(rows[0]?.disc ?? 0)
+    let paid = 0
+    let subsequentDisc = 0
+    receipts.forEach((r, idx) => {
+      paid += Number(r.Amount ?? 0)
+      if (idx >= 1) subsequentDisc += Number(r.DiscAmt ?? 0)
+    })
     const cases = await prisma.$queryRawUnsafe<{ GrossAmt: number | null }[]>(
-      `SELECT "GrossAmt" FROM "case01" WHERE "CaseId" = $1`,
-      reffId
+      `SELECT "GrossAmt" FROM "case01" WHERE "CaseId" = $1 AND "hospital_id" = $2::integer`,
+      reffId,
+      hospitalId
     )
     if (cases.length > 0) {
       const gross = Number(cases[0].GrossAmt ?? 0)
-      const balance = Math.max(0, gross - paid - disc)
-      await prisma.$executeRawUnsafe(`UPDATE "case01" SET "Balance" = $1::real WHERE "CaseId" = $2`, balance, reffId)
+      const balance = Math.max(0, gross - paid - subsequentDisc)
+      await prisma.$executeRawUnsafe(
+        `UPDATE "case01" SET "Balance" = $1::real WHERE "CaseId" = $2 AND "hospital_id" = $3::integer`,
+        balance,
+        reffId,
+        hospitalId
+      )
     }
   } catch {
     // balance rollup must never block receipt operations
@@ -124,7 +138,7 @@ export async function GET(request: NextRequest) {
     `SELECT m.*, c."PatientName", c."Phone", c."DoctorId", c."CaseDate", c."Add1", c."Add2", c."Add3",
             c."Age", c."Sex", c."Total", c."DescAmt" AS "DescAmtCase", c."GrossAmt", c."Balance"
      FROM "moneyreceipt01" m
-     LEFT JOIN "case01" c ON m."ReffId" = c."CaseId"
+     LEFT JOIN "case01" c ON m."ReffId" = c."CaseId" AND c."hospital_id" = m."hospital_id"
      WHERE ${where}
      ORDER BY m."ReceiptDate" DESC NULLS LAST, m."ReceiptTime" DESC NULLS LAST
      LIMIT $${limitIdx}::integer OFFSET $${offsetIdx}::integer`,
@@ -168,8 +182,9 @@ export async function POST(request: NextRequest) {
   const receiptNo = `M-${receiptId}`
 
   const seq = await prisma.$queryRawUnsafe<{ cnt: number }[]>(
-    `SELECT COUNT(*) AS cnt FROM "moneyreceipt01" WHERE "ReffId" = $1`,
-    reffId
+    `SELECT COUNT(*) AS cnt FROM "moneyreceipt01" WHERE "ReffId" = $1 AND "hospital_id" = $2::integer`,
+    reffId,
+    tenant.hospitalId
   )
   const mrSeqNo = Number(seq[0]?.cnt ?? 0) + 1
 
@@ -199,7 +214,7 @@ export async function POST(request: NextRequest) {
     ...cols.map((c) => row[c])
   )
 
-  await updateCaseBalance(reffId)
+  await updateCaseBalance(reffId, tenant.hospitalId)
 
   return NextResponse.json(
     { success: true, message: 'Money receipt created successfully', data: { ReceiptId: receiptId, ReceiptNo: receiptNo, MRSeqNo: mrSeqNo, ...body } },

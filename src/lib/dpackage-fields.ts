@@ -82,14 +82,13 @@ export function findDuplicateDpackage(
   })
 }
 
-/** DpackageId has no sequence: max+1, scoped to the tenant. */
+/** DpackageId is a global PK with no sequence: use global max+1 while stamping hospital_id on insert. */
 export async function nextDpackageId(
-  hospitalId: number,
+  _hospitalId: number,
   tx: Prisma.TransactionClient | typeof prisma = prisma
 ): Promise<number> {
   const [row] = await tx.$queryRawUnsafe<{ max: number | null }[]>(
-    `SELECT COALESCE(MAX("DpackageId"), 0)::int AS max FROM "dpackage" WHERE "hospital_id" = $1::integer`,
-    hospitalId
+    `SELECT COALESCE(MAX("DpackageId"), 0)::int AS max FROM "dpackage"`
   )
   return (row?.max ?? 0) + 1
 }
@@ -145,8 +144,8 @@ export async function readLines(DpackageId: number, hospitalId: number) {
     `SELECT d."SlNo", d."Profileyn", d."TestId", d."ProfileID",
             COALESCE(t."Test", p."Profile") AS "Label"
        FROM "dpackageprofiletest" d
-       LEFT JOIN "test" t ON d."Profileyn" = 'N' AND t."TestId" = d."TestId"
-       LEFT JOIN "profile" p ON d."Profileyn" = 'Y' AND p."ProfileId" = d."ProfileID"
+       LEFT JOIN "test" t ON d."Profileyn" = 'N' AND t."TestId" = d."TestId" AND t."hospital_id" = d."hospital_id"
+       LEFT JOIN "profile" p ON d."Profileyn" = 'Y' AND p."ProfileId" = d."ProfileID" AND p."hospital_id" = d."hospital_id"
       WHERE d."DpackageId" = $1::integer AND d."hospital_id" = $2::integer
       ORDER BY d."SlNo" ASC NULLS LAST`,
     DpackageId,

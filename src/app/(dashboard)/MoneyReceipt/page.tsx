@@ -1327,22 +1327,34 @@ function MoneyReceiptPageInner() {
       return
     }
     const amount = numv(form.Amount)
+    const discAmt = numv(form.DescAmt)
+    const billAmt = numv(form.BillAmount)
+    const isFirstReceipt = editing && editMrIndex === 0
+    const priorPaid = editing
+      ? editHist.filter((x) => x.ReceiptId !== form.ReceiptId).reduce((s, x) => s + (Number(x.Amount) || 0), 0)
+      : Number(caseInfo?.ReceiptPaid ?? 0)
+    const priorSubDisc = editing
+      ? editHist.reduce((s, x, idx) => (idx >= 1 && x.ReceiptId !== form.ReceiptId ? s + (Number(x.DiscAmt) || 0) : s), 0)
+      : Number(caseInfo?.ReceiptDiscount ?? 0)
+    const cBalAmt = Math.max(0, billAmt - priorPaid - priorSubDisc)
+    const balAmt = Math.max(0, cBalAmt - amount - (isFirstReceipt ? 0 : discAmt))
     setSaving(true)
     setError('')
     const payload = {
       ReffId: form.ReffId.trim(),
       ReceiptDate: form.ReceiptDate,
       ReceiptTime: form.ReceiptTime,
-      BillAmount: numv(form.BillAmount),
+      BillAmount: billAmt,
       Desc: form.DescPct === '' ? null : numv(form.DescPct),
-      DescAmt: numv(form.DescAmt),
+      DiscAmt: discAmt,
       Amount: amount,
-      CBalAmt: Math.max(0, numv(form.BillAmount) - numv(form.DescAmt) - amount),
+      CBalAmt: cBalAmt,
+      BalanceAmt: balAmt,
       Narration: form.Narration.trim() || null,
-      Remarks: form.Narration.trim() || null,
+      Remarks: form.Narration.trim() || (amount < 0 ? 'Refund Money Receipt' : editing ? null : '2nd Money Receipt'),
       ...(form.UserId !== '' ? { UserId: Number(form.UserId) } : {}),
       paymentMethods: form.paymentMethods
-        .filter((m) => m.Amount && m.Amount > 0)
+        .filter((m) => m.Amount !== 0 && !Number.isNaN(Number(m.Amount)))
         .map((m) => ({ Method: m.Method, Amount: m.Amount })),
     }
     try {
@@ -2529,7 +2541,11 @@ function MoneyReceiptPageInner() {
                         <span className="h-1.5 w-1.5 rounded-full bg-emerald-300" />
                         {(() => {
                           const bill = numv(form.BillAmount)
-                          const disc = numv(form.DescAmt)
+                          const otherSubDisc = editHist.reduce(
+                            (s, x, idx) => (idx >= 1 && x.ReceiptId !== form.ReceiptId ? s + (Number(x.DiscAmt) || 0) : s),
+                            0
+                          )
+                          const disc = otherSubDisc + (editMrIndex === 0 ? 0 : numv(form.DescAmt))
                           const others = editHist
                             .filter((x) => x.ReceiptId !== form.ReceiptId)
                             .reduce((s, x) => s + (Number(x.Amount) || 0), 0)
@@ -2540,7 +2556,11 @@ function MoneyReceiptPageInner() {
                       </div>
                       {(() => {
                         const bill = numv(form.BillAmount)
-                        const disc = numv(form.DescAmt)
+                        const otherSubDisc = editHist.reduce(
+                          (s, x, idx) => (idx >= 1 && x.ReceiptId !== form.ReceiptId ? s + (Number(x.DiscAmt) || 0) : s),
+                          0
+                        )
+                        const disc = otherSubDisc + (editMrIndex === 0 ? 0 : numv(form.DescAmt))
                         const current = numv(form.Amount)
                         const others = editHist
                           .filter((x) => x.ReceiptId !== form.ReceiptId)

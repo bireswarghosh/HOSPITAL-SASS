@@ -647,8 +647,7 @@ export default function CaseEntryForm({
     }))
     setSelectedTests(tests)
     const receipts = (c.receipts ?? []) as { Amount?: number | null }[]
-    const paid = receipts.reduce((s, r) => s + Number(r.Amount ?? 0), 0)
-    const adv = Math.max(0, paid - Number((c as Record<string, unknown>).ReceiptDiscount ?? 0))
+    const adv = receipts.length > 0 ? Number(receipts[0].Amount ?? 0) : Number(c.Advance ?? 0)
     setAdvance(String(adv))
   }
 
@@ -1108,6 +1107,27 @@ export default function CaseEntryForm({
 
       const advanceAmt = numv(advance)
       const method = PAY_METHOD[paymentType] ?? 'CASH'
+      const mrPayload = {
+        Amount: advanceAmt,
+        BillAmount: grossAmt,
+        Desc: numv(descPct),
+        DiscAmt: numv(descAmt),
+        CBalAmt: grossAmt,
+        BalanceAmt: Math.max(0, grossAmt - advanceAmt),
+        TypeofReceipt: 1,
+        DiscOtherId: 1,
+        DiscChk: 'Y',
+        HeadId: 'HEAD001',
+        ReffType: paymentType,
+        MRType: paymentType,
+        AgentDiscId: 1,
+        TDS: 0,
+        AdjAmt: 0,
+        BankName: bankName.trim() || null,
+        ChequeNo: chequeNo.trim() || null,
+        paymentMethods: [{ Method: method, Amount: advanceAmt }],
+        Narration: advanceAmt > 0 ? `${method} ${money(advanceAmt)}` : null,
+      }
       if (editId) {
         const detail = await fetch(`/api/cases/${editId}`).then((r) => r.json())
         const receipts = detail.success ? detail.data?.receipts ?? [] : []
@@ -1116,46 +1136,30 @@ export default function CaseEntryForm({
           await fetch(`/api/money-receipts/${rid}`, {
             method: 'PUT',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-              Amount: advanceAmt,
-              BillAmount: grossAmt,
-              DescAmt: numv(descAmt),
-              CBalAmt: Math.max(0, grossAmt - advanceAmt),
-              paymentMethods: [{ Method: method, Amount: advanceAmt }],
-              Narration: advanceAmt > 0 ? `${method} ${money(advanceAmt)}` : null,
-            }),
+            body: JSON.stringify(mrPayload),
           })
-        } else if (advanceAmt > 0) {
+        } else {
           await fetch('/api/money-receipts', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({
               ReffId: editId,
               ReceiptDate: caseDate,
-              Amount: advanceAmt,
-              BillAmount: grossAmt,
-              DescAmt: numv(descAmt),
-              CBalAmt: Math.max(0, grossAmt - advanceAmt),
-              paymentMethods: [{ Method: method, Amount: advanceAmt }],
-              Narration: `${method} ${money(advanceAmt)}`,
-              Remarks: remarks || null,
+              Remarks: remarks || 'Receipt',
+              ...mrPayload,
             }),
           })
         }
-      } else if (advanceAmt > 0 && caseId) {
+      } else if (caseId) {
+        // Legacy CaseEntry always creates the 1st Money Receipt even when Advance is 0
         const res = await fetch('/api/money-receipts', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
             ReffId: caseId,
             ReceiptDate: caseDate,
-            Amount: advanceAmt,
-            BillAmount: grossAmt,
-            DescAmt: numv(descAmt),
-            CBalAmt: Math.max(0, grossAmt - advanceAmt),
-            paymentMethods: [{ Method: method, Amount: advanceAmt }],
-            Narration: `${method} ${money(advanceAmt)}`,
-            Remarks: remarks || null,
+            Remarks: remarks || 'Receipt',
+            ...mrPayload,
           }),
         }).then((r) => r.json())
         if (!res.success) {

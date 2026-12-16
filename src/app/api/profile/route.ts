@@ -145,8 +145,7 @@ export async function POST(request: NextRequest) {
 
     const created = await prisma.$transaction(async (tx) => {
       const maxRows = await tx.$queryRawUnsafe<{ max: number }[]>(
-        `SELECT COALESCE(MAX("ProfileId"), 0)::int AS max FROM "profile" WHERE "hospital_id" = $1::integer`,
-        session.hospitalId
+        `SELECT COALESCE(MAX("ProfileId"), 0)::int AS max FROM "profile"`
       )
       const nextId = (maxRows[0]?.max ?? 0) + 1
       return tx.profile.create({

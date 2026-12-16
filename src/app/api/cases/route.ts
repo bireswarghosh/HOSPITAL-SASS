@@ -61,16 +61,32 @@ async function generateCaseId(tenantId: number): Promise<string> {
   return `${String(nextNum).padStart(6, '0')}/${sessionYr}`
 }
 
-async function attachReceiptTotals(rows: Record<string, unknown>[]): Promise<Record<string, unknown>[]> {
+async function attachReceiptTotals(
+  rows: Record<string, unknown>[],
+  hospitalId: number
+): Promise<Record<string, unknown>[]> {
   const caseIds = [...new Set(rows.map((r) => r.CaseId).filter((id): id is string => Boolean(id)))]
   if (caseIds.length === 0) return rows
-  const placeholders = caseIds.map((_, i) => `$${i + 1}`).join(',')
-  const receipts = await prisma.$queryRawUnsafe<{ ReffId: string; paid: number; disc: number }[]>(
-    `SELECT "ReffId", COALESCE(SUM(COALESCE("Amount",0)),0) AS paid, COALESCE(SUM(COALESCE("DiscAmt",0)),0) AS disc
-     FROM "moneyreceipt01" WHERE "ReffId" IN (${placeholders}) GROUP BY "ReffId"`,
+  const placeholders = caseIds.map((_, i) => `$${i + 2}`).join(',')
+  const receipts = await prisma.$queryRawUnsafe<{ ReffId: string; Amount: number | null; DiscAmt: number | null }[]>(
+    `SELECT "ReffId", "Amount", "DiscAmt"
+     FROM "moneyreceipt01"
+     WHERE "hospital_id" = $1::integer AND "ReffId" IN (${placeholders})
+     ORDER BY "ReffId" ASC, "ReceiptDate" ASC NULLS LAST, "ReceiptTime" ASC NULLS LAST, "ReceiptId" ASC`,
+    hospitalId,
     ...caseIds
   )
-  const map = new Map(receipts.map((r) => [r.ReffId, { paid: Number(r.paid) || 0, disc: Number(r.disc) || 0 }]))
+  const map = new Map<string, { paid: number; disc: number; seenFirst: boolean }>()
+  for (const r of receipts) {
+    const entry = map.get(r.ReffId) ?? { paid: 0, disc: 0, seenFirst: false }
+    entry.paid += Number(r.Amount ?? 0)
+    if (entry.seenFirst) {
+      entry.disc += Number(r.DiscAmt ?? 0)
+    } else {
+      entry.seenFirst = true
+    }
+    map.set(r.ReffId, entry)
+  }
   return rows.map((row) => {
     const m = map.get(String(row.CaseId)) ?? { paid: 0, disc: 0 }
     return { ...row, ReceiptPaid: m.paid, ReceiptDiscount: m.disc }
@@ -190,7 +206,7 @@ export async function GET(request: NextRequest) {
       idx += 1
     }
     conditions.push(
-      `EXISTS (SELECT 1 FROM "casedtl01" cd LEFT JOIN "test" t ON cd."TestId"::int = t."TestId" WHERE cd."CaseId" = c."CaseId" AND (${ors.join(' OR ')}))`
+      `EXISTS (SELECT 1 FROM "casedtl01" cd LEFT JOIN "test" t ON cd."TestId"::int = t."TestId" AND t."hospital_id" = cd."hospital_id" WHERE cd."CaseId" = c."CaseId" AND cd."hospital_id" = c."hospital_id" AND (${ors.join(' OR ')}))`
     )
   }
   if (fromDate) {
@@ -220,15 +236,15 @@ export async function GET(request: NextRequest) {
   const rows = await prisma.$queryRawUnsafe<Record<string, unknown>[]>(
     `SELECT c.*, d."Doctor" AS "DoctorName", a."Agent" AS "AgentName"
      FROM "case01" c
-     LEFT JOIN "doctormaster" d ON c."DoctorId" = d."DoctorId"
-     LEFT JOIN "agent" a ON c."AgentId" = a."AgentId"
+     LEFT JOIN "doctormaster" d ON c."DoctorId" = d."DoctorId" AND d."hospital_id" = c."hospital_id"
+     LEFT JOIN "agent" a ON c."AgentId" = a."AgentId" AND a."hospital_id" = c."hospital_id"
      WHERE ${where}
      ORDER BY c."CaseDate" DESC, c."CaseTime" DESC NULLS LAST
      LIMIT $${limitIdx}::integer OFFSET $${offsetIdx}::integer`,
     ...params
   )
 
-  const data = await attachReceiptTotals(rows)
+  const data = await attachReceiptTotals(rows, tenant.hospitalId)
   await attachTestCounts(data, tenant.hospitalId)
   return NextResponse.json({ success: true, data, pagination: { page, limit, total, totalPages: Math.ceil(total / limit) } })
 }
@@ -311,8 +327,9 @@ export async function POST(request: NextRequest) {
   )
 
   const created = await prisma.$queryRawUnsafe<Record<string, unknown>[]>(
-    `SELECT * FROM "case01" WHERE "CaseId" = $1`,
-    caseId
+    `SELECT * FROM "case01" WHERE "CaseId" = $1 AND "hospital_id" = $2::integer`,
+    caseId,
+    tenant.hospitalId
   )
   return NextResponse.json({ success: true, message: 'Case created successfully', data: created[0] }, { status: 201 })
 }

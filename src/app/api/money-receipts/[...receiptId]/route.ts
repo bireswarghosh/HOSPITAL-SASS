@@ -16,6 +16,8 @@ type Ctx = { params: Promise<{ receiptId: string[] }> }
 export async function GET(_request: NextRequest, context: Ctx) {
   const session = await getSession()
   if (!session) return NextResponse.json({ success: false, message: 'Unauthorized' }, { status: 401 })
+  const tenant = await getTenant()
+  if (!tenant) return NextResponse.json({ success: false, message: 'Tenant not found' }, { status: 400 })
 
   const { receiptId: segments } = await context.params
   const receiptId = segments.join('/')
@@ -23,9 +25,10 @@ export async function GET(_request: NextRequest, context: Ctx) {
   const rows = await prisma.$queryRawUnsafe<Record<string, unknown>[]>(
     `SELECT m.*, c."PatientName", c."Phone", c."MobileNo", c."DoctorId", c."CaseDate", c."GrossAmt", c."Balance", c."Total"
      FROM "moneyreceipt01" m
-     LEFT JOIN "case01" c ON m."ReffId" = c."CaseId"
-     WHERE m."ReceiptId" = $1`,
-    receiptId
+     LEFT JOIN "case01" c ON m."ReffId" = c."CaseId" AND c."hospital_id" = m."hospital_id"
+     WHERE m."ReceiptId" = $1 AND m."hospital_id" = $2::integer`,
+    receiptId,
+    tenant.hospitalId
   )
   if (rows.length === 0) {
     return NextResponse.json({ success: false, message: 'Money receipt not found' }, { status: 404 })
@@ -106,7 +109,7 @@ export async function PUT(request: NextRequest, context: Ctx) {
   )
 
   const reffId = String(body.ReffId ?? existing[0].ReffId ?? '').trim()
-  if (reffId) await updateCaseBalance(reffId)
+  if (reffId) await updateCaseBalance(reffId, tenant.hospitalId)
 
   await recordReceiptEdit({
     before,
@@ -211,8 +214,9 @@ export async function DELETE(_request: NextRequest, context: Ctx) {
   const receiptId = segments.join('/')
 
   const existing = await prisma.$queryRawUnsafe<{ ReffId: string | null }[]>(
-    `SELECT "ReffId" FROM "moneyreceipt01" WHERE "ReceiptId" = $1`,
-    receiptId
+    `SELECT "ReffId" FROM "moneyreceipt01" WHERE "ReceiptId" = $1 AND "hospital_id" = $2::integer`,
+    receiptId,
+    tenant.hospitalId
   )
   if (existing.length === 0) {
     return NextResponse.json({ success: false, message: 'Money receipt not found' }, { status: 404 })
@@ -225,7 +229,7 @@ export async function DELETE(_request: NextRequest, context: Ctx) {
   )
 
   const reffId = existing[0].ReffId
-  if (reffId) await updateCaseBalance(reffId)
+  if (reffId) await updateCaseBalance(reffId, tenant.hospitalId)
 
   return NextResponse.json({ success: true, message: 'Money receipt deleted successfully' })
 }
@@ -329,22 +333,36 @@ async function recordReceiptEdit({
   })
 }
 
-async function updateCaseBalance(reffId: string): Promise<void> {  try {
-    const sums = await prisma.$queryRawUnsafe<{ paid: number; disc: number }[]>(
-      `SELECT COALESCE(SUM(COALESCE("Amount",0)),0) AS paid, COALESCE(SUM(COALESCE("DiscAmt",0)),0) AS disc
-       FROM "moneyreceipt01" WHERE "ReffId" = $1`,
-      reffId
+async function updateCaseBalance(reffId: string, hospitalId: number): Promise<void> {
+  try {
+    const receipts = await prisma.$queryRawUnsafe<{ Amount: number | null; DiscAmt: number | null }[]>(
+      `SELECT "Amount", "DiscAmt"
+       FROM "moneyreceipt01"
+       WHERE "ReffId" = $1 AND "hospital_id" = $2::integer
+       ORDER BY "ReceiptDate" ASC NULLS LAST, "ReceiptTime" ASC NULLS LAST, "ReceiptId" ASC`,
+      reffId,
+      hospitalId
     )
-    const paid = Number(sums[0]?.paid ?? 0)
-    const disc = Number(sums[0]?.disc ?? 0)
+    let paid = 0
+    let subsequentDisc = 0
+    receipts.forEach((r, idx) => {
+      paid += Number(r.Amount ?? 0)
+      if (idx >= 1) subsequentDisc += Number(r.DiscAmt ?? 0)
+    })
     const cases = await prisma.$queryRawUnsafe<{ GrossAmt: number | null }[]>(
-      `SELECT "GrossAmt" FROM "case01" WHERE "CaseId" = $1`,
-      reffId
+      `SELECT "GrossAmt" FROM "case01" WHERE "CaseId" = $1 AND "hospital_id" = $2::integer`,
+      reffId,
+      hospitalId
     )
     if (cases.length > 0) {
       const gross = Number(cases[0].GrossAmt ?? 0)
-      const balance = Math.max(0, gross - paid - disc)
-      await prisma.$executeRawUnsafe(`UPDATE "case01" SET "Balance" = $1::real WHERE "CaseId" = $2`, balance, reffId)
+      const balance = Math.max(0, gross - paid - subsequentDisc)
+      await prisma.$executeRawUnsafe(
+        `UPDATE "case01" SET "Balance" = $1::real WHERE "CaseId" = $2 AND "hospital_id" = $3::integer`,
+        balance,
+        reffId,
+        hospitalId
+      )
     }
   } catch {
     // balance rollup must never block receipt operations

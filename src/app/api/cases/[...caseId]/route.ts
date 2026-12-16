@@ -65,19 +65,18 @@ export async function GET(_request: NextRequest, context: Ctx) {
     const details = await prisma.$queryRawUnsafe<Record<string, unknown>[]>(
       `SELECT cd.*, t."Test" AS "TestName", t."DescFormat", t."html_content", t."SubDepartmentId"
        FROM "casedtl01" cd
-       LEFT JOIN "test" t ON cd."TestId"::int = t."TestId"
-       WHERE cd."CaseId" = $1 ORDER BY cd."SlNo" NULLS LAST`,
-      caseId
+       LEFT JOIN "test" t ON cd."TestId"::int = t."TestId" AND t."hospital_id" = cd."hospital_id"
+       WHERE cd."CaseId" = $1 AND cd."hospital_id" = $2::integer ORDER BY cd."SlNo" NULLS LAST`,
+      caseId,
+      tenant.hospitalId
     )
     return NextResponse.json({ success: true, data: toJsonSafe(details) })
   }
 
   const cases = await prisma.$queryRawUnsafe<Record<string, unknown>[]>(
-    `SELECT c.*, d."Doctor" AS "DoctorName",
-            COALESCE((SELECT SUM(COALESCE(m."Amount",0)) FROM "moneyreceipt01" m WHERE m."ReffId" = c."CaseId"), 0) AS "ReceiptPaid",
-            COALESCE((SELECT SUM(COALESCE(m."DiscAmt",0)) FROM "moneyreceipt01" m WHERE m."ReffId" = c."CaseId"), 0) AS "ReceiptDiscount"
+    `SELECT c.*, d."Doctor" AS "DoctorName"
      FROM "case01" c
-     LEFT JOIN "doctormaster" d ON c."DoctorId" = d."DoctorId"
+     LEFT JOIN "doctormaster" d ON c."DoctorId" = d."DoctorId" AND d."hospital_id" = c."hospital_id"
      WHERE c."CaseId" = $1 AND c."hospital_id" = $2::integer`,
     caseId,
     tenant.hospitalId
@@ -89,17 +88,34 @@ export async function GET(_request: NextRequest, context: Ctx) {
   const details = await prisma.$queryRawUnsafe<Record<string, unknown>[]>(
     `SELECT cd.*, t."Test" AS "TestName", t."DescFormat", t."html_content", t."SubDepartmentId"
      FROM "casedtl01" cd
-     LEFT JOIN "test" t ON cd."TestId"::int = t."TestId"
-     WHERE cd."CaseId" = $1 ORDER BY cd."SlNo" NULLS LAST`,
-    caseId
+     LEFT JOIN "test" t ON cd."TestId"::int = t."TestId" AND t."hospital_id" = cd."hospital_id"
+     WHERE cd."CaseId" = $1 AND cd."hospital_id" = $2::integer ORDER BY cd."SlNo" NULLS LAST`,
+    caseId,
+    tenant.hospitalId
   )
 
   const receipts = await prisma.$queryRawUnsafe<Record<string, unknown>[]>(
-    `SELECT * FROM "moneyreceipt01" WHERE "ReffId" = $1 ORDER BY "ReceiptDate" ASC, "ReceiptId" ASC`,
-    caseId
+    `SELECT * FROM "moneyreceipt01"
+     WHERE "ReffId" = $1 AND "hospital_id" = $2::integer
+     ORDER BY "ReceiptDate" ASC NULLS LAST, "ReceiptTime" ASC NULLS LAST, "ReceiptId" ASC`,
+    caseId,
+    tenant.hospitalId
   )
 
-  return NextResponse.json({ success: true, data: toJsonSafe({ ...cases[0], tests: details, receipts }) })
+  const receiptPaid = receipts.reduce((s, r) => s + Number(r.Amount ?? 0), 0)
+  // Only 2nd+ receipt discounts (idx >= 1) reduce GrossAmt further; MR #1 discount is already in GrossAmt.
+  const receiptDiscount = receipts.slice(1).reduce((s, r) => s + Number(r.DiscAmt ?? 0), 0)
+
+  return NextResponse.json({
+    success: true,
+    data: toJsonSafe({
+      ...cases[0],
+      ReceiptPaid: receiptPaid,
+      ReceiptDiscount: receiptDiscount,
+      tests: details,
+      receipts,
+    }),
+  })
 }
 
 export async function POST(request: NextRequest, context: Ctx) {
@@ -129,14 +145,19 @@ export async function POST(request: NextRequest, context: Ctx) {
   const items = body as Record<string, unknown>[]
 
   const existing = await prisma.$queryRawUnsafe<{ n: number }[]>(
-    `SELECT COUNT(*) AS n FROM "case01" WHERE "CaseId" = $1`,
-    caseId
+    `SELECT COUNT(*) AS n FROM "case01" WHERE "CaseId" = $1 AND "hospital_id" = $2::integer`,
+    caseId,
+    tenant.hospitalId
   )
   if (Number(existing[0]?.n ?? 0) === 0) {
     return NextResponse.json({ success: false, message: 'Case not found' }, { status: 404 })
   }
 
-  await prisma.$executeRawUnsafe(`DELETE FROM "casedtl01" WHERE "CaseId" = $1`, caseId)
+  await prisma.$executeRawUnsafe(
+    `DELETE FROM "casedtl01" WHERE "CaseId" = $1 AND "hospital_id" = $2::integer`,
+    caseId,
+    tenant.hospitalId
+  )
 
   let slNo = 1
   for (const rec of items) {
@@ -205,8 +226,9 @@ export async function PUT(request: NextRequest, context: Ctx) {
   }
 
   const updated = await prisma.$queryRawUnsafe<Record<string, unknown>[]>(
-    `SELECT * FROM "case01" WHERE "CaseId" = $1`,
-    caseId
+    `SELECT * FROM "case01" WHERE "CaseId" = $1 AND "hospital_id" = $2::integer`,
+    caseId,
+    tenant.hospitalId
   )
   return NextResponse.json({ success: true, message: 'Case updated successfully', data: toJsonSafe(updated[0]) })
 }
@@ -220,13 +242,18 @@ export async function DELETE(_request: NextRequest, context: Ctx) {
   const { caseId: segments } = await context.params
   const { id: caseId, action } = parse(segments)
   if (action === 'tests') {
-    await prisma.$executeRawUnsafe(`DELETE FROM "casedtl01" WHERE "CaseId" = $1`, caseId)
+    await prisma.$executeRawUnsafe(
+      `DELETE FROM "casedtl01" WHERE "CaseId" = $1 AND "hospital_id" = $2::integer`,
+      caseId,
+      tenant.hospitalId
+    )
     return NextResponse.json({ success: true, message: `Removed all test details for case ${caseId}` })
   }
 
   const receipts = await prisma.$queryRawUnsafe<{ ReceiptId: string }[]>(
-    `SELECT "ReceiptId" FROM "moneyreceipt01" WHERE "ReffId" = $1`,
-    caseId
+    `SELECT "ReceiptId" FROM "moneyreceipt01" WHERE "ReffId" = $1 AND "hospital_id" = $2::integer`,
+    caseId,
+    tenant.hospitalId
   )
   if (receipts.length > 0) {
     return NextResponse.json({ success: false, message: `Delete receipts (${receipts.length}) before deleting this case (ReffId=${caseId})` }, { status: 409 })
@@ -240,7 +267,11 @@ export async function DELETE(_request: NextRequest, context: Ctx) {
   if (result === 0) {
     return NextResponse.json({ success: false, message: 'Case not found' }, { status: 404 })
   }
-  await prisma.$executeRawUnsafe(`DELETE FROM "casedtl01" WHERE "CaseId" = $1`, caseId)
+  await prisma.$executeRawUnsafe(
+    `DELETE FROM "casedtl01" WHERE "CaseId" = $1 AND "hospital_id" = $2::integer`,
+    caseId,
+    tenant.hospitalId
+  )
 
   return NextResponse.json({ success: true, message: 'Case deleted successfully' })
 }

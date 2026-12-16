@@ -23,10 +23,10 @@ export async function GET(request: NextRequest) {
            d."Department",
            sd."SubDepartment"
     FROM companytestrate ctr
-    LEFT JOIN referal r ON ctr."ReferalId" = r."ReferalId"
-    LEFT JOIN test t ON ctr."TestId" = t."TestId"
-    LEFT JOIN department d ON t."SubDepartmentId" = d."DepartmentId"
-    LEFT JOIN subdepartment sd ON t."SubDepartmentId" = sd."SubDepartmentId"
+    LEFT JOIN referal r ON ctr."ReferalId" = r."ReferalId" AND r."hospital_id" = ctr."hospital_id"
+    LEFT JOIN test t ON ctr."TestId" = t."TestId" AND t."hospital_id" = ctr."hospital_id"
+    LEFT JOIN department d ON t."SubDepartmentId" = d."DepartmentId" AND d."hospital_id" = ctr."hospital_id"
+    LEFT JOIN subdepartment sd ON t."SubDepartmentId" = sd."SubDepartmentId" AND sd."hospital_id" = ctr."hospital_id"
     ${where}
     ORDER BY ctr."Id" DESC
   `
