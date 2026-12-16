@@ -1102,7 +1102,7 @@ export default function BedTransferListPage() {
             role="dialog"
             aria-modal="true"
             aria-label="Bed transfer"
-            className="rise-in flex h-[92vh] w-full max-w-6xl flex-col overflow-hidden rounded-3xl bg-gradient-to-br from-amber-300 via-orange-400 to-rose-400 p-1 shadow-2xl shadow-orange-950/40"
+            className="rise-in flex h-[96vh] w-[97vw] max-w-[1680px] flex-col overflow-hidden rounded-3xl bg-gradient-to-br from-amber-300 via-orange-400 to-rose-400 p-1 shadow-2xl shadow-orange-950/40"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex h-full min-h-0 flex-col overflow-hidden rounded-[20px] bg-white">

@@ -1009,7 +1009,7 @@ export default function BedTransferDetail({
             </ol>
           ) : (
             <div className="overflow-auto">
-              <table className="w-full min-w-[920px] border-collapse text-xs">
+              <table className="w-full min-w-[1260px] border-collapse text-xs">
                 <thead className="bg-slate-50">
                   <tr className="text-left text-[10px] font-black uppercase tracking-[0.12em] text-slate-500">
                     <th className="px-3 py-2.5">Action</th>
@@ -1056,7 +1056,7 @@ export default function BedTransferDetail({
                         <td className="px-2.5 py-1.5">
                           <input
                             type="date"
-                            className={cellInput}
+                            className={`${cellInput} min-w-[130px]`}
                             value={dayOf(d.AdmissionDate) ?? ''}
                             onChange={(e) => setDraft(row.SlNo, { AdmissionDate: e.target.value })}
                           />
@@ -1064,22 +1064,22 @@ export default function BedTransferDetail({
                         <td className="px-2.5 py-1.5">
                           <input
                             type="time"
-                            className={cellInput}
+                            className={`${cellInput} min-w-[110px]`}
                             value={d.AdmissionTime ?? ''}
                             onChange={(e) => setDraft(row.SlNo, { AdmissionTime: e.target.value })}
                           />
                         </td>
-                        <td className="px-2.5 py-1.5 font-semibold text-slate-600">
+                        <td className="whitespace-nowrap px-2.5 py-1.5 font-semibold text-slate-600">
                           {row.DepartmentName ?? '-'}
                         </td>
-                        <td className="px-2.5 py-1.5 font-mono text-[11px] font-black text-violet-700">
+                        <td className="whitespace-nowrap px-2.5 py-1.5 font-mono text-[11px] font-black text-violet-700">
                           {row.Bed ?? '-'}
                         </td>
                         <td className="px-2.5 py-1.5">
                           <input
                             type="number"
                             step="0.01"
-                            className={cellInput}
+                            className={`${cellInput} min-w-[96px]`}
                             value={d.Rate ?? ''}
                             onChange={(e) =>
                               setDraft(row.SlNo, { Rate: e.target.value === '' ? null : Number(e.target.value) })
@@ -1089,7 +1089,7 @@ export default function BedTransferDetail({
                         <td className="px-2.5 py-1.5">
                           <input
                             type="date"
-                            className={cellInput}
+                            className={`${cellInput} min-w-[130px]`}
                             value={dayOf(d.ReleaseDate) ?? ''}
                             onChange={(e) => setDraft(row.SlNo, { ReleaseDate: e.target.value })}
                           />
@@ -1097,7 +1097,7 @@ export default function BedTransferDetail({
                         <td className="px-2.5 py-1.5">
                           <input
                             type="time"
-                            className={cellInput}
+                            className={`${cellInput} min-w-[110px]`}
                             value={d.ReleaseTime ?? ''}
                             onChange={(e) => setDraft(row.SlNo, { ReleaseTime: e.target.value })}
                           />
@@ -1106,7 +1106,7 @@ export default function BedTransferDetail({
                           <input
                             type="number"
                             step="0.01"
-                            className={cellInput}
+                            className={`${cellInput} min-w-[96px]`}
                             value={d.ToDayRate ?? ''}
                             onChange={(e) =>
                               setDraft(row.SlNo, {

@@ -175,11 +175,17 @@ export async function POST(request: NextRequest) {
   const packageStart = toISODate(body.packagestart)
 
   try {
-    const result = await prisma.$transaction(async (tx) => {
-      // `SlNo` is a per-admission MAX+1 with no sequence behind it, so the table
-      // is locked for the read-then-insert critical section; a concurrent
-      // transfer for the same admission waits and then takes the next number.
-      await tx.$executeRawUnsafe(`LOCK TABLE admitionbed IN EXCLUSIVE MODE`)
+    const result = await prisma.$transaction(
+      async (tx) => {
+        // `SlNo` is a per-admission MAX+1 with no sequence behind it, so we take a
+        // per-(hospital_id, admissionId) transaction advisory lock instead of a
+        // whole-table EXCLUSIVE lock (which stalls concurrent serverless requests
+        // and trips Prisma's 5s default timeout).
+        await tx.$executeRawUnsafe(
+          `SELECT pg_advisory_xact_lock(hashtext($1 || ':' || $2))`,
+          String(session.hospitalId),
+          admissionId
+        )
 
       const admRows = await tx.$queryRawUnsafe<Record<string, unknown>[]>(
         `SELECT "AdmitionId", "PatientName", "BedId" FROM admition
@@ -304,7 +310,9 @@ export async function POST(request: NextRequest) {
         releasedSlNo: previous && movingBed ? Number(previous.SlNo) : null,
         releasedBedId: movingBed ? previousBedId : null,
       }
-    })
+    },
+      { maxWait: 10000, timeout: 20000 }
+    )
 
     if ('error' in result && result.error) {
       return NextResponse.json(
@@ -435,8 +443,13 @@ export async function DELETE(request: NextRequest) {
   if (slNo === null) return bad('slNo is required')
 
   try {
-    const result = await prisma.$transaction(async (tx) => {
-      await tx.$executeRawUnsafe(`LOCK TABLE admitionbed IN EXCLUSIVE MODE`)
+    const result = await prisma.$transaction(
+      async (tx) => {
+        await tx.$executeRawUnsafe(
+          `SELECT pg_advisory_xact_lock(hashtext($1 || ':' || $2))`,
+          String(session.hospitalId),
+          admissionId
+        )
 
       const removed = await tx.$queryRawUnsafe<Record<string, unknown>[]>(
         `DELETE FROM admitionbed
@@ -485,7 +498,9 @@ export async function DELETE(request: NextRequest) {
       }
 
       return { removed: row }
-    })
+    },
+      { maxWait: 10000, timeout: 20000 }
+    )
 
     if ('error' in result && result.error) {
       return NextResponse.json(
