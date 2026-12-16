@@ -74,7 +74,8 @@ export async function GET(_request: NextRequest, context: Ctx) {
   }
 
   const cases = await prisma.$queryRawUnsafe<Record<string, unknown>[]>(
-    `SELECT c.*, d."Doctor" AS "DoctorName"
+    `SELECT c.*, d."Doctor" AS "DoctorName",
+            EXISTS(SELECT 1 FROM "fb" f WHERE f."ReffId" = c."AdmitionId" AND f."hospital_id" = c."hospital_id")::int AS "clearedViaFB"
      FROM "case01" c
      LEFT JOIN "doctormaster" d ON c."DoctorId" = d."DoctorId" AND d."hospital_id" = c."hospital_id"
      WHERE c."CaseId" = $1 AND c."hospital_id" = $2::integer`,
@@ -158,6 +159,11 @@ export async function POST(request: NextRequest, context: Ctx) {
     caseId,
     tenant.hospitalId
   )
+  await prisma.$executeRawUnsafe(
+    `DELETE FROM "case_bill_dtl" WHERE "CaseId" = $1 AND "hospital_id" = $2::integer`,
+    caseId,
+    tenant.hospitalId
+  )
 
   let slNo = 1
   for (const rec of items) {
@@ -170,6 +176,7 @@ export async function POST(request: NextRequest, context: Ctx) {
     row.hospital_id = tenant.hospitalId
     if (row.SlNo === null || row.SlNo === undefined) row.SlNo = slNo
     if (!row.PrintUser) row.PrintUser = String(session.userId)
+    const curSl = Number(row.SlNo ?? slNo)
     slNo += 1
 
     const cols = Object.keys(row)
@@ -177,6 +184,24 @@ export async function POST(request: NextRequest, context: Ctx) {
     await prisma.$executeRawUnsafe(
       `INSERT INTO "casedtl01" ("${cols.join('", "')}") VALUES (${phs})`,
       ...cols.map((c) => row[c])
+    )
+
+    // Legacy CaseEntry mirrors every test row into `case_bill_dtl` as well
+    const netRate = rec.NetRate !== undefined && rec.NetRate !== null ? String(rec.NetRate) : String(row.Rate ?? '0')
+    await prisma.$executeRawUnsafe(
+      `INSERT INTO "case_bill_dtl" ("CaseId", "TestId", "Rate", "NetRate", "DeliveryDate", "DeliveryTime", "CancelTast", "Profile", "ComYN", "SlNo", "hospital_id")
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11::integer)`,
+      caseId,
+      row.TestId != null ? String(row.TestId) : null,
+      row.Rate != null ? String(row.Rate) : '0',
+      netRate,
+      rec.DeliveryDate ? String(rec.DeliveryDate).slice(0, 10) : null,
+      row.DeliveryTime != null ? String(row.DeliveryTime) : null,
+      row.CancelTast != null ? String(row.CancelTast) : '2',
+      row.Profile != null ? String(row.Profile) : 'N',
+      row.ComYN != null ? String(row.ComYN) : 'N',
+      String(curSl),
+      tenant.hospitalId
     )
   }
 
@@ -247,6 +272,11 @@ export async function DELETE(_request: NextRequest, context: Ctx) {
       caseId,
       tenant.hospitalId
     )
+    await prisma.$executeRawUnsafe(
+      `DELETE FROM "case_bill_dtl" WHERE "CaseId" = $1 AND "hospital_id" = $2::integer`,
+      caseId,
+      tenant.hospitalId
+    )
     return NextResponse.json({ success: true, message: `Removed all test details for case ${caseId}` })
   }
 
@@ -269,6 +299,11 @@ export async function DELETE(_request: NextRequest, context: Ctx) {
   }
   await prisma.$executeRawUnsafe(
     `DELETE FROM "casedtl01" WHERE "CaseId" = $1 AND "hospital_id" = $2::integer`,
+    caseId,
+    tenant.hospitalId
+  )
+  await prisma.$executeRawUnsafe(
+    `DELETE FROM "case_bill_dtl" WHERE "CaseId" = $1 AND "hospital_id" = $2::integer`,
     caseId,
     tenant.hospitalId
   )

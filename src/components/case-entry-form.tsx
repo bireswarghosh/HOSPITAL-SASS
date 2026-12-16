@@ -110,7 +110,7 @@ const PAY_LABEL: Record<string, string> = {
   A: 'Agent',
   W: 'UPI',
 }
-const PAY_METHOD: Record<string, string> = { C: 'CASH', B: 'BANK', D: 'CARD', CR: 'CARD', A: 'CASH', W: 'UPI' }
+const PAY_METHOD: Record<string, string> = { C: 'Cash', B: 'Bank', D: 'Card', CR: 'Card', A: 'Cash', W: 'UPI' }
 
 function YnToggle({ value, onChange }: { value: string; onChange: (v: string) => void }) {
   return (
@@ -253,6 +253,8 @@ export default function CaseEntryForm({
   const [descPct, setDescPct] = useState('')
   const [descAmt, setDescAmt] = useState('0')
   const [advance, setAdvance] = useState('0')
+  const [subPaid, setSubPaid] = useState(0)
+  const [subDisc, setSubDisc] = useState(0)
 
   // services scratch table (display-only, as in legacy)
   const [services, setServices] = useState<ServiceRow[]>([{ serviceType: '', serviceRate: '' }])
@@ -522,7 +524,8 @@ export default function CaseEntryForm({
   const total = selectedTests.reduce((s, t) => s + netOf(t), 0)
   const cTestAmt = selectedTests.filter((t) => t.Cancelled === 1).reduce((s, t) => s + netOf(t), 0)
   const grossAmt = Math.max(0, total - numv(descAmt) - cTestAmt)
-  const balance = Math.max(0, grossAmt - numv(advance))
+  const balance = Math.max(0, grossAmt - numv(advance) - subPaid - subDisc)
+  const hasMultipleReceipts = Boolean(editId && (receiptList?.length ?? 0) > 1)
   const serviceTotal = services.reduce((s, r) => s + numv(r.serviceRate), 0)
 
   useEffect(() => {
@@ -572,7 +575,7 @@ export default function CaseEntryForm({
     setBranchName('N'); setAgentId(''); setDoctorId(''); setCompanyId('')
     setRequisition(false); setOsFlag(false)
     setTestSearch(''); setTestResults([]); setSelectedTests([])
-    setDescPct(''); setDescAmt('0'); setAdvance('0')
+    setDescPct(''); setDescAmt('0'); setAdvance('0'); setSubPaid(0); setSubDisc(0)
     setServices([{ serviceType: '', serviceRate: '' }])
     setIsOpd(true); setPaymentType('C'); setBankName(''); setChequeNo('')
     setDueBillPrint(false); setReceiptList(null)
@@ -646,9 +649,14 @@ export default function CaseEntryForm({
       SubDepartmentId: t.SubDepartmentId ? Number(t.SubDepartmentId) : null,
     }))
     setSelectedTests(tests)
-    const receipts = (c.receipts ?? []) as { Amount?: number | null }[]
+    const receipts = (c.receipts ?? []) as { ReceiptNo?: string | null; ReceiptId?: string | null; ReceiptDate?: string | null; Amount?: number | null; DiscAmt?: number | null }[]
+    setReceiptList(receipts)
     const adv = receipts.length > 0 ? Number(receipts[0].Amount ?? 0) : Number(c.Advance ?? 0)
+    const laterPaid = receipts.slice(1).reduce((s, r) => s + Number(r.Amount ?? 0), 0)
+    const laterDisc = receipts.slice(1).reduce((s, r) => s + Number(r.DiscAmt ?? 0), 0)
     setAdvance(String(adv))
+    setSubPaid(laterPaid)
+    setSubDisc(laterDisc)
   }
 
   useEffect(() => {
@@ -854,9 +862,10 @@ export default function CaseEntryForm({
   // Receipt Amt / Advance can never exceed the bill amount (Due would go
   // negative). Clamp + show an auto-dismissing info alert.
   const onAdvanceChange = (v: string) => {
-    if (numv(v) > grossAmt) {
+    const maxAdv = Math.max(0, grossAmt - subPaid - subDisc)
+    if (numv(v) > maxAdv) {
       swalInfo('Receipt amount cannot be more than the bill (due) amount')
-      setAdvance(String(grossAmt))
+      setAdvance(String(maxAdv))
       return
     }
     setAdvance(v)
@@ -1088,6 +1097,7 @@ export default function CaseEntryForm({
       const testRows = selectedTests.map((t) => ({
         TestId: t.TestId,
         Rate: netOf(t),
+        NetRate: netOf(t),
         CancelTast: t.Cancelled === 1 ? 1 : 2,
         DeliveryDate: t.DeliveryDate || null,
         DeliveryTime: t.DeliveryTime.trim() || null,
@@ -1106,7 +1116,7 @@ export default function CaseEntryForm({
       }
 
       const advanceAmt = numv(advance)
-      const method = PAY_METHOD[paymentType] ?? 'CASH'
+      const method = PAY_METHOD[paymentType] ?? 'Cash'
       const mrPayload = {
         Amount: advanceAmt,
         BillAmount: grossAmt,
@@ -1125,7 +1135,7 @@ export default function CaseEntryForm({
         AdjAmt: 0,
         BankName: bankName.trim() || null,
         ChequeNo: chequeNo.trim() || null,
-        paymentMethods: [{ Method: method, Amount: advanceAmt }],
+        paymentMethods: [{ method, amount: advanceAmt }],
         Narration: advanceAmt > 0 ? `${method} ${money(advanceAmt)}` : null,
       }
       if (editId) {
@@ -2025,13 +2035,14 @@ export default function CaseEntryForm({
                   <Search className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-400" />
                   <input
                     className={field + ' pl-8'}
-                    placeholder="Search test... (type 2+ letters, Enter adds)"
+                    placeholder={hasMultipleReceipts ? 'Add Test locked (2+ money receipts exist)' : 'Search test... (type 2+ letters, Enter adds)'}
                     value={testSearch}
                     onChange={(e) => setTestSearch(e.target.value)}
                     onKeyDown={handleTestKeyDown}
+                    disabled={hasMultipleReceipts}
                   />
                 </div>
-                <button type="button" onClick={() => searchTests(1)} disabled={testLoading}
+                <button type="button" onClick={() => searchTests(1)} disabled={testLoading || hasMultipleReceipts}
                   className="h-8 shrink-0 rounded-lg bg-slate-900 px-3.5 text-[11px] font-black text-white transition hover:bg-slate-700 disabled:opacity-50">
                   {testLoading ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : 'Search'}
                 </button>
@@ -2135,16 +2146,16 @@ export default function CaseEntryForm({
               <div className="grid grid-cols-2 gap-2">
                 <div>
                   <label className={flabel}>Discount %</label>
-                  <input className={field} value={descPct} onChange={(e) => onDescPct(e.target.value)} inputMode="decimal" placeholder="%" />
+                  <input className={field} value={descPct} onChange={(e) => onDescPct(e.target.value)} inputMode="decimal" placeholder="%" disabled={hasMultipleReceipts} />
                 </div>
                 <div>
                   <label className={flabel}>Discount Amt</label>
-                  <input className={field} value={descAmt} onChange={(e) => onDescAmt(e.target.value)} inputMode="decimal" />
+                  <input className={field} value={descAmt} onChange={(e) => onDescAmt(e.target.value)} inputMode="decimal" disabled={hasMultipleReceipts} />
                 </div>
               </div>
               <div>
                 <label className={flabel}>Advance (Receipt Amt)</label>
-                <input className={field + ' font-black tabular-nums'} value={advance} onChange={(e) => onAdvanceChange(e.target.value)} inputMode="decimal" />
+                <input className={field + ' font-black tabular-nums'} value={advance} onChange={(e) => onAdvanceChange(e.target.value)} inputMode="decimal" disabled={hasMultipleReceipts} />
               </div>
             </section>
           </div>
@@ -2664,20 +2675,22 @@ export default function CaseEntryForm({
               <span className="text-[11px] font-bold text-[#000080]">Discount</span>
               <span className="flex items-center gap-x-1.5">
                 <input
-                  className="w-11 rounded border border-slate-300 bg-white px-1 py-[3px] text-center text-[11px] shadow-sm outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-200"
+                  className="w-11 rounded border border-slate-300 bg-white px-1 py-[3px] text-center text-[11px] shadow-sm outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-200 disabled:bg-slate-100"
                   value={descPct}
                   onChange={(e) => onDescPct(e.target.value)}
                   inputMode="decimal"
                   title="Discount %"
+                  disabled={hasMultipleReceipts}
                 />
                 <b className="text-red-600">%</b>
                 <span className="text-[11px] font-bold text-[#000080]">Amount</span>
                 <input
-                  className="min-w-[90px] rounded border border-slate-300 bg-white px-1.5 py-[3px] text-right text-[11px] shadow-sm outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-200"
+                  className="min-w-[90px] rounded border border-slate-300 bg-white px-1.5 py-[3px] text-right text-[11px] shadow-sm outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-200 disabled:bg-slate-100"
                   value={descAmt}
                   onChange={(e) => onDescAmt(e.target.value)}
                   inputMode="decimal"
                   title="Discount amount"
+                  disabled={hasMultipleReceipts}
                 />
               </span>
             </div>
@@ -2691,7 +2704,7 @@ export default function CaseEntryForm({
             </div>
             <div className="flex items-center justify-between gap-1">
               <span className="text-[11px] font-black text-red-600">Receipt Amt</span>
-              <input className={`${box} !w-24 text-right font-black text-red-600`} value={advance} onChange={(e) => onAdvanceChange(e.target.value)} inputMode="decimal" />
+              <input className={`${box} !w-24 text-right font-black text-red-600 disabled:bg-slate-100`} value={advance} onChange={(e) => onAdvanceChange(e.target.value)} inputMode="decimal" disabled={hasMultipleReceipts} />
             </div>
             <div className="flex items-center justify-between gap-1">
               <span className="text-[11px] font-black text-[#000080]">Due Balance</span>

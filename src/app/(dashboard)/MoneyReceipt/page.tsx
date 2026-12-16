@@ -120,6 +120,7 @@ type CaseDetail = {
   Total?: number | null
   ReceiptPaid?: number | null
   ReceiptDiscount?: number | null
+  clearedViaFB?: number | string | boolean | null
   tests?: ReceiptTestLine[]
   receipts?: ReceiptPrevRow[]
 }
@@ -237,9 +238,22 @@ function CaseBarcode({ value, label, height = 40 }: { value: string; label?: str
   )
 }
 
+function normalizeMethodLabel(raw: unknown): string {
+  const s = String(raw ?? '').trim().toLowerCase()
+  if (s === 'upi') return 'UPI'
+  if (s === 'bank') return 'Bank'
+  if (s === 'card') return 'Card'
+  if (s === 'cheque') return 'Cheque'
+  if (s === 'cash' || !s) return 'Cash'
+  return String(raw).trim()
+}
+
 function payMethods(r: ReceiptRow): PayMethod[] {
   if (!Array.isArray(r.paymentMethods)) return []
-  return (r.paymentMethods as PayMethod[]).map((m) => ({ Method: m.Method ?? 'CASH', Amount: m.Amount }))
+  return (r.paymentMethods as Record<string, unknown>[]).map((m) => ({
+    Method: normalizeMethodLabel(m.method ?? m.Method ?? 'Cash'),
+    Amount: (m.amount ?? m.Amount) as number | undefined,
+  }))
 }
 
 const emptyForm = () => ({
@@ -254,7 +268,7 @@ const emptyForm = () => ({
   Amount: '',
   Narration: '',
   UserId: '',
-  paymentMethods: [{ Method: 'CASH', Amount: undefined as number | undefined }],
+  paymentMethods: [{ Method: 'Cash', Amount: undefined as number | undefined }],
 })
 
 /** Case barcode for popup headers: legacy tec-it feed first, inline SVG
@@ -1116,8 +1130,11 @@ function MoneyReceiptPageInner() {
         Amount: String(r.Amount ?? ''),
         Narration: String(r.Narration ?? ''),
         UserId: r.UserId === null || r.UserId === undefined || r.UserId === '' ? '' : String(r.UserId),
-        paymentMethods: (pm ?? [{ Method: 'CASH', Amount: Number(r.Amount ?? 0) }]).map(
-          (m: PayMethod) => ({ Method: m.Method ?? 'CASH', Amount: m.Amount })
+        paymentMethods: (pm ?? [{ method: 'Cash', amount: Number(r.Amount ?? 0) }]).map(
+          (m: Record<string, unknown>) => ({
+            Method: normalizeMethodLabel(m.method ?? m.Method ?? 'Cash'),
+            Amount: (m.amount ?? m.Amount) as number | undefined,
+          })
         ),
       })
       // Case context for the live math strip + payment history (legacy parity).
@@ -1233,7 +1250,7 @@ function MoneyReceiptPageInner() {
       Balance: Math.max(0, bill - disc - amt),
       GrossAmt: null,
       Narration: form.Narration || null,
-      paymentMethods: form.paymentMethods.filter((m) => m.Amount && m.Amount > 0),
+      paymentMethods: form.paymentMethods.filter((m) => m.Amount && m.Amount !== 0),
     }
   }
 
@@ -1250,10 +1267,11 @@ function MoneyReceiptPageInner() {
       if (!res.success) throw new Error(res.message || 'Case not found')
       const d = res.data
       setCaseInfo(d)
+      const isClearedFB = d.clearedViaFB === 1 || d.clearedViaFB === '1' || d.clearedViaFB === true
       const paid = Number(d.ReceiptPaid ?? 0) || 0
       const disc = Number(d.ReceiptDiscount ?? 0) || 0
       const gross = Number(d.GrossAmt ?? 0) || 0
-      const due = Math.max(0, gross - paid - disc)
+      const due = isClearedFB ? 0 : Math.max(0, gross - paid - disc)
       setForm((f) => ({
         ...f,
         ReffId: String(d.CaseId ?? id),
@@ -1297,10 +1315,11 @@ function MoneyReceiptPageInner() {
     setCaseQuery(String(d.CaseId ?? ''))
     setCaseInfo(d)
     setCaseError('')
+    const isClearedFB = d.clearedViaFB === 1 || d.clearedViaFB === '1' || d.clearedViaFB === true
     const paid = Number(d.ReceiptPaid ?? 0) || 0
     const disc = Number(d.ReceiptDiscount ?? 0) || 0
     const gross = Number(d.GrossAmt ?? 0) || 0
-    const due = Math.max(0, gross - paid - disc)
+    const due = isClearedFB ? 0 : Math.max(0, gross - paid - disc)
     setForm((f) => ({
       ...f,
       ReffId: String(d.CaseId ?? f.ReffId),
@@ -1316,6 +1335,21 @@ function MoneyReceiptPageInner() {
       const pct = Number(value)
       if (value !== '' && !Number.isNaN(pct)) {
         next.DescAmt = String(Math.round(numv(p.BillAmount) * pct) / 100)
+      }
+      return next
+    })
+  }
+
+  /** Typing Disc Amount auto-fills Disc % = (DiscAmt × 100) / BillAmount (legacy parity). */
+  const onDescAmt = (value: string) => {
+    setForm((p) => {
+      const next = { ...p, DescAmt: value }
+      const bill = numv(p.BillAmount)
+      const amt = Number(value)
+      if (value !== '' && !Number.isNaN(amt) && bill > 0) {
+        next.DescPct = String(Math.round(((amt * 100) / bill) * 100) / 100)
+      } else if (value === '' || amt === 0) {
+        next.DescPct = ''
       }
       return next
     })
@@ -1355,7 +1389,7 @@ function MoneyReceiptPageInner() {
       ...(form.UserId !== '' ? { UserId: Number(form.UserId) } : {}),
       paymentMethods: form.paymentMethods
         .filter((m) => m.Amount !== 0 && !Number.isNaN(Number(m.Amount)))
-        .map((m) => ({ Method: m.Method, Amount: m.Amount })),
+        .map((m) => ({ method: normalizeMethodLabel(m.Method), amount: m.Amount })),
     }
     try {
       const url = editing ? `/api/money-receipts/${form.ReceiptId}` : '/api/money-receipts'
@@ -2312,7 +2346,13 @@ function MoneyReceiptPageInner() {
                       <div className="mt-1 flex flex-wrap gap-x-3 gap-y-0.5 tabular-nums">
                         <span>Gross <strong className="text-slate-800">₹{num(caseInfo.GrossAmt)}</strong></span>
                         <span>Paid <strong className="text-emerald-700">₹{num(caseInfo.ReceiptPaid)}</strong></span>
-                        <span>Due <strong className="text-red-600">₹{num(Math.max(0, (Number(caseInfo.GrossAmt) || 0) - (Number(caseInfo.ReceiptPaid) || 0) - (Number(caseInfo.ReceiptDiscount) || 0)))}</strong></span>
+                        {caseInfo.clearedViaFB ? (
+                          <span className="rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] font-black text-emerald-700">
+                            CLEARED VIA FINAL BILL · ZERO DUE
+                          </span>
+                        ) : (
+                          <span>Due <strong className="text-red-600">₹{num(Math.max(0, (Number(caseInfo.GrossAmt) || 0) - (Number(caseInfo.ReceiptPaid) || 0) - (Number(caseInfo.ReceiptDiscount) || 0)))}</strong></span>
+                        )}
                         <span>{(caseInfo.receipts ?? []).length} prev receipts · {(caseInfo.tests ?? []).length} tests</span>
                       </div>
                     </div>
@@ -2423,7 +2463,7 @@ function MoneyReceiptPageInner() {
                   <input
                     className={inputCls}
                     value={form.DescAmt}
-                    onChange={(e) => updateForm({ DescAmt: e.target.value })}
+                    onChange={(e) => onDescAmt(e.target.value)}
                     inputMode="decimal"
                   />
                 </div>
@@ -2491,11 +2531,11 @@ function MoneyReceiptPageInner() {
                           value={m.Method}
                           onChange={(e) => updatePay(i, { Method: e.target.value })}
                         >
-                          <option value="CASH">Cash</option>
-                          <option value="CARD">Card</option>
-                          <option value="BANK">Bank</option>
-                          <option value="CHEQUE">Cheque</option>
-                          <option value="MOBILE">bKash / Mobile</option>
+                          <option value="Cash">Cash</option>
+                          <option value="UPI">UPI</option>
+                          <option value="Bank">Bank</option>
+                          <option value="Card">Card</option>
+                          <option value="Cheque">Cheque</option>
                         </select>
                         <input
                           className={`${inputCls} flex-1 tabular-nums`}
@@ -2516,7 +2556,7 @@ function MoneyReceiptPageInner() {
                     <button
                       type="button"
                       onClick={() =>
-                        updateForm({ paymentMethods: [...form.paymentMethods, { Method: 'CASH', Amount: undefined }] })
+                        updateForm({ paymentMethods: [...form.paymentMethods, { Method: 'Cash', Amount: undefined }] })
                       }
                       className="text-[12px] font-black text-emerald-700 hover:text-emerald-800"
                     >
@@ -2549,12 +2589,20 @@ function MoneyReceiptPageInner() {
                           const others = editHist
                             .filter((x) => x.ReceiptId !== form.ReceiptId)
                             .reduce((s, x) => s + (Number(x.Amount) || 0), 0)
-                          const due = Math.max(0, bill - disc - (others + numv(form.Amount)))
-                          return due <= 0 ? 'Payment complete • Zero due' : 'Balance due'
+                          const isClearedFB =
+                            caseInfo?.clearedViaFB === 1 || caseInfo?.clearedViaFB === '1' || caseInfo?.clearedViaFB === true
+                          const due = isClearedFB ? 0 : Math.max(0, bill - disc - (others + numv(form.Amount)))
+                          return isClearedFB
+                            ? 'Cleared via Final Bill • Zero due'
+                            : due <= 0
+                              ? 'Payment complete • Zero due'
+                              : 'Balance due'
                         })()}
                         <span className="h-1.5 w-1.5 rounded-full bg-emerald-300" />
                       </div>
                       {(() => {
+                        const isClearedFB =
+                          caseInfo?.clearedViaFB === 1 || caseInfo?.clearedViaFB === '1' || caseInfo?.clearedViaFB === true
                         const bill = numv(form.BillAmount)
                         const otherSubDisc = editHist.reduce(
                           (s, x, idx) => (idx >= 1 && x.ReceiptId !== form.ReceiptId ? s + (Number(x.DiscAmt) || 0) : s),
@@ -2566,7 +2614,7 @@ function MoneyReceiptPageInner() {
                           .filter((x) => x.ReceiptId !== form.ReceiptId)
                           .reduce((s, x) => s + (Number(x.Amount) || 0), 0)
                         const paid = others + current
-                        const due = Math.max(0, bill - disc - paid)
+                        const due = isClearedFB ? 0 : Math.max(0, bill - disc - paid)
                         return (
                           <div className="flex items-stretch justify-center gap-1.5 px-3 py-2.5 text-center">
                             {[

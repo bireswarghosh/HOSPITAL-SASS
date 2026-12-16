@@ -234,7 +234,8 @@ export async function GET(request: NextRequest) {
   const offsetIdx = idx
 
   const rows = await prisma.$queryRawUnsafe<Record<string, unknown>[]>(
-    `SELECT c.*, d."Doctor" AS "DoctorName", a."Agent" AS "AgentName"
+    `SELECT c.*, d."Doctor" AS "DoctorName", a."Agent" AS "AgentName",
+            EXISTS(SELECT 1 FROM "fb" f WHERE f."ReffId" = c."AdmitionId" AND f."hospital_id" = c."hospital_id")::int AS "clearedViaFB"
      FROM "case01" c
      LEFT JOIN "doctormaster" d ON c."DoctorId" = d."DoctorId" AND d."hospital_id" = c."hospital_id"
      LEFT JOIN "agent" a ON c."AgentId" = a."AgentId" AND a."hospital_id" = c."hospital_id"

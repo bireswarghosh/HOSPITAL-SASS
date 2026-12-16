@@ -82,7 +82,7 @@ export async function GET(request: NextRequest) {
             m."paymentMethods",
             c."PatientName", c."Phone", c."CaseDate"
      FROM "moneyreceipt01" m
-     LEFT JOIN "case01" c ON m."ReffId" = c."CaseId"
+     LEFT JOIN "case01" c ON m."ReffId" = c."CaseId" AND c."hospital_id" = m."hospital_id"
      WHERE m."hospital_id" = $1::integer
        AND m."ReceiptDate" >= $2::timestamp
        AND m."ReceiptDate" < ($3::date + INTERVAL '1 day')
