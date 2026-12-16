@@ -167,8 +167,10 @@ function splitBedHistoryDateWise(
     while (currentWindowStart <= relDateTime) {
       const next = nextStart(currentWindowStart)
       if (relDateTime > currentWindowStart) {
-        const fromDate = currentWindowStart.toISOString().split('T')[0]
-        const toDate = next.toISOString().split('T')[0]
+        const fmtYmd = (dt: Date) =>
+          `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}-${String(dt.getDate()).padStart(2, '0')}`
+        const fromDate = fmtYmd(currentWindowStart)
+        const toDate = fmtYmd(next)
         windowMap[fromDate] = {
           MyDate: fromDate,
           MyDateFrom: fromDate,
@@ -225,7 +227,7 @@ export async function prepareFinalBill(
   let serviceCharge = 0
   try {
     const params = await prisma.$queryRawUnsafe<Array<Record<string, unknown>>>(
-      `SELECT "DagP" FROM "dparamitersetup" WHERE "hospital_id" = $1::integer LIMIT 1`,
+      `SELECT "DagP" FROM "paramiterindoor" WHERE "hospital_id" = $1::integer LIMIT 1`,
       hospitalId
     )
     if (params[0] && params[0].DagP !== null && params[0].DagP !== undefined) {
@@ -463,7 +465,7 @@ export async function prepareFinalBill(
         ...caseIds
       ),
       prisma.$queryRawUnsafe<Array<Record<string, unknown>>>(
-        `SELECT "ReffId", "Amount", "DiscAmt" FROM "moneyreceipt01" WHERE "hospital_id" = $1::integer AND "ReffId" IN (${plh})`,
+        `SELECT "ReffId", "Amount", "DiscAmt" FROM "moneyreceipt01" WHERE "hospital_id" = $1::integer AND "ReffId" IN (${plh}) ORDER BY "ReceiptDate" ASC NULLS LAST, "ReceiptTime" ASC NULLS LAST, "ReceiptId" ASC`,
         hospitalId,
         ...caseIds
       ),
@@ -514,12 +516,19 @@ export async function prepareFinalBill(
         }
       } else {
         cancelledTestsTotal = num(item.CTestAmt)
-        activeTestsTotal = Math.max(0, num(item.GrossAmt) - cancelledTestsTotal)
+        activeTestsTotal = Math.max(0, (num(item.GrossAmt) || num(item.Total)) - cancelledTestsTotal)
       }
+      const allTestsCancelled = caseDtls.length > 0 && activeTestsTotal === 0 && cancelledTestsTotal > 0
       const isCaseCancelled =
-        num(item.CancelTest) === 1 || String(item.Cancel) === '1' || String(item.Cancel) === 'Y'
+        num(item.CancelTest) === 1 ||
+        String(item.Cancel) === '1' ||
+        String(item.Cancel) === 'Y' ||
+        allTestsCancelled ||
+        (num(item.CTestAmt) > 0 && num(item.GrossAmt) === 0)
       const effectiveTotal = isCaseCancelled ? 0 : activeTestsTotal
-      const disc = num(item.DescAmt) || num(item.Desc)
+      const baseDisc = Math.max(num(item.DescAmt) || num(item.Desc), num(receipts[0]?.DiscAmt))
+      const subDisc = receipts.slice(1).reduce((s, m) => s + num(m.DiscAmt), 0)
+      const disc = baseDisc + subDisc
       const due =
         effectiveTotal === 0 || (hasRefund && netPaid === 0)
           ? 0

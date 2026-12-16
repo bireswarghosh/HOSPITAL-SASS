@@ -98,8 +98,8 @@ export async function GET(request: NextRequest, ctx: { params: Promise<{ id: str
               b."Bed", di."Department" AS "DepartmentName"
          FROM "discert" d
          LEFT JOIN "admition" a ON a."AdmitionId" = d."AdmitionId" AND a."hospital_id" = d."hospital_id"
-         LEFT JOIN "bedmaster" b ON b."BedId" = a."BedId"
-         LEFT JOIN "departmentindoor" di ON di."DepartmentId" = a."DepartmentId"
+         LEFT JOIN "bedmaster" b ON b."BedId" = a."BedId" AND b."hospital_id" = a."hospital_id"
+         LEFT JOIN "departmentindoor" di ON di."DepartmentId" = a."DepartmentId" AND di."hospital_id" = a."hospital_id"
         WHERE d."DisCerId" = $1 AND d."hospital_id" = $2::integer
         LIMIT 1`,
       disCerId,
@@ -157,8 +157,9 @@ export async function GET(request: NextRequest, ctx: { params: Promise<{ id: str
     const doctorIds = [row.UCDoctor1Id, row.UCDoctor2Id].map((v) => Number(v ?? 0)).filter((n) => n > 0)
     const doctors = doctorIds.length
       ? await prisma.$queryRawUnsafe<{ DoctorId: number; Doctor: string | null }[]>(
-          `SELECT "DoctorId", "Doctor" FROM "doctormaster" WHERE "DoctorId" = ANY($1::int[]) ORDER BY "DoctorId"`,
-          doctorIds
+          `SELECT "DoctorId", "Doctor" FROM "doctormaster" WHERE "DoctorId" = ANY($1::int[]) AND "hospital_id" = $2::integer ORDER BY "DoctorId"`,
+          doctorIds,
+          tenant.hospitalId
         )
       : []
     const docName = (id: unknown) =>
@@ -461,7 +462,7 @@ export async function DELETE(request: NextRequest, ctx: { params: Promise<{ id: 
         disCerId,
         tenant.hospitalId
       )
-    })
+    }, { maxWait: 10000, timeout: 20000 })
 
     if (deleted === 0) {
       return NextResponse.json({ success: false, message: 'Discharge certificate not found' }, { status: 404 })

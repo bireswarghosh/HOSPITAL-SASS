@@ -42,7 +42,7 @@ import {
   Wrench,
   X,
 } from 'lucide-react'
-import { fetchBedPreview, windowRangeLabel, type BedPreviewRow } from '@/lib/bed-windows'
+import { fetchBedPreviewWithMeta, windowRangeLabel, type BedPreviewRow } from '@/lib/bed-windows'
 
 type PermissionMap = Record<string, boolean | string[]>
 
@@ -300,7 +300,12 @@ export default function FinalBillingAdd({
   // `fetchBedsById`): changing the dates adds bed windows and moves the
   // bill amount, including future dates. Overrides the prepared Bed head,
   // itemized log and save payload while loaded.
-  const [bedLive, setBedLive] = useState<{ rows: BedPreviewRow[]; total: number } | null>(null)
+  const [bedLive, setBedLive] = useState<{
+    rows: BedPreviewRow[]
+    total: number
+    dagP: number
+    bedServiceCharge: number
+  } | null>(null)
   const [bedLoading, setBedLoading] = useState(false)
 
   // Estimate / Final mode (legacy `fbMode`): Save Settlement stays hidden
@@ -318,8 +323,8 @@ export default function FinalBillingAdd({
       setBedLoading(true)
       void (async () => {
         try {
-          const rows = await fetchBedPreview(admissionId, form.BillDate, form.ReleaseTime)
-          if (!cancelled) setBedLive({ rows, total: rows.reduce((s, r) => s + r.amount, 0) })
+          const meta = await fetchBedPreviewWithMeta(admissionId, form.BillDate, form.ReleaseTime)
+          if (!cancelled) setBedLive(meta)
         } catch {
           if (!cancelled) {
             setBedLive(null)
@@ -336,12 +341,24 @@ export default function FinalBillingAdd({
     }
   }, [bundle, form.BillDate, form.ReleaseTime, toast])
 
-  // Heads with live bed rows substituted in.
+  const liveServiceCharge = useMemo(() => {
+    if (!bedLive) return 0
+    const ocSvc = (bundle?.alldtl ?? [])
+      .filter((r) => String(r.PrintHead ?? '').trim() === '' && num(r.scharge) === 1 && r.Package !== 'Y')
+      .reduce((s, r) => s + num(r.originalAmount ?? r.Amount) * (bedLive.dagP / 100), 0)
+    return Number((bedLive.bedServiceCharge + ocSvc).toFixed(2))
+  }, [bundle, bedLive])
+
+  // Heads with live bed rows + recalculated service charges substituted in.
   const headsForCalc = useMemo(() => {
     const heads = bundle?.heads ?? []
     if (!bedLive) return heads
-    return heads.map((h) => (h.HeadName === 'Bed Charges' ? { ...h, Amount1: bedLive.total } : h))
-  }, [bundle, bedLive])
+    return heads.map((h) => {
+      if (h.HeadName === 'Bed Charges') return { ...h, Amount1: bedLive.total }
+      if (h.HeadName === 'Service Charges' || h.SlNo === 7) return { ...h, Amount1: liveServiceCharge }
+      return h
+    })
+  }, [bundle, bedLive, liveServiceCharge])
 
   // Settlement calculation (legacy formulas). While live bed rows are
   // active the bundle's precomputed netBal/grossCharges are stale, so the
@@ -619,9 +636,11 @@ export default function FinalBillingAdd({
       // the screen.
       const maxSlno = (bundle.alldtl ?? []).reduce((m, r) => Math.max(m, num(r.slno)), 0)
       const headsToSave = bedLive
-        ? (bundle.heads ?? []).map((h) =>
-            h.HeadName === 'Bed Charges' ? { ...h, Amount1: bedLive.total } : h
-          )
+        ? (bundle.heads ?? []).map((h) => {
+            if (h.HeadName === 'Bed Charges') return { ...h, Amount1: bedLive.total }
+            if (h.HeadName === 'Service Charges' || h.SlNo === 7) return { ...h, Amount1: liveServiceCharge }
+            return h
+          })
         : (bundle.heads ?? [])
       const bedDtlToSave = bedLive
         ? bedLive.rows.map((r) => ({
@@ -634,9 +653,10 @@ export default function FinalBillingAdd({
         : (bundle.beddtl ?? [])
       const allDtlToSave = bedLive
         ? [
-            ...(bundle.alldtl ?? []).filter(
-              (r) => String(r.PrintHead ?? '').toUpperCase() !== 'BED CHARGES'
-            ),
+            ...(bundle.alldtl ?? []).filter((r) => {
+              const p = String(r.PrintHead ?? '').toUpperCase()
+              return p !== 'BED CHARGES' && p !== 'SERVICE CHARGES'
+            }),
             ...bedLive.rows.map((r, i) => ({
               slno: maxSlno + 1 + i,
               PrintHead: 'BED CHARGES',
@@ -646,6 +666,21 @@ export default function FinalBillingAdd({
               AdmitionDate: r.isoDate,
               MyPic: '',
             })),
+            ...(liveServiceCharge !== 0
+              ? [
+                  {
+                    slno: 999999999999999,
+                    AdmitionDate: bundle.admission.AdmitionDate ?? '',
+                    PrintHead: 'SERVICE CHARGES',
+                    SubHead: 'SERVICE CHARGES',
+                    Particular: '',
+                    Amount: liveServiceCharge,
+                    TotAmount: 0,
+                    MyPic: '',
+                    scharge: 0,
+                  },
+                ]
+              : []),
           ]
         : (bundle.alldtl ?? [])
       const payload = {

@@ -114,12 +114,19 @@ async function readPreviewJson(res: Response) {
   }
 }
 
-/** Bed-day windows from `GET /api/fb/bed-preview` (names, rates, attendant/RMO). */
-export async function fetchBedPreview(
+export interface BedPreviewMeta {
+  rows: BedPreviewRow[]
+  total: number
+  dagP: number
+  bedServiceCharge: number
+}
+
+/** Bed-day windows from `GET /api/fb/bed-preview` including DagP & bed service charge. */
+export async function fetchBedPreviewWithMeta(
   admissionId: string,
   billDate: string,
   releaseTime: string
-): Promise<BedPreviewRow[]> {
+): Promise<BedPreviewMeta> {
   const j = await readPreviewJson(
     await fetch(
       `/api/fb/bed-preview?admissionId=${encodeURIComponent(admissionId)}&billDate=${encodeURIComponent(billDate)}&releaseTime=${encodeURIComponent(releaseTime)}`
@@ -128,7 +135,7 @@ export async function fetchBedPreview(
   if (!j.success || !Array.isArray(j.windows)) {
     throw new Error(j.message ?? 'Could not preview bed charges.')
   }
-  return (j.windows as Array<Record<string, unknown>>).map((w) => ({
+  const rows: BedPreviewRow[] = (j.windows as Array<Record<string, unknown>>).map((w) => ({
     date: windowRangeLabel(String(w.from ?? ''), String(w.to ?? '')),
     isoDate: String(w.from ?? ''),
     toDate: String(w.to ?? ''),
@@ -139,6 +146,22 @@ export async function fetchBedPreview(
     rmo: num(w.rmo),
     covered: Boolean(w.covered),
   }))
+  return {
+    rows,
+    total: rows.reduce((s, r) => s + r.amount, 0),
+    dagP: num(j.dagP),
+    bedServiceCharge: num(j.bedServiceCharge),
+  }
+}
+
+/** Bed-day windows from `GET /api/fb/bed-preview` (names, rates, attendant/RMO). */
+export async function fetchBedPreview(
+  admissionId: string,
+  billDate: string,
+  releaseTime: string
+): Promise<BedPreviewRow[]> {
+  const meta = await fetchBedPreviewWithMeta(admissionId, billDate, releaseTime)
+  return meta.rows
 }
 
 export function splitBedHistoryDateWise(

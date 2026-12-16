@@ -43,7 +43,8 @@ export async function GET(request: NextRequest) {
               t."Release", t."AdmitionTime", t."ReleaseTime", t."ToDayRate", t."Rate",
               t."RMOCh", t."AtttndantCh",
               b."Bed", b."ShortName" AS "BedShortName", b."BedCh", b."TotalCh",
-              b."RMOCh" AS "BedRMOCh", b."AtttndantCh" AS "BedAtttndantCh"
+              b."RMOCh" AS "BedRMOCh", b."AtttndantCh" AS "BedAtttndantCh",
+              b."ServiceCh" AS "BedServiceCh"
          FROM admitionbed t
          LEFT JOIN bedmaster b
            ON b."BedId" = t."BedId" AND b."hospital_id" = t."hospital_id"
@@ -96,22 +97,56 @@ export async function GET(request: NextRequest) {
       const n = Number(v)
       return Number.isFinite(n) ? n : 0
     }
+    let dagP = 0
+    try {
+      const paramRows = await prisma.$queryRawUnsafe<Array<Record<string, unknown>>>(
+        `SELECT "DagP" FROM "paramiterindoor" WHERE "hospital_id" = $1::integer LIMIT 1`,
+        tenant.hospitalId
+      )
+      if (paramRows[0] && paramRows[0].DagP != null) {
+        dagP = num(paramRows[0].DagP)
+      }
+    } catch {
+      dagP = 0
+    }
+
+    const bedServiceMap = new Map<number, boolean>()
+    for (const h of history) {
+      const bid = num(h.BedId)
+      if (bid > 0) bedServiceMap.set(bid, String(h.BedServiceCh ?? '') === 'Y')
+    }
+
     const windows = splitBedHistoryDateWise(history, billDate, releaseTime).map((w) => {
       const covered = isPackageBedDate(packages, optMediInc, w.MyDate)
+      const serviceCh = w.BedId != null ? Boolean(bedServiceMap.get(num(w.BedId))) : false
+      const rate = covered ? 0 : w.BedRate
       return {
         from: w.MyDate,
         to: w.MyDateTo,
         bedId: w.BedId,
         bed: w.Bed,
-        rate: covered ? 0 : w.BedRate,
+        rate,
         attendant: covered ? 0 : w.Attendant,
         rmo: covered ? 0 : w.Rmo,
         covered,
+        serviceCh,
       }
     })
     const total = windows.reduce((s, w) => s + num(w.rate), 0)
+    const bedServiceCharge = Number(
+      windows
+        .reduce((s, w) => s + (w.serviceCh ? num(w.rate) * (dagP / 100) : 0), 0)
+        .toFixed(2)
+    )
 
-    return NextResponse.json({ success: true, windows, total, days: windows.length })
+    return NextResponse.json({
+      success: true,
+      windows,
+      total,
+      days: windows.length,
+      dagP,
+      bedServiceCharge,
+    })
   } catch (e) {
     console.error('bed-preview error:', e)
     return NextResponse.json(

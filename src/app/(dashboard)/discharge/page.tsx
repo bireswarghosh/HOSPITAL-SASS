@@ -39,6 +39,7 @@ import {
   Search,
   Trash2,
   User,
+  Utensils,
   X,
 } from 'lucide-react'
 import { DISCHARGE_TYPES, dischargeTypeLabel } from '@/lib/discharge'
@@ -739,6 +740,18 @@ export default function DischargeListPage() {
                             className="rounded-lg p-1.5 text-amber-500 transition-all hover:bg-amber-50"
                           >
                             <MessageCircle className="h-3.5 w-3.5" />
+                          </button>
+                          <button
+                            type="button"
+                            title="Open Diet Chart"
+                            onClick={() =>
+                              router.push(
+                                `/PatientDietChart?admitionId=${encodeURIComponent(row.AdmitionId ?? '')}&disCerId=${encodeURIComponent(row.DisCerId)}`
+                              )
+                            }
+                            className="rounded-lg p-1.5 text-emerald-600 transition-all hover:bg-emerald-50"
+                          >
+                            <Utensils className="h-3.5 w-3.5" />
                           </button>
                           <button
                             type="button"

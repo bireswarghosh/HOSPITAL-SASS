@@ -164,8 +164,8 @@ export async function GET(request: NextRequest) {
                 WHERE m."DisCerId" = d."DisCerId"
                   AND m."hospital_id" = d."hospital_id") AS "MedicineCount"
          ${joins}
-         LEFT JOIN "bedmaster" b ON b."BedId" = a."BedId"
-         LEFT JOIN "departmentindoor" di ON di."DepartmentId" = a."DepartmentId"
+         LEFT JOIN "bedmaster" b ON b."BedId" = a."BedId" AND b."hospital_id" = a."hospital_id"
+         LEFT JOIN "departmentindoor" di ON di."DepartmentId" = a."DepartmentId" AND di."hospital_id" = a."hospital_id"
         WHERE ${filtered}
         ORDER BY d."DisCerDate" DESC NULLS LAST, d."DisCerId" DESC
         LIMIT $${rowsIdx}::integer OFFSET $${rowsIdx + 1}::integer`,
@@ -292,7 +292,7 @@ export async function POST(request: NextRequest) {
         blocks.E
       )
       return { disCerId: id, disCerNo: no }
-    })
+    }, { maxWait: 10000, timeout: 20000 })
 
     return NextResponse.json({ success: true, data: { DisCerId: disCerId, DisCerNo: disCerNo } })
   } catch (e) {

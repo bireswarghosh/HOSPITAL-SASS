@@ -117,9 +117,11 @@ export async function GET(request: NextRequest) {
 }
 
 function getSessionYear(d: Date = new Date()): string {
+  const m = d.getMonth() + 1
   const yy = String(d.getFullYear()).slice(-2)
   const next = String(d.getFullYear() + 1).slice(-2)
-  return `${yy}-${next}`
+  const prev = String(d.getFullYear() - 1).slice(-2)
+  return m >= 4 ? `${yy}-${next}` : `${prev}-${yy}`
 }
 
 const num = (v: unknown): number | null => {
@@ -275,10 +277,5 @@ export async function POST(request: NextRequest) {
         )
       }
     }
-  })
-
-  return NextResponse.json(
-    { success: true, message: 'Final bill added successfully', data: { FinalBillId: finalBillId, BillNo: billNo } },
-    { status: 201 }
-  )
+  }, { maxWait: 10000, timeout: 20000 })
 }

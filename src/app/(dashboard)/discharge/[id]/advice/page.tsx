@@ -38,6 +38,7 @@ import {
   Save,
   Stethoscope,
   Trash2,
+  Utensils,
 } from 'lucide-react'
 import {
   DischargeHero,
@@ -364,6 +365,17 @@ export function AdviceEditor({ cert, disCerId, embedded }: { cert: Certificate; 
                 className="inline-flex h-9 items-center gap-1.5 rounded-2xl border border-white/20 bg-white/10 px-3.5 text-[11px] font-black text-white transition-all hover:bg-white/20"
               >
                 <Printer className="h-3.5 w-3.5" /> Print
+              </button>
+              <button
+                type="button"
+                onClick={() =>
+                  router.push(
+                    `/PatientDietChart?admitionId=${encodeURIComponent(String(cert.AdmitionId ?? ''))}&disCerId=${encodeURIComponent(disCerId)}`
+                  )
+                }
+                className="inline-flex h-9 items-center gap-1.5 rounded-2xl border border-emerald-300/40 bg-emerald-500/20 px-3.5 text-[11px] font-black text-white transition-all hover:bg-emerald-500/35"
+              >
+                <Utensils className="h-3.5 w-3.5" /> Diet Chart
               </button>
             </>
           )}

@@ -118,7 +118,7 @@ export async function PUT(request: NextRequest, ctx: { params: Promise<{ id: str
         )
       }
       return records.length
-    })
+    }, { maxWait: 10000, timeout: 20000 })
 
     if (written === -1) {
       return NextResponse.json({ success: false, message: 'Discharge certificate not found' }, { status: 404 })

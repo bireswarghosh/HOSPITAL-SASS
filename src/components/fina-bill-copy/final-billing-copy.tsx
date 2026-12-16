@@ -28,7 +28,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import JsBarcode from 'jsbarcode'
-import { fetchBedPreview, windowRangeLabel, type BedPreviewRow } from '@/lib/bed-windows'
+import { fetchBedPreviewWithMeta, windowRangeLabel, type BedPreviewRow } from '@/lib/bed-windows'
 import {
   handlePrint1,
   handlePrint2,
@@ -109,6 +109,7 @@ type AllDtlRow = {
   Amount?: number | null
   AdmitionDate?: string | null
   MyPic?: string | null
+  scharge?: number | null
 }
 
 type ItmDtlRow = {
@@ -339,7 +340,7 @@ export default function FinalBillingCopy({
   // When Bill Date / Discharge Time changes in edit mode, bed charges are
   // recomputed through the new discharge datetime — including future dates,
   // so an admin can project what the bill would be.
-  const [bedRecalc, setBedRecalc] = useState<{ rows: BedPreviewRow[]; total: number; thruDate: string; thruTime: string } | null>(null)
+  const [bedRecalc, setBedRecalc] = useState<{ rows: BedPreviewRow[]; total: number; bedServiceCharge: number; dagP: number; thruDate: string; thruTime: string } | null>(null)
   const [bedPreview, setBedPreview] = useState<{ rows: BedPreviewRow[]; total: number } | null>(null)
   const [recalcLoading, setRecalcLoading] = useState(false)
 
@@ -391,12 +392,24 @@ export default function FinalBillingCopy({
   const setField = (key: keyof typeof form, value: string) =>
     setForm((prev) => ({ ...prev, [key]: value }))
 
+  const liveServiceCharge = useMemo(() => {
+    if (!bedRecalc || !bill) return 0
+    const ocSvc = bill.details.finalbillalldtl
+      .filter((r) => (r.PrintHead ?? '').trim() === '' && num(r.scharge) === 1)
+      .reduce((s, r) => s + num(r.Amount) * (bedRecalc.dagP / 100), 0)
+    return Number((bedRecalc.bedServiceCharge + ocSvc).toFixed(2))
+  }, [bill, bedRecalc])
+
   // Heads with a live bed recalculation substituted in (edit mode only).
   const headsForCalc = useMemo(() => {
     const heads = bill?.details.finalbilldtl ?? []
     if (!bedRecalc) return heads
-    return heads.map((h) => (h.HeadName === 'Bed Charges' ? { ...h, Amount1: bedRecalc.total } : h))
-  }, [bill, bedRecalc])
+    return heads.map((h) => {
+      if (h.HeadName === 'Bed Charges') return { ...h, Amount1: bedRecalc.total }
+      if (h.HeadName === 'Service Charges' || h.SlNo === 7) return { ...h, Amount1: liveServiceCharge }
+      return h
+    })
+  }, [bill, bedRecalc, liveServiceCharge])
 
   // ---- settlement calculation (legacy formulas) ----
   const { larAmt, packageAmt, netBal, grossCharges } = useMemo(() => {
@@ -478,19 +491,29 @@ export default function FinalBillingCopy({
     const run = async () => {
       if (!readOnly) setRecalcLoading(true)
       try {
-        const rows = await fetchBedPreview(bill.ReffId ?? '', effDate, effTime)
+        const meta = await fetchBedPreviewWithMeta(bill.ReffId ?? '', effDate, effTime)
         if (cancelled) return
-        const total = rows.reduce((s, r) => s + r.amount, 0)
-        setBedPreview({ rows, total })
+        setBedPreview({ rows: meta.rows, total: meta.total })
         if (!readOnly) {
           const same =
             effDate === toLocalDateStr(bill.BillDate) &&
             effTime === (bill.ReleaseTime || bill.BillTime || '')
-          setBedRecalc(same ? null : { rows, total, thruDate: effDate, thruTime: effTime })
+          setBedRecalc(
+            same
+              ? null
+              : {
+                  rows: meta.rows,
+                  total: meta.total,
+                  bedServiceCharge: meta.bedServiceCharge,
+                  dagP: meta.dagP,
+                  thruDate: effDate,
+                  thruTime: effTime,
+                }
+          )
           if (!same) {
             toast(
               'ok',
-              `Bed charges recalculated through ${toDisplayDate(effDate)} (${rows.length} day${rows.length === 1 ? '' : 's'}) — save to persist.`
+              `Bed charges recalculated through ${toDisplayDate(effDate)} (${meta.rows.length} day${meta.rows.length === 1 ? '' : 's'}) — save to persist.`
             )
           }
         }
@@ -837,15 +860,21 @@ return (
   }
 
   // Bill details with a live bed recalculation substituted in, so saving
-  // persists the recomputed bed rows, head total, and itemized log together.
+  // persists the recomputed bed rows, service charge, head total, and itemized log together.
   const recalcDetails = () => {
     if (!bill || !bedRecalc) return bill?.details
     const maxSlno = bill.details.finalbillalldtl.reduce((m, r) => Math.max(m, num(r.slno)), 0)
+    const filteredAllDtl = bill.details.finalbillalldtl.filter((r) => {
+      const p = (r.PrintHead ?? '').toUpperCase()
+      return p !== 'BED CHARGES' && p !== 'SERVICE CHARGES'
+    })
     return {
       ...bill.details,
-      finalbilldtl: bill.details.finalbilldtl.map((h) =>
-        h.HeadName === 'Bed Charges' ? { ...h, Amount1: bedRecalc.total } : h
-      ),
+      finalbilldtl: bill.details.finalbilldtl.map((h) => {
+        if (h.HeadName === 'Bed Charges') return { ...h, Amount1: bedRecalc.total }
+        if (h.HeadName === 'Service Charges' || h.SlNo === 7) return { ...h, Amount1: liveServiceCharge }
+        return h
+      }),
       finalbillbeddtl: bedRecalc.rows.map((r) => ({
         AdmitionId: bill.ReffId ?? '',
         NoofDays: 1,
@@ -854,9 +883,7 @@ return (
         BedRate: r.amount,
       })),
       finalbillalldtl: [
-        ...bill.details.finalbillalldtl.filter(
-          (r) => (r.PrintHead ?? '').toUpperCase() !== 'BED CHARGES'
-        ),
+        ...filteredAllDtl,
         ...bedRecalc.rows.map((r, i) => ({
           slno: maxSlno + 1 + i,
           PrintHead: 'BED CHARGES',
@@ -866,6 +893,19 @@ return (
           AdmitionDate: r.isoDate,
           MyPic: '',
         })),
+        ...(liveServiceCharge !== 0
+          ? [
+              {
+                slno: 999999999999999,
+                PrintHead: 'SERVICE CHARGES',
+                SubHead: 'SERVICE CHARGES',
+                Particular: '',
+                Amount: liveServiceCharge,
+                AdmitionDate: bill.AdmitionDate ?? '',
+                MyPic: '',
+              },
+            ]
+          : []),
       ],
     }
   }

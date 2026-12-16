@@ -186,7 +186,7 @@ export async function PUT(request: NextRequest, context: Ctx) {
         num(row.BedId), num(row.BedRate), num(row.CGST), num(row.SGST)
       )
     }
-  })
+  }, { maxWait: 10000, timeout: 20000 })
 
   return NextResponse.json({ success: true, message: 'Final bill updated successfully' })
 }
