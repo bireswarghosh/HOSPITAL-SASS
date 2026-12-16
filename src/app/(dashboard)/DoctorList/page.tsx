@@ -221,7 +221,11 @@ export default function DoctorListPage() {
   const groupCount = groups.length
   const doctorCount = groups.reduce((s, g) => s + g.doctors.length, 0)
   const titleText =
-    filterMode === 'marketingExecutive' ? 'Executive Wise Doctor List' : 'Category Wise Doctor List'
+    filterMode === 'marketingExecutive'
+      ? 'Executive Wise Doctor List'
+      : filterMode === 'categoryWise'
+        ? 'Category Wise Doctor List'
+        : 'All Doctors List'
 
   const handlePrint = async () => {
     if (groupCount === 0) {

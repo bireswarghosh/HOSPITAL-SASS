@@ -152,8 +152,9 @@ export async function GET(request: NextRequest) {
                 COALESCE(t."Test", 'N/A') AS "TestName",
                 cd."Rate", cd."CancelTast" AS "Cancel", cd."reported" AS "Reported"
          FROM "casedtl01" cd
-         LEFT JOIN "test" t ON t."TestId"::text = cd."TestId"
-         WHERE cd."CaseId" = ANY($1::text[])`,
+         LEFT JOIN "test" t ON t."TestId"::text = cd."TestId" AND t."hospital_id" = cd."hospital_id"
+         WHERE cd."hospital_id" = $1::integer AND cd."CaseId" = ANY($2::text[])`,
+        hid,
         caseIds
       )
       const byCase = new Map<string, CaseWithTests['tests']>()

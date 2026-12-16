@@ -1278,7 +1278,7 @@ export default function DeptWiseTestReportPage() {
     let due = 0
     for (const c of agent.cases) {
       bill += Number(c.GrossAmt ?? c.Total ?? 0) || 0
-      disc += Number(c.ReceiptDiscount ?? c.DescAmt ?? 0) || 0
+      disc += Math.max(Number(c.DescAmt ?? 0) || 0, Number(c.ReceiptDiscount ?? 0) || 0)
       paid += Number(c.ReceiptPaid ?? 0) || 0
       due += Math.max(0, Number(c.Balance ?? 0) || 0)
     }

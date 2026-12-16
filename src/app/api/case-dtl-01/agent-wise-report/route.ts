@@ -132,8 +132,8 @@ export async function GET(request: NextRequest) {
             COALESCE(a."Agent", '') AS "AgentName",
             COALESCE(dm."Doctor", '') AS "DoctorName"
      FROM "case01" c
-     LEFT JOIN "agent" a ON c."AgentId" = a."AgentId"
-     LEFT JOIN "doctormaster" dm ON c."DoctorId" = dm."DoctorId"
+     LEFT JOIN "agent" a ON c."AgentId" = a."AgentId" AND a."hospital_id" = c."hospital_id"
+     LEFT JOIN "doctormaster" dm ON c."DoctorId" = dm."DoctorId" AND dm."hospital_id" = c."hospital_id"
      WHERE c."hospital_id" = $1::integer
        AND c."CaseDate" >= $2::timestamp
        AND c."CaseDate" < ($3::date + INTERVAL '1 day')
@@ -158,7 +158,7 @@ export async function GET(request: NextRequest) {
     `SELECT cd."CaseId", cd."TestId", cd."Rate" AS "DtlRate", cd."CancelTast",
             t."Test" AS "TestName"
      FROM "casedtl01" cd
-     LEFT JOIN "test" t ON t."TestId"::text = cd."TestId"
+     LEFT JOIN "test" t ON t."TestId"::text = cd."TestId" AND t."hospital_id" = cd."hospital_id"
      WHERE cd."hospital_id" = $1::integer
        AND cd."CaseId" IN (${idList})`,
     tenant.hospitalId

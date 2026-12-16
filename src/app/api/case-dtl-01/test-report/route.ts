@@ -59,11 +59,11 @@ type ReportRow = {
   deptTotalAmount: string | number | null
 }
 
-/** `casedtl01."DeliveryDate"` -> a real `date`, or NULL when unparseable. */
+/** `casedtl01."DeliveryDate"` -> a real `date`, or NULL when unparseable (handles ISO dates & ISO timestamps like `2026-10-07 05:30:00+05:30`). */
 const DELIVERY_DATE_SQL = `CASE
-       WHEN cd."DeliveryDate" ~ '^[0-9]{4}-[0-9]{2}-[0-9]{2}$' THEN to_date(cd."DeliveryDate", 'YYYY-MM-DD')
-       WHEN cd."DeliveryDate" ~ '^[0-9]{2}/[0-9]{2}/[0-9]{4}$' THEN to_date(cd."DeliveryDate", 'DD/MM/YYYY')
-       WHEN cd."DeliveryDate" ~ '^[0-9]{2}-[0-9]{2}-[0-9]{4}$' THEN to_date(cd."DeliveryDate", 'DD-MM-YYYY')
+       WHEN TRIM(cd."DeliveryDate") ~ '^[0-9]{4}-[0-9]{2}-[0-9]{2}' THEN to_date(LEFT(TRIM(cd."DeliveryDate"), 10), 'YYYY-MM-DD')
+       WHEN TRIM(cd."DeliveryDate") ~ '^[0-9]{2}/[0-9]{2}/[0-9]{4}' THEN to_date(LEFT(TRIM(cd."DeliveryDate"), 10), 'DD/MM/YYYY')
+       WHEN TRIM(cd."DeliveryDate") ~ '^[0-9]{2}-[0-9]{2}-[0-9]{4}' THEN to_date(LEFT(TRIM(cd."DeliveryDate"), 10), 'DD-MM-YYYY')
        ELSE NULL
      END`
 
@@ -211,8 +211,8 @@ export async function GET(request: NextRequest) {
             (sum(sum(cd."Rate"::numeric)) OVER (PARTITION BY d."Department"))::numeric AS "deptTotalAmount"
      FROM src cd
      JOIN "test" t ON t."TestId"::text = cd."TestId" AND t."hospital_id" = $1::integer
-     JOIN "subdepartment" sd ON t."SubDepartmentId" = sd."SubDepartmentId"
-     JOIN "department" d ON sd."DepartmentId" = d."DepartmentId"
+     JOIN "subdepartment" sd ON t."SubDepartmentId" = sd."SubDepartmentId" AND sd."hospital_id" = t."hospital_id"
+     JOIN "department" d ON sd."DepartmentId" = d."DepartmentId" AND d."hospital_id" = sd."hospital_id"
      ${whereClause}
      GROUP BY d."Department", t."Test", cd."TestId", cd."Rate"
      ORDER BY d."Department" ASC, "totalTestCount" DESC`,

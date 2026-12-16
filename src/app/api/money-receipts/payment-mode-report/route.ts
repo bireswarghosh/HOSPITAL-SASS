@@ -32,6 +32,9 @@ type ReceiptRow = {
   DiscAmt: number | null
   BalanceAmt: number | null
   Remarks: string | null
+  BankName: string | null
+  ChequeNo: string | null
+  TypeofReceipt: number | null
   paymentMethods: string | null
   PatientName: string | null
   Phone: string | null
@@ -40,7 +43,9 @@ type ReceiptRow = {
 
 type PaymentMethod = {
   method?: string | null
+  Method?: string | null
   amount?: string | number | null
+  Amount?: string | number | null
 }
 
 function toISODateString(value: unknown): string {
@@ -79,7 +84,7 @@ export async function GET(request: NextRequest) {
   const rows = await prisma.$queryRawUnsafe<ReceiptRow[]>(
     `SELECT m."ReceiptId", m."ReceiptNo", m."ReffId", m."ReceiptDate", m."ReceiptTime",
             m."BillAmount", m."Amount", m."DiscAmt", m."BalanceAmt", m."Remarks",
-            m."paymentMethods",
+            m."BankName", m."ChequeNo", m."TypeofReceipt", m."paymentMethods",
             c."PatientName", c."Phone", c."CaseDate"
      FROM "moneyreceipt01" m
      LEFT JOIN "case01" c ON m."ReffId" = c."CaseId" AND c."hospital_id" = m."hospital_id"
@@ -96,11 +101,24 @@ export async function GET(request: NextRequest) {
   let grandTotal = 0
 
   for (const row of rows) {
-    for (const pm of parsePaymentMethods(row.paymentMethods)) {
-      // Legacy: `(pm.method || 'Unknown').trim()`. `String(pm.method)` first so a
-      // numeric `method` in the JSON does not throw on `.trim()`.
-      const mode = String(pm.method || 'Unknown').trim()
-      const amt = Number.parseFloat(String(pm.amount ?? '')) || 0
+    let methods = parsePaymentMethods(row.paymentMethods)
+    // Legacy fallback when paymentMethods JSON is null/empty
+    if (methods.length === 0) {
+      const fbMode =
+        row.TypeofReceipt === 1
+          ? 'Card'
+          : row.TypeofReceipt === 2
+            ? 'Cheque'
+            : row.BankName || row.ChequeNo
+              ? 'Bank'
+              : 'Cash'
+      methods = [{ method: fbMode, amount: Number(row.Amount ?? 0) }]
+    }
+    for (const pm of methods) {
+      // Legacy: `(pm.method || 'Unknown').trim()`. Accept both lowercase legacy `{method, amount}`
+      // and uppercase SaaS `{Method, Amount}` rows.
+      const mode = String(pm.method ?? pm.Method ?? 'Unknown').trim() || 'Unknown'
+      const amt = Number.parseFloat(String(pm.amount ?? pm.Amount ?? '')) || 0
       if (!modeMap[mode]) modeMap[mode] = { totalAmount: 0, receipts: [] }
       modeMap[mode].totalAmount += amt
       grandTotal += amt
