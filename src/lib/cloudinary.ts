@@ -52,7 +52,8 @@ export const uploadBuffer = async (
   buffer: Buffer,
   folder = 'hospital_uploads',
   publicId?: string,
-  hospitalId?: number | null
+  hospitalId?: number | null,
+  transformation?: Array<Record<string, unknown>>
 ) => {
   const cfg = await resolveCloudinaryConfig(hospitalId)
   if (!cfg.cloud_name || !cfg.api_key || !cfg.api_secret) return null
@@ -64,6 +65,8 @@ export const uploadBuffer = async (
         folder,
         public_id: publicId,
         resource_type: 'auto',
+        overwrite: Boolean(publicId),
+        ...(transformation ? { transformation } : {}),
       },
       (err, result) => {
         if (err) return reject(err)
@@ -74,4 +77,22 @@ export const uploadBuffer = async (
   })
 }
 
-export default { uploadBuffer }
+export const deleteCloudinaryImageByUrl = async (
+  url: string | null | undefined,
+  hospitalId?: number | null
+) => {
+  if (!url || !url.includes('cloudinary.com')) return false
+  try {
+    const cfg = await resolveCloudinaryConfig(hospitalId)
+    if (!cfg.cloud_name || !cfg.api_key || !cfg.api_secret) return false
+    cloudinary.config({ ...cfg, secure: true })
+    const match = url.match(/\/upload\/(?:v\d+\/)?(.+?)\.[a-z0-9]+$/i)
+    if (!match?.[1]) return false
+    await cloudinary.uploader.destroy(match[1], { resource_type: 'image' })
+    return true
+  } catch {
+    return false
+  }
+}
+
+export default { uploadBuffer, deleteCloudinaryImageByUrl }
