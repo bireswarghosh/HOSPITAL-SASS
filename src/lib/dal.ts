@@ -76,25 +76,43 @@ export const verifySession = cache(
  * which sends pages to /login and APIs to 401 - the same answer as no
  * session, so no caller needs its own IP branch.
  */
+type CachedAuthUser = AuthUser & { AllowedIP: string | null; BlockedIP: string | null }
+const USER_CACHE_TTL_MS = 20_000
+const userCache = new Map<number, { row: CachedAuthUser | null; expiresAt: number }>()
+
+export function clearUserCache(userId?: number): void {
+  if (userId === undefined) userCache.clear()
+  else userCache.delete(userId)
+}
+
 export const getCurrentUser = cache(
   async (): Promise<AuthUser | null> => {
     const session = await getHospitalSession()
     if (!session) return null
     try {
-      const user = await prisma.authentication.findUnique({
-        where: { UserId: session.userId },
-        select: {
-          UserId: true,
-          UserName: true,
-          Admin: true,
-          UserRoleId: true,
-          Active: true,
-          ActiveYN: true,
-          Permissions: true,
-          AllowedIP: true,
-          BlockedIP: true,
-        },
-      })
+      const now = Date.now()
+      const cached = userCache.get(session.userId)
+      let user: CachedAuthUser | null
+      if (cached && cached.expiresAt > now) {
+        user = cached.row
+      } else {
+        const dbUser = await prisma.authentication.findUnique({
+          where: { UserId: session.userId },
+          select: {
+            UserId: true,
+            UserName: true,
+            Admin: true,
+            UserRoleId: true,
+            Active: true,
+            ActiveYN: true,
+            Permissions: true,
+            AllowedIP: true,
+            BlockedIP: true,
+          },
+        })
+        user = dbUser ?? null
+        userCache.set(session.userId, { row: user, expiresAt: now + USER_CACHE_TTL_MS })
+      }
       if (!user) return null
       // Deactivation takes effect immediately (was already the case); the IP
       // gate below extends the same "immediate" rule to the allowlist.

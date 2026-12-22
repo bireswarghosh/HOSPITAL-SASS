@@ -50,6 +50,9 @@ async function readDoctorToken(token: string): Promise<DoctorTokenPayload | null
   }
 }
 
+const DOCTOR_CACHE_TTL_MS = 20_000
+const doctorActiveCache = new Map<string, { ok: boolean; expiresAt: number }>()
+
 export async function requireDoctor(request: Request): Promise<DoctorTokenPayload | NextResponse> {
   const header = request.headers.get('authorization') ?? ''
   const token = header.toLowerCase().startsWith('bearer ') ? header.slice(7).trim() : ''
@@ -61,15 +64,25 @@ export async function requireDoctor(request: Request): Promise<DoctorTokenPayloa
     return NextResponse.json({ success: false, message: 'Session expired, please sign in again' }, { status: 401 })
   }
 
-  const doctor = await prisma.doctormaster.findFirst({
-    where: {
-      DoctorId: payload.doctorId,
-      hospital_id: payload.hospitalId,
-      NOT: { Status: 'off' },
-    },
-    select: { DoctorId: true },
-  })
-  if (!doctor) {
+  const key = `${payload.hospitalId}:${payload.doctorId}`
+  const now = Date.now()
+  const hit = doctorActiveCache.get(key)
+  let isActive: boolean
+  if (hit && hit.expiresAt > now) {
+    isActive = hit.ok
+  } else {
+    const doctor = await prisma.doctormaster.findFirst({
+      where: {
+        DoctorId: payload.doctorId,
+        hospital_id: payload.hospitalId,
+        NOT: { Status: 'off' },
+      },
+      select: { DoctorId: true },
+    })
+    isActive = Boolean(doctor)
+    doctorActiveCache.set(key, { ok: isActive, expiresAt: now + DOCTOR_CACHE_TTL_MS })
+  }
+  if (!isActive) {
     return NextResponse.json(
       { success: false, message: 'Doctor account is inactive or not found' },
       { status: 401 }

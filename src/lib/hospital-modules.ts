@@ -17,7 +17,18 @@ function planModuleKeys(value: unknown): Set<string> {
  * plan's module list decides. Returns `null` when the lookup itself fails so a
  * database hiccup never hides the entire hospital sidebar.
  */
+const MODULE_CACHE_TTL_MS = 60_000
+const moduleCache = new Map<number, { value: Set<string> | null; expiresAt: number }>()
+
+export function clearHospitalModulesCache(hospitalId?: number): void {
+  if (hospitalId === undefined) moduleCache.clear()
+  else moduleCache.delete(hospitalId)
+}
+
 export async function getEnabledHospitalModules(hospitalId: number): Promise<Set<string> | null> {
+  const now = Date.now()
+  const cached = moduleCache.get(hospitalId)
+  if (cached && cached.expiresAt > now) return cached.value
   try {
     const [hospital, rows] = await Promise.all([
       prisma.hospital.findUnique({
@@ -46,6 +57,7 @@ export async function getEnabledHospitalModules(hospitalId: number): Promise<Set
       const override = overrides.get(moduleStorageKey(module.key))
       if (override ?? planModules.has(module.key)) enabled.add(module.key)
     }
+    moduleCache.set(hospitalId, { value: enabled, expiresAt: now + MODULE_CACHE_TTL_MS })
     return enabled
   } catch (error) {
     console.error('[hospital-modules] failed to resolve modules:', error)

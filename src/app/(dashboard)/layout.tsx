@@ -16,12 +16,11 @@ export default async function DashboardLayout({
   const session = await verifySession()
   if (!session) return null
 
-  // Settle the two lookups independently: a transient database failure while
-  // reading the profile or tenant must not reject the dashboard layout and take
-  // the whole shell (sidebar, topbar, navigation) down with it.
-  const [userResult, tenantResult] = await Promise.allSettled([
+  // Resolve all three lookups in parallel so the shell renders in a single RTT.
+  const [userResult, tenantResult, modulesResult] = await Promise.allSettled([
     getCurrentUser(),
     getTenant(),
+    session.hospitalId ? getEnabledHospitalModules(session.hospitalId) : Promise.resolve(null),
   ])
 
   if (userResult.status === 'rejected') {
@@ -33,7 +32,7 @@ export default async function DashboardLayout({
 
   const user = userResult.status === 'fulfilled' ? userResult.value : null
   const tenant = tenantResult.status === 'fulfilled' ? tenantResult.value : null
-  const enabledModuleSet = tenant ? await getEnabledHospitalModules(tenant.hospitalId) : null
+  const enabledModuleSet = modulesResult.status === 'fulfilled' ? modulesResult.value : null
 
   const isSuperAdminUser =
     isSuperAdmin(session.adminLevel) ||

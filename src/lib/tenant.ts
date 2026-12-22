@@ -100,7 +100,7 @@ export const getTenantBySlug = cache(
       status: hospital.status,
       isVerified: hospital.is_verified,
     }
-    globalForTenant.tenantCache.set(String(hospital.hospital_id), ctx)
+    globalForTenant.tenantCache.set(cacheKey(hospital.hospital_id), ctx)
     return ctx
   }
 )

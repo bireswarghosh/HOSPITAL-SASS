@@ -68,6 +68,9 @@ export async function decryptPatientSession(
  * deactivating it in `/Patient-list` signs the browser out immediately instead
  * of at the end of the JWT's seven days.
  */
+const PATIENT_CACHE_TTL_MS = 20_000
+const patientActiveCache = new Map<number, { ok: boolean; expiresAt: number }>()
+
 export const getPatientSession = cache(async (): Promise<PatientSession | null> => {
   const [cookieStore, headerStore] = await Promise.all([cookies(), headers()])
   // Flutter sends `Authorization: Bearer <access token>`; the browser portal
@@ -77,14 +80,22 @@ export const getPatientSession = cache(async (): Promise<PatientSession | null> 
   const token = bearer || cookieStore.get(PATIENT_COOKIE_NAME)?.value
   const session = await decryptPatientSession(token)
   if (!session) return null
-  const patient = await prisma.appointment_booking_app_patient.findUnique({
-    where: { id: session.patientId },
-    select: { id: true, status: true },
-  })
-  if (!patient) return null
-  if ((patient.status ?? 'ACTIVE').toUpperCase() === 'INACTIVE') return null
+  const now = Date.now()
+  const hit = patientActiveCache.get(session.patientId)
+  let isActive: boolean
+  if (hit && hit.expiresAt > now) {
+    isActive = hit.ok
+  } else {
+    const patient = await prisma.appointment_booking_app_patient.findUnique({
+      where: { id: session.patientId },
+      select: { id: true, status: true },
+    })
+    isActive = Boolean(patient && (patient.status ?? 'ACTIVE').toUpperCase() !== 'INACTIVE')
+    patientActiveCache.set(session.patientId, { ok: isActive, expiresAt: now + PATIENT_CACHE_TTL_MS })
+  }
+  if (!isActive) return null
   return {
-    patientId: patient.id,
+    patientId: session.patientId,
     ...(session.impersonatedBy ? { impersonatedBy: session.impersonatedBy } : {}),
     ...(session.hospitalId ? { hospitalId: session.hospitalId } : {}),
   }
