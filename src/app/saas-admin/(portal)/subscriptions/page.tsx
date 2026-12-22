@@ -33,8 +33,7 @@ export default async function SubscriptionsPage() {
       },
     }),
     prisma.hospital.findMany({
-      where: { status: 'active' },
-      select: { hospital_id: true, hospital_name: true },
+      select: { hospital_id: true, hospital_name: true, status: true },
       orderBy: { hospital_name: 'asc' },
     }),
     prisma.plan.findMany({
@@ -157,7 +156,10 @@ export default async function SubscriptionsPage() {
       {/* --------------------------------------------- quick actions */}
       <div className="grid shrink-0 grid-cols-1 gap-2.5 sm:grid-cols-2">
         <AssignSubscription
-          hospitals={hospitals.map((h) => ({ id: h.hospital_id, name: h.hospital_name }))}
+          hospitals={hospitals.map((h) => ({
+            id: h.hospital_id,
+            name: h.status && h.status !== 'active' ? `${h.hospital_name} (${h.status})` : h.hospital_name,
+          }))}
           plans={plans.map((p) => ({ id: p.plan_id, name: p.name }))}
           trigger={
             <button
@@ -170,7 +172,7 @@ export default async function SubscriptionsPage() {
               <span className="min-w-0">
                 <span className="block truncate text-[13px] font-black text-slate-800">Assign a plan</span>
                 <span className="block truncate text-[10px] font-semibold text-slate-400">
-                  Sell a plan to any live hospital
+                  Sell a plan to any hospital (active or pending)
                 </span>
               </span>
             </button>
@@ -227,7 +229,10 @@ export default async function SubscriptionsPage() {
         badge={`${subscriptions.length} rows`}
         actions={
           <AssignSubscription
-            hospitals={hospitals.map((h) => ({ id: h.hospital_id, name: h.hospital_name }))}
+            hospitals={hospitals.map((h) => ({
+              id: h.hospital_id,
+              name: h.status && h.status !== 'active' ? `${h.hospital_name} (${h.status})` : h.hospital_name,
+            }))}
             plans={plans.map((p) => ({ id: p.plan_id, name: p.name }))}
             trigger={
               <button type="button" className={headerButtonClass}>

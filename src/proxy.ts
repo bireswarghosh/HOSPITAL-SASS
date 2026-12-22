@@ -131,6 +131,17 @@ export async function proxy(request: NextRequest) {
 
   if (pathname === '/favicon.ico') return NextResponse.next()
 
+  // Redirect mixed-case /Saas-admin/... URLs to lowercase /saas-admin/... so
+  // users pasting capitalized links never fall through to the hospital /login.
+  if (
+    pathname.toLowerCase().startsWith(SAAS_ADMIN_PREFIX) &&
+    !pathname.startsWith(SAAS_ADMIN_PREFIX)
+  ) {
+    const lowerUrl = new URL(request.url)
+    lowerUrl.pathname = pathname.toLowerCase()
+    return NextResponse.redirect(lowerUrl)
+  }
+
   const sessionCookie = request.cookies.get('session')?.value
   const isLoggedIn = Boolean(sessionCookie)
 
