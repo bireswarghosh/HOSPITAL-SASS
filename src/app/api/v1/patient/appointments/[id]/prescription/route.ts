@@ -48,9 +48,11 @@ export async function GET(
 
     const rawRx = appt.prescription_by_doctor?.trim() || null
     const isFile = Boolean(rawRx && (rawRx.startsWith('http') || rawRx.startsWith('/') || rawRx.startsWith('uploads/')))
-    const downloadUrl = isFile && rawRx
-      ? (rawRx.startsWith('http') || rawRx.startsWith('/') ? rawRx : `/${rawRx}`)
-      : structured?.pdf_url ?? null
+    const uploadedFileUrl =
+      structured?.prescription_file_url ||
+      (isFile && rawRx
+        ? (rawRx.startsWith('http') || rawRx.startsWith('/') ? rawRx : `/${rawRx}`)
+        : null)
 
     return NextResponse.json({
       success: true,
@@ -69,9 +71,9 @@ export async function GET(
       follow_up_date: structured?.follow_up_date ?? null,
       medicines: structured?.medicines ?? [],
       advice: structured?.advice ?? null,
-      pdf_url: structured?.pdf_url ?? downloadUrl,
+      pdf_url: structured?.pdf_url ?? null,
       prescription_by_doctor: rawRx,
-      prescription_file_url: downloadUrl,
+      prescription_file_url: uploadedFileUrl,
       prescription: structured,
     })
   } catch (e) {

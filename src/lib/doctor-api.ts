@@ -39,6 +39,7 @@ export type DoctorAppointment = {
   duration_seconds: number
   prescription_available: boolean
   prescription_id: number | null
+  prescription_file_url: string | null
   has_meeting: boolean
 }
 
@@ -142,8 +143,10 @@ export async function listDoctorAppointments(
   const sessionByApptId = new Map(sessions.map((s) => [s.appointment_id, s]))
 
   const rxRows = ids.length
-    ? await prisma.$queryRawUnsafe<Array<{ id: number; appointment_id: number }>>(
-        `SELECT id, appointment_id
+    ? await prisma.$queryRawUnsafe<
+        Array<{ id: number; appointment_id: number; prescription_file_url: string | null }>
+      >(
+        `SELECT id, appointment_id, prescription_file_url
            FROM doctor_prescriptions
           WHERE hospital_id = $1 AND appointment_id = ANY($2::int[])`,
         hospitalId,
@@ -204,6 +207,14 @@ export async function listDoctorAppointments(
       duration_seconds: vs?.duration_seconds ?? 0,
       prescription_available: Boolean(rx || (r.prescription_by_doctor && r.prescription_by_doctor.trim())),
       prescription_id: rx?.id ?? null,
+      prescription_file_url:
+        rx?.prescription_file_url ??
+        (r.prescription_by_doctor &&
+        (r.prescription_by_doctor.trim().startsWith('http://') ||
+          r.prescription_by_doctor.trim().startsWith('https://') ||
+          r.prescription_by_doctor.trim().startsWith('/uploads/'))
+          ? r.prescription_by_doctor.trim()
+          : null),
       has_meeting: Boolean(vs || meeting?.video_call_link),
     }
   })

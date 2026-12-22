@@ -22,5 +22,9 @@ export async function GET(_request: NextRequest, { params }: { params: Promise<{
     role: 'patient',
   })
   if (!rx) return NextResponse.json({ success: false, message: 'Prescription not found' }, { status: 404 })
-  return NextResponse.json({ success: true, prescription: rx })
+  return NextResponse.json({
+    success: true,
+    prescription_file_url: rx.prescription_file_url ?? null,
+    prescription: rx,
+  })
 }

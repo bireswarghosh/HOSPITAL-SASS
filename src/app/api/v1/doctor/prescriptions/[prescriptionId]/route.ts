@@ -23,7 +23,11 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
     role: 'doctor',
   })
   if (!rx) return NextResponse.json({ success: false, message: 'Prescription not found' }, { status: 404 })
-  return NextResponse.json({ success: true, prescription: rx })
+  return NextResponse.json({
+    success: true,
+    prescription_file_url: rx.prescription_file_url ?? null,
+    prescription: rx,
+  })
 }
 
 /** `PUT /api/v1/doctor/prescriptions/[prescriptionId]` - update an existing structured prescription. */

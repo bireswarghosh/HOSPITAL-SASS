@@ -229,8 +229,15 @@ export async function GET(request: NextRequest) {
         const sessionByApptId = new Map(sessions.map((s) => [s.appointment_id, s]))
 
         const rxRows = ids.length
-          ? await prisma.$queryRawUnsafe<Array<{ id: number; appointment_id: number; pdf_url: string | null }>>(
-              `SELECT id, appointment_id, pdf_url
+          ? await prisma.$queryRawUnsafe<
+              Array<{
+                id: number
+                appointment_id: number
+                pdf_url: string | null
+                prescription_file_url: string | null
+              }>
+            >(
+              `SELECT id, appointment_id, pdf_url, prescription_file_url
                  FROM doctor_prescriptions
                 WHERE patient_id = $1 AND appointment_id = ANY($2::int[])`,
               patientId,
@@ -300,6 +307,15 @@ export async function GET(request: NextRequest) {
             prescription_by_doctor: a.prescription_by_doctor,
             prescription_id: rx?.id ?? null,
             prescription_available: hasRx,
+            pdf_url: rx?.pdf_url ?? null,
+            prescription_file_url:
+              rx?.prescription_file_url ??
+              (a.prescription_by_doctor &&
+              (a.prescription_by_doctor.trim().startsWith('http://') ||
+                a.prescription_by_doctor.trim().startsWith('https://') ||
+                a.prescription_by_doctor.trim().startsWith('/uploads/'))
+                ? a.prescription_by_doctor.trim()
+                : null),
             appointment_type: a.appointment_type,
             video_enabled: Boolean(isVideoType && policyEnabled),
             video_provider: active || vs ? effectiveProvider : null,

@@ -3,6 +3,7 @@ import 'server-only'
 import { PDFDocument, StandardFonts, rgb } from 'pdf-lib'
 import { prisma } from '@/lib/prisma'
 import { dispatchRolePush } from '@/lib/push-notifications'
+import { uploadBuffer } from '@/lib/cloudinary'
 
 export type PrescriptionMedicine = {
   name: string
@@ -24,6 +25,7 @@ export type StructuredPrescriptionRecord = {
   medicines: PrescriptionMedicine[]
   advice: string | null
   pdf_url: string
+  prescription_file_url: string | null
   created_at: string | null
   updated_at: string | null
   hospital_name: string
@@ -57,9 +59,11 @@ export async function ensurePrescriptionsTable() {
       "medicines" JSONB NOT NULL DEFAULT '[]'::jsonb,
       "advice" TEXT,
       "pdf_url" VARCHAR(500),
+      "prescription_file_url" VARCHAR(1000),
       "created_at" TIMESTAMP(0) NOT NULL DEFAULT CURRENT_TIMESTAMP,
       "updated_at" TIMESTAMP(0) NOT NULL DEFAULT CURRENT_TIMESTAMP
     )`,
+    `ALTER TABLE "doctor_prescriptions" ADD COLUMN IF NOT EXISTS "prescription_file_url" VARCHAR(1000)`,
     `CREATE INDEX IF NOT EXISTS "idx_doctor_prescriptions_hospital_created" ON "doctor_prescriptions" ("hospital_id", "created_at" DESC)`,
     `CREATE INDEX IF NOT EXISTS "idx_doctor_prescriptions_patient" ON "doctor_prescriptions" ("hospital_id", "patient_id", "created_at" DESC)`,
   ]
@@ -115,6 +119,52 @@ function formatPrescriptionSummaryText(input: {
   return lines.join('\n')
 }
 
+export function extractUploadedUrl(raw: string | null | undefined): string | null {
+  const s = (raw ?? '').trim()
+  if (!s) return null
+  if (s.startsWith('http://') || s.startsWith('https://')) return s
+  if (s.startsWith('/uploads/') || s.startsWith('uploads/')) return s.startsWith('/') ? s : `/${s}`
+  return null
+}
+
+const ALLOWED_RX_MIMES = new Set([
+  'image/jpeg',
+  'image/jpg',
+  'image/png',
+  'image/webp',
+  'application/pdf',
+])
+const ALLOWED_RX_EXTS = /\.(jpe?g|png|webp|pdf)$/i
+
+export async function uploadPrescriptionFile(
+  file: File,
+  hospitalId: number,
+  appointmentId: number
+): Promise<string> {
+  const mime = (file.type || '').toLowerCase()
+  const name = file.name || ''
+  if (!ALLOWED_RX_MIMES.has(mime) && !ALLOWED_RX_EXTS.test(name)) {
+    throw new Error('Only JPG, JPEG, PNG, WebP, or PDF files are allowed for prescription_file')
+  }
+  if (file.size <= 0) {
+    throw new Error('Uploaded prescription_file is empty')
+  }
+  if (file.size > 10 * 1024 * 1024) {
+    throw new Error('Prescription file must be 10 MB or smaller')
+  }
+  const buffer = Buffer.from(await file.arrayBuffer())
+  const uploaded = await uploadBuffer(
+    buffer,
+    'doctor_prescriptions',
+    `rx_${hospitalId}_${appointmentId}_${Date.now()}`,
+    hospitalId
+  )
+  if (!uploaded?.secure_url) {
+    throw new Error('Failed to upload prescription file to storage')
+  }
+  return String(uploaded.secure_url)
+}
+
 export async function saveOrUpdateDoctorPrescription(input: {
   appointmentId: number
   hospitalId: number
@@ -125,6 +175,7 @@ export async function saveOrUpdateDoctorPrescription(input: {
   medicines?: PrescriptionMedicine[]
   advice?: string | null
   prescriptionText?: string | null
+  prescriptionFileUrl?: string | null
 }): Promise<StructuredPrescriptionRecord> {
   await ensurePrescriptionsTable()
 
@@ -144,6 +195,7 @@ export async function saveOrUpdateDoctorPrescription(input: {
   const diagnosis = input.diagnosis?.trim() || null
   const consultationNotes = input.consultationNotes?.trim() || input.prescriptionText?.trim() || null
   const advice = input.advice?.trim() || null
+  const prescriptionFileUrl = input.prescriptionFileUrl?.trim() || null
   const followUpIso =
     input.followUpDate && /^\d{4}-\d{2}-\d{2}/.test(input.followUpDate.trim())
       ? input.followUpDate.trim().slice(0, 10)
@@ -152,9 +204,9 @@ export async function saveOrUpdateDoctorPrescription(input: {
   const upserted = await prisma.$queryRawUnsafe<Array<{ id: number }>>(
     `INSERT INTO doctor_prescriptions (
         appointment_id, hospital_id, doctor_id, patient_id,
-        diagnosis, consultation_notes, follow_up_date, medicines, advice, updated_at
+        diagnosis, consultation_notes, follow_up_date, medicines, advice, prescription_file_url, updated_at
       )
-      VALUES ($1, $2, $3, $4, $5, $6, $7::date, $8::jsonb, $9, NOW())
+      VALUES ($1, $2, $3, $4, $5, $6, $7::date, $8::jsonb, $9, $10, NOW())
       ON CONFLICT (appointment_id) DO UPDATE SET
         diagnosis = COALESCE(EXCLUDED.diagnosis, doctor_prescriptions.diagnosis),
         consultation_notes = COALESCE(EXCLUDED.consultation_notes, doctor_prescriptions.consultation_notes),
@@ -164,6 +216,7 @@ export async function saveOrUpdateDoctorPrescription(input: {
           ELSE doctor_prescriptions.medicines
         END,
         advice = COALESCE(EXCLUDED.advice, doctor_prescriptions.advice),
+        prescription_file_url = COALESCE(EXCLUDED.prescription_file_url, doctor_prescriptions.prescription_file_url),
         updated_at = NOW()
       RETURNING id`,
     input.appointmentId,
@@ -174,7 +227,8 @@ export async function saveOrUpdateDoctorPrescription(input: {
     consultationNotes,
     followUpIso,
     JSON.stringify(medicines),
-    advice
+    advice,
+    prescriptionFileUrl
   )
 
   const rxId = upserted[0].id
@@ -197,7 +251,7 @@ export async function saveOrUpdateDoctorPrescription(input: {
   await prisma.appointment_booking_app_appointments.update({
     where: { id: input.appointmentId },
     data: {
-      prescription_by_doctor: summaryText || null,
+      prescription_by_doctor: summaryText || prescriptionFileUrl || null,
       status: 'completed',
       updatedAt: new Date(),
     },
@@ -216,6 +270,7 @@ export async function saveOrUpdateDoctorPrescription(input: {
       appointment_id: String(input.appointmentId),
       prescription_id: String(rxId),
       pdf_url: pdfUrl,
+      ...(prescriptionFileUrl ? { prescription_file_url: prescriptionFileUrl } : {}),
     },
   }).catch(() => {})
 
@@ -274,6 +329,7 @@ async function hydratePrescriptionRow(row: {
   medicines: unknown
   advice: string | null
   pdf_url: string | null
+  prescription_file_url?: string | null
   created_at: Date | null
   updated_at: Date | null
 }): Promise<StructuredPrescriptionRecord> {
@@ -308,6 +364,7 @@ async function hydratePrescriptionRow(row: {
     medicines: normalizeMedicines(row.medicines),
     advice: row.advice,
     pdf_url: row.pdf_url || `/api/v1/patient/prescriptions/${row.id}/download`,
+    prescription_file_url: row.prescription_file_url ?? null,
     created_at: row.created_at ? row.created_at.toISOString() : null,
     updated_at: row.updated_at ? row.updated_at.toISOString() : null,
     hospital_name: hosp?.hospital_name ?? 'Hospital',
@@ -428,6 +485,7 @@ export async function getPrescriptionByAppointmentForRole(input: {
     medicines: [],
     advice: null,
     pdf_url: `/api/v1/patient/prescriptions/${appt.id}/download`,
+    prescription_file_url: extractUploadedUrl(appt.prescription_by_doctor),
     created_at: appt.updatedAt ?? appt.createdAt ?? null,
     updated_at: appt.updatedAt ?? null,
   })
