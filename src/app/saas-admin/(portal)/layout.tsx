@@ -26,6 +26,22 @@ import SaasAdminShell from '@/components/saas-admin/saas-admin-shell'
  * session and when the account behind it has since been disabled or deleted, so
  * the two cases land in the same place.
  */
+const SAAS_ROLE_CACHE_TTL_MS = 60_000
+let saasRoleCache: {
+  rows: Array<{ name: string; permissions: string; is_active: boolean }>
+  expiresAt: number
+} | null = null
+
+async function getCachedSaasRoles() {
+  const now = Date.now()
+  if (saasRoleCache && saasRoleCache.expiresAt > now) return saasRoleCache.rows
+  const rows = await prisma.saas_role
+    .findMany({ select: { name: true, permissions: true, is_active: true } })
+    .catch(() => [])
+  saasRoleCache = { rows, expiresAt: now + SAAS_ROLE_CACHE_TTL_MS }
+  return rows
+}
+
 export default async function SaasAdminLayout({
   children,
 }: {
@@ -41,12 +57,8 @@ export default async function SaasAdminLayout({
     redirect('/saas-admin/signed-out')
   }
 
-  // Live role bundles: an operator with no explicit permission array opens
-  // exactly what their saas_role row grants. Explicit arrays still win, and
-  // 'superadmin' keeps its bypass inside the shell.
-  const roles = await prisma.saas_role
-    .findMany({ select: { name: true, permissions: true, is_active: true } })
-    .catch(() => [])
+  // Live role bundles (60s memory cache so page switches stay instant).
+  const roles = await getCachedSaasRoles()
   const permissions = resolveRolePermissions(admin.role, admin.permissions, roles)
 
   return (

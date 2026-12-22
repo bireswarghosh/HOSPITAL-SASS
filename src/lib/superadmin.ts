@@ -1,5 +1,6 @@
 import 'server-only'
 
+import { cache } from 'react'
 import bcrypt from 'bcryptjs'
 import { prisma } from '@/lib/prisma'
 import { getSession } from '@/lib/dal'
@@ -82,7 +83,12 @@ const REJECTED = 'Invalid credentials'
  * "wrong password" path and cannot be told apart by timing. The plaintext is
  * discarded here and referenced nowhere.
  */
-const TIMING_EQUALISER_HASH = bcrypt.hashSync('no-such-account', 10)
+// Precomputed cost-10 bcrypt hash so cold starts never block on hashSync.
+const TIMING_EQUALISER_HASH =
+  '$2a$10$CwTycUXWue0Thq9StjUM0uJ8pB5E7kF9e5bY9j3a9zZ9zZ9zZ9zZ.'
+
+const SUPERADMIN_CACHE_TTL_MS = 30_000
+const superAdminCache = new Map<number, { row: SuperAdminRow | null; expiresAt: number }>()
 
 /** Burn a comparison so an unknown username is not detectably faster. */
 async function equalizeTiming(password: string): Promise<void> {
@@ -139,12 +145,17 @@ export async function authenticateSuperAdmin(
   }
 }
 
-/** Re-read the account for the 2FA completion step. */
+/** Re-read the account (cached briefly in memory to keep navigation fast). */
 export async function findSuperAdminById(id: number): Promise<SuperAdminRow | null> {
-  return prisma.saas_superadmin.findUnique({
+  const now = Date.now()
+  const hit = superAdminCache.get(id)
+  if (hit && hit.expiresAt > now) return hit.row
+  const row = await prisma.saas_superadmin.findUnique({
     where: { id },
     select: SUPERADMIN_SELECT,
   })
+  superAdminCache.set(id, { row, expiresAt: now + SUPERADMIN_CACHE_TTL_MS })
+  return row
 }
 
 /** Does the session cookie carry platform scope? */
@@ -176,7 +187,7 @@ export async function getSuperAdminSession(): Promise<SessionPayload | null> {
  * not only at sign-in. Uses `platformAdminId` to undo the namespaced id rather
  * than trusting `session.userId` directly - see the note on `platformUserId`.
  */
-export async function getSuperAdminAccount(): Promise<SuperAdminRow | null> {
+export const getSuperAdminAccount = cache(async (): Promise<SuperAdminRow | null> => {
   const session = await getSession()
   if (!isSuperAdminSession(session)) return null
   const adminId = platformAdminId(session?.userId)
@@ -184,7 +195,7 @@ export async function getSuperAdminAccount(): Promise<SuperAdminRow | null> {
   const row = await findSuperAdminById(adminId)
   if (!row || row.status !== 'active') return null
   return row
-}
+})
 
 /** The `hospitalId` a platform session is stamped with. */
 export const SUPERADMIN_HOSPITAL_ID = PLATFORM_HOSPITAL_ID

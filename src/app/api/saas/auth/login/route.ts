@@ -62,31 +62,35 @@ export async function POST(request: NextRequest) {
   )
 
   if (!result.ok) {
-    await prisma.saas_activity_log.create({
+    void prisma.saas_activity_log
+      .create({
+        data: {
+          userId: null,
+          username: username.trim().slice(0, 100),
+          action: 'saas_login_failed',
+          page: '/saas-admin/login',
+          details: result.message,
+          ipAddress: ipAddress.slice(0, 50),
+          userAgent: '',
+        },
+      })
+      .catch(() => {})
+    return NextResponse.json({ message: result.message }, { status: result.status })
+  }
+
+  void prisma.saas_activity_log
+    .create({
       data: {
         userId: null,
-        username: username.trim().slice(0, 100),
-        action: 'saas_login_failed',
+        username: result.username,
+        action: 'saas_login',
         page: '/saas-admin/login',
-        details: result.message,
+        details: `Platform sign-in (role ${result.role})`,
         ipAddress: ipAddress.slice(0, 50),
         userAgent: '',
       },
     })
-    return NextResponse.json({ message: result.message }, { status: result.status })
-  }
-
-  await prisma.saas_activity_log.create({
-    data: {
-      userId: null,
-      username: result.username,
-      action: 'saas_login',
-      page: '/saas-admin/login',
-      details: `Platform sign-in (role ${result.role})`,
-      ipAddress: ipAddress.slice(0, 50),
-      userAgent: '',
-    },
-  })
+    .catch(() => {})
 
   if (result.mfaRequired) {
     const tempToken = await signTempMfaToken(

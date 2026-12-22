@@ -12,7 +12,7 @@ function buildDatasourceUrl(): string | undefined {
   if (!raw.startsWith('postgres://') && !raw.startsWith('postgresql://')) return raw
   if (raw.includes('connection_limit=')) return raw
   const sep = raw.includes('?') ? '&' : '?'
-  return `${raw}${sep}connection_limit=1&pool_timeout=20`
+  return `${raw}${sep}connection_limit=5&pool_timeout=20`
 }
 
 const datasourceUrl = buildDatasourceUrl()
