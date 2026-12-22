@@ -68,13 +68,16 @@ export async function POST(request: NextRequest, { params }: Ctx) {
 
   try {
     const result = await prisma.$transaction(async (tx) => {
-      let user = await tx.authentication.findFirst({ where: { UserName: username } })
+      const hashedPassword = await bcrypt.hash(password, 10)
+      let user = await tx.authentication.findFirst({
+        where: { UserName: { equals: username, mode: 'insensitive' } },
+      })
       let createdUser = false
       if (!user) {
         user = await tx.authentication.create({
           data: {
             UserName: username,
-            Password: await bcrypt.hash(password, 10),
+            Password: hashedPassword,
             email,
             Active: 'Y',
             Admin: 1,
@@ -83,6 +86,26 @@ export async function POST(request: NextRequest, { params }: Ctx) {
           },
         })
         createdUser = true
+      } else {
+        // Ensure a re-designated or existing account actually gets the password
+        // entered in the modal instead of silently keeping an older hash.
+        const otherMembership = await tx.hospital_user.findFirst({
+          where: { user_id: user.UserId, hospital_id: { not: hospitalId } },
+          select: { hospital_id: true },
+        })
+        if (otherMembership) {
+          throw new Error(`Username "${username}" is already assigned to another hospital`)
+        }
+        user = await tx.authentication.update({
+          where: { UserId: user.UserId },
+          data: {
+            Password: hashedPassword,
+            ...(email ? { email } : {}),
+            Active: 'Y',
+            Admin: 1,
+            ActiveYN: user.ActiveYN ?? 1,
+          },
+        })
       }
 
       const existingMembership = await tx.hospital_user.findFirst({

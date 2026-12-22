@@ -139,7 +139,7 @@ export async function authenticateUser(
   ipAddress: string
 ): Promise<LoginResult> {
   const user = await prisma.authentication.findFirst({
-    where: { UserName: username, Active: 'Y' },
+    where: { UserName: { equals: username, mode: 'insensitive' }, Active: 'Y' },
   })
   if (!user) {
     return { ok: false, status: 401, message: 'Invalid credentials' }
@@ -178,18 +178,20 @@ export async function authenticateUser(
     }
   }
 
-  await prisma.activity_log.create({
-    data: {
-      hospital_id: hospitalId,
-      userId: user.UserId,
-      username: user.UserName ?? username,
-      action: 'login',
-      page: '/login',
-      details: `User logged in (hospital ${hospitalId})`,
-      ipAddress,
-      userAgent: '',
-    },
-  })
+  void prisma.activity_log
+    .create({
+      data: {
+        hospital_id: hospitalId,
+        userId: user.UserId,
+        username: user.UserName ?? username,
+        action: 'login',
+        page: '/login',
+        details: `User logged in (hospital ${hospitalId})`,
+        ipAddress,
+        userAgent: '',
+      },
+    })
+    .catch(() => {})
 
   return {
     ok: true,
