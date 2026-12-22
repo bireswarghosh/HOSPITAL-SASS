@@ -10,10 +10,10 @@ export type SaasBranding = {
 }
 
 const DEFAULTS: SaasBranding = {
-  appName: 'Appstromed',
-  primaryColor: '#ef4444',
+  appName: 'AppstroMed',
+  primaryColor: '#0b4f6c',
   navColor: '#070a16',
-  logoPath: null,
+  logoPath: '/appstromed-full.png',
 }
 
 export async function getSaasBranding(): Promise<SaasBranding> {

@@ -14,9 +14,17 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Appstromed",
+  title: "AppstroMed",
   description:
-    "Multi-tenant hospital management platform by Appstromed",
+    "Multi-tenant hospital management platform by AppstroMed",
+  icons: {
+    icon: [
+      { url: "/appstromed-icon.png", type: "image/png" },
+      { url: "/favicon.ico" },
+    ],
+    shortcut: "/appstromed-icon.png",
+    apple: "/appstromed-icon.png",
+  },
 };
 
 export default function RootLayout({

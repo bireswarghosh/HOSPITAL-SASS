@@ -10,10 +10,10 @@ export type ClientBranding = {
 }
 
 const FALLBACK: ClientBranding = {
-  appName: 'Appstromed',
-  primaryColor: '#ef4444',
+  appName: 'AppstroMed',
+  primaryColor: '#0b4f6c',
   navColor: '#070a16',
-  logoPath: null,
+  logoPath: '/appstromed-full.png',
 }
 
 /** Public branding shared by the console shell and both login screens. */

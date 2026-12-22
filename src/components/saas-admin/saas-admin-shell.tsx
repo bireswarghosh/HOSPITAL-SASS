@@ -181,16 +181,18 @@ export default function SaasAdminShell({
           >
             {branding.logoPath ? (
               railExpanded ? (
-                <img
-                  src={branding.logoPath}
-                  alt={branding.appName}
-                  className="h-16 w-auto max-w-[250px] shrink-0 object-contain drop-shadow-[0_0_22px_rgba(255,255,255,0.65)]"
-                />
+                <div className="inline-flex items-center rounded-xl bg-white/95 px-3 py-1.5 shadow-md">
+                  <img
+                    src={branding.logoPath}
+                    alt={branding.appName}
+                    className="h-9 w-auto max-w-[180px] shrink-0 object-contain"
+                  />
+                </div>
               ) : (
                 <img
-                  src={branding.logoPath}
+                  src="/appstromed-icon.png"
                   alt={branding.appName}
-                  className="h-10 w-10 shrink-0 rounded-xl bg-white/95 object-contain p-1 drop-shadow-[0_0_16px_rgba(255,255,255,0.7)]"
+                  className="h-10 w-10 shrink-0 rounded-xl bg-white/95 object-contain p-0.5 shadow-md"
                 />
               )
             ) : (

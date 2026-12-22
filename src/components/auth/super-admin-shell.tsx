@@ -12,7 +12,7 @@ import {
 } from 'lucide-react'
 import { AuthThemeToggle, useAuthTheme } from '@/components/auth/auth-theme'
 import { useSaasBranding } from '@/hooks/use-saas-branding'
-import appstroLogo from '@/assets/AppstroMedLogo.webp'
+import appstroLogo from '@/assets/appstromed-full.png'
 
 /** Form controls for the warm platform-console theme. */
 export const adminFieldClass =
@@ -104,13 +104,15 @@ export default function SuperAdminShell({
               style={{ animationDelay: '0.1s' }}
             >
               <div className="relative">
-                <div className="absolute -inset-3 rounded-3xl bg-gradient-to-br from-rose-400/40 via-orange-300/30 to-rose-400/40 blur-xl auth-dark:from-rose-500/30 auth-dark:via-orange-500/20 auth-dark:to-rose-500/30" />
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src={branding.logoPath ?? appstroLogo.src}
-                  alt={branding.appName}
-                  className="relative h-24 w-auto max-w-[320px] object-contain drop-shadow-[0_0_28px_rgba(255,255,255,0.75)]"
-                />
+                <div className="absolute -inset-3 rounded-3xl bg-gradient-to-br from-rose-400/35 via-orange-300/25 to-rose-400/35 blur-xl auth-dark:from-rose-500/25 auth-dark:via-orange-500/15 auth-dark:to-rose-500/25" />
+                <div className="relative rounded-2xl auth-dark:bg-white/95 auth-dark:px-5 auth-dark:py-3 auth-dark:shadow-xl">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={branding.logoPath ?? appstroLogo.src}
+                    alt={branding.appName}
+                    className="h-16 w-auto max-w-[340px] object-contain sm:h-20"
+                  />
+                </div>
               </div>
             </div>
 
@@ -159,18 +161,17 @@ export default function SuperAdminShell({
       </div>
 
       {/* Form column */}
-      <div className="relative flex min-w-0 flex-1 items-center justify-center overflow-y-auto p-6 lg:w-[38%] lg:p-10">
+      <div className="relative flex min-w-0 flex-1 items-center justify-center overflow-y-auto px-6 pb-8 pt-20 lg:w-[38%] lg:p-10">
         <div className="relative w-full min-w-0 max-w-[420px]">
-          <div className="mb-8 flex items-center justify-center gap-3 lg:hidden">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src={branding.logoPath ?? appstroLogo.src}
-              alt={branding.appName}
-              className="h-16 w-auto shrink-0 object-contain drop-shadow-[0_0_20px_rgba(255,255,255,0.7)]"
-            />
-            <span className="text-lg font-bold whitespace-nowrap text-red-700 auth-dark:text-red-400 sm:text-2xl">
-              {branding.appName}
-            </span>
+          <div className="mb-7 flex items-center justify-center lg:hidden">
+            <div className="inline-flex items-center justify-center rounded-2xl auth-dark:bg-white/95 auth-dark:px-4 auth-dark:py-2.5 auth-dark:shadow-xl">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={branding.logoPath ?? appstroLogo.src}
+                alt={branding.appName}
+                className="h-12 w-auto max-w-[260px] object-contain sm:h-14"
+              />
+            </div>
           </div>
 
           <div className="auth-card-glow relative rounded-[28px] p-px">
