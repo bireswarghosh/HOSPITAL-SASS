@@ -220,6 +220,6 @@ export const config = {
      * Because /api is excluded, EVERY route handler under /api is responsible
      * for its own authentication and tenant scoping. There is no net behind it.
      */
-    '/((?!api|_next|assets|uploads|favicon.ico|sitemap.xml|robots.txt|sw.js).*)',
+    '/((?!api|_next|assets|uploads|favicon.ico|sitemap.xml|robots.txt|sw.js|.*\\.(?:png|jpg|jpeg|webp|svg|ico)$).*)',
   ],
 }

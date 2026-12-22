@@ -100,7 +100,7 @@ export default function SuperAdminShell({
             </div>
 
             <div
-              className="animate-auth-fade-up mb-7 flex items-center"
+              className="animate-auth-fade-up relative mb-7 block w-fit"
               style={{ animationDelay: '0.1s' }}
             >
               <div className="relative">
@@ -108,7 +108,7 @@ export default function SuperAdminShell({
                 <div className="relative rounded-2xl auth-dark:bg-white/95 auth-dark:px-5 auth-dark:py-3 auth-dark:shadow-xl">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
-                    src={branding.logoPath ?? appstroLogo.src}
+                    src={appstroLogo.src}
                     alt={branding.appName}
                     className="h-16 w-auto max-w-[340px] object-contain sm:h-20"
                   />
@@ -167,7 +167,7 @@ export default function SuperAdminShell({
             <div className="inline-flex items-center justify-center rounded-2xl auth-dark:bg-white/95 auth-dark:px-4 auth-dark:py-2.5 auth-dark:shadow-xl">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
-                src={branding.logoPath ?? appstroLogo.src}
+                src={appstroLogo.src}
                 alt={branding.appName}
                 className="h-12 w-auto max-w-[260px] object-contain sm:h-14"
               />

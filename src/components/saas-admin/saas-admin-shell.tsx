@@ -183,14 +183,14 @@ export default function SaasAdminShell({
               railExpanded ? (
                 <div className="inline-flex items-center rounded-xl bg-white/95 px-3 py-1.5 shadow-md">
                   <img
-                    src={branding.logoPath}
+                    src="/assets/appstromed-full.png"
                     alt={branding.appName}
                     className="h-9 w-auto max-w-[180px] shrink-0 object-contain"
                   />
                 </div>
               ) : (
                 <img
-                  src="/appstromed-icon.png"
+                  src="/assets/appstromed-icon.png"
                   alt={branding.appName}
                   className="h-10 w-10 shrink-0 rounded-xl bg-white/95 object-contain p-0.5 shadow-md"
                 />

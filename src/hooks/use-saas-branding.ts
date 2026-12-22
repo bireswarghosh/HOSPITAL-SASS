@@ -13,7 +13,7 @@ const FALLBACK: ClientBranding = {
   appName: 'AppstroMed',
   primaryColor: '#0b4f6c',
   navColor: '#070a16',
-  logoPath: '/appstromed-full.png',
+  logoPath: '/assets/appstromed-full.png',
 }
 
 /** Public branding shared by the console shell and both login screens. */

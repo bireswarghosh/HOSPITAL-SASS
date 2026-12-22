@@ -13,7 +13,7 @@ const DEFAULTS: SaasBranding = {
   appName: 'AppstroMed',
   primaryColor: '#0b4f6c',
   navColor: '#070a16',
-  logoPath: '/appstromed-full.png',
+  logoPath: '/assets/appstromed-full.png',
 }
 
 export async function getSaasBranding(): Promise<SaasBranding> {
